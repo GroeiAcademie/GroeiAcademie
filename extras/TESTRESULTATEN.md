@@ -1,25 +1,22 @@
 # Testresultaten
 
-Dit document bevat de resultaten van alle officiële validaties vóór publicatie van een release.
+Dit document registreert bestaande validatieresultaten en hun bewijskracht. Een eerder gemelde compilatie-uitkomst is niet automatisch bewijs voor de huidige bronbestanden of een geslaagde fysieke hardwaretest.
 
-## Overzicht
+## Bewaarde historische meting
 
-|Versie|Datum|Arduino LINT|Compilaties|OK|Verwachte -geheugenbeperkingen|Onverwachte fouten|Opmerking|
-|-|-|:-:|-:|-:|-:|-:|-|
-| v2.0.0 | 22-11-2026 | GESLAAGD | 3380 | 3380 | 0 | 0 | GESLAAGD |
+| Datum | Arduino LINT | Compilaties | OK | Verwachte geheugenbeperkingen | Onverwachte fouten | Bewijsstatus |
+|---|---|---:|---:|---:|---:|---|
+| 22-11-2026 | GESLAAGD | 3380 | 3380 | 0 | 0 | Eerder geregistreerde uitkomst; onderliggende logs hier niet opnieuw gevalideerd |
 
-## Ontwikkelstatus en reikwijdte van de metingen
+Deze registratie is een historische meting. Zij bewijst **niet** dat elke later gewijzigde `.ino`, `.h`, `.cpp`, elk board en de hardwarefuncties opnieuw met dezelfde uitkomst zijn getest. De eerdere vermelding van een andere meetdatum en een ander aantal compilaties was intern tegenstrijdig en is daarom niet langer als verklaring van deze tabel opgenomen.
 
-De tabel hierboven bevat een historische meting van 5 november 2026. De 1530 geslaagde compilaties bewijzen niet dat de later gewijzigde drivers en testsketches uit RUN166 met diezelfde testuitvoering zijn gevalideerd. De v2.0.0-architectuur is nog in beta en wordt actief herbouwd en getest. Er wordt **nog geen definitief v2.0.0-releaseresultaat** geclaimd. Historische resultaten van v1.x blijven hieronder staan en worden niet als v2-resultaat hergebruikt.
+## Nog te valideren tegen de actuele bron
 
-Actuele validatiefocus:
+- GedeeldeBus-lifecycle, foutafhandeling en resourceconflicten.
+- Screen en Input met de werkelijk gebruikte configuratie.
+- Extenders, afzonderlijk en in de relevante parent-child-combinaties.
+- Sensoren en Sturingen met fysieke meting of actie, naast compilatie.
+- Data-verwerking en opslag, inclusief herstart en foutpaden.
+- Parallelle board-, regressie- en Cppcheck-runs op de werkelijke testinstallatie.
 
-* GedeeldeBus-lifecycle en resourceconflicten;
-* Screen via `GedeeldeBusNewComponent`;
-* Input via `GedeeldeBusNewComponent`, zonder publieke `InputConfigureren()`;
-* 16 concrete Extenders en hun `ExtenderPins::EP\_<pinnaam>`-resourcebereiken;
-* de huidige Sensorimplementaties, waaronder FsrRfp via een ADC-Extender en de recent gewijzigde meerfasige I²C-sensorlezingen;
-* DEBUG-only `Diagnose()` is als lege virtuele hook aanwezig; concrete Diagnose-tests zijn nog niet geïmplementeerd.
-
-Elektronische functietesten per Extender en volledige praktijktesten met de beschikbare sensoren zijn nog onderdeel van de beta-validatie en worden niet als voltooid voorgesteld.
-
+De concrete uitgevoerde fysieke testen en hun bewijs horen in het afzonderlijke HTML-testregister onder `extras/`. Een test wordt hier niet als geslaagd beschouwd enkel omdat een eerdere compilatie geslaagd was.

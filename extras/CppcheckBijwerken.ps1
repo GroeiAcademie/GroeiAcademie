@@ -1,4 +1,4 @@
-﻿# Versie: C55_38CA
+﻿# Versie: C55_48CA
 # Compilatiedatabases van de bestaande FrameWork-tests bewaren en samenvoegen.
 # De losse Cppcheck-update bewaart ook de echte Arduino .ino.cpp-preprocessing.
 param(
@@ -18,11 +18,11 @@ param(
     [string]$BeoordeeldeMeldingen,
     [switch]$CacheResponsbestanden,
     [string]$Sleutelbestand,
-    # C55: vingerafdruk van de bouwomgeving; Capture schrijft ze na een echte compilatie in metadata.json.
+    # Vingerafdruk van de bouwomgeving; Capture schrijft ze na een echte compilatie in metadata.json.
     [string]$Bouwomgeving,
-    # C55: geen hergebruik van snapshots die niet onder -Bouwomgeving gemaakt zijn.
+    # Geen hergebruik van snapshots die niet onder -Bouwomgeving gemaakt zijn.
     [switch]$SnapshotsHerbouwen,
-    # C55 (30-03): samen met -ListHashes per configuratie hash|compileArgumenten tonen.
+    # Samen met -ListHashes per configuratie hash|compileArgumenten tonen.
     [switch]$ListArgumenten
 )
 
@@ -52,7 +52,7 @@ if ($PSBoundParameters.ContainsKey('ProefHashes')) {
     }
 }
 
-# C55: deeldatabase per domein. Eén compileropdracht per regel, met per regel configuratiehash en sleutelhash in het sleutelbestand.
+# Deeldatabase per domein. Eén compileropdracht per regel, met per regel configuratiehash en sleutelhash in het sleutelbestand.
 if ($PSBoundParameters.ContainsKey('Sleutelbestand') -and
     (-not $Sleutelbestand -or -not $Finalize -or -not $ProefHashes -or -not $OutputDatabase -or $SnapshotRoot -or $TestScript)) {
     throw '-Sleutelbestand is uitsluitend toegestaan met -Finalize, -ProefHashes en -OutputDatabase.'
@@ -369,7 +369,7 @@ if ($TestScript) {
                     } finally {
                         $sha.Dispose()
                     }
-                    # C55: de compileerargumenten één keer opbouwen; dezelfde lijst dient voor de drie aanroepen en voor de vingerafdruk.
+                    # De compileerargumenten één keer opbouwen; dezelfde lijst dient voor de drie aanroepen en voor de vingerafdruk.
                     $property = 'compiler.cpp.extra_flags=-DGROEIACADEMIE_IGNORE_USER_CONFIG ' + $waarden['TEST_FLAGS'] + ' -DBOARD_VERSION=' + $board
                     $compileBasis = @('compile', '--fqbn', $fqbn, '--build-property', $property)
                     $sha = [System.Security.Cryptography.SHA256]::Create()
@@ -380,7 +380,7 @@ if ($TestScript) {
                         $sha.Dispose()
                     }
                     if ($ListHashes) {
-                        # C55 (30-03): de verwachte compileerargumenten per configuratie, met dezelfde code als de compilatie.
+                        # De verwachte compileerargumenten per configuratie, met dezelfde code als de compilatie.
                         if ($ListArgumenten) {
                             Write-Output "$hash|$compileArgumenten"
                             continue
@@ -419,7 +419,7 @@ if ($TestScript) {
                     if ((Test-Path -LiteralPath $metadataPad -PathType Leaf) -and (Test-Path -LiteralPath $databasePad -PathType Leaf)) {
                         try {
                             $metadata = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $metadataPad -Raw -Encoding UTF8)
-                            # C55: gewijzigde compileerargumenten of een gevraagde herbouw van een onbewezen snapshot: niet hergebruiken.
+                            # Gewijzigde compileerargumenten of een gevraagde herbouw van een onbewezen snapshot: niet hergebruiken.
                             $argumentenGewijzigd = $metadata.PSObject.Properties['compileArgumenten'] -and $metadata.compileArgumenten -ne $compileArgumenten
                             $herbouwGevraagd = $SnapshotsHerbouwen -and -not ($metadata.PSObject.Properties['bouwomgeving'] -and $metadata.bouwomgeving -eq $Bouwomgeving -and
                                 $metadata.PSObject.Properties['compileArgumenten'] -and $metadata.compileArgumenten -eq $compileArgumenten)
@@ -530,7 +530,7 @@ if ($TestScript) {
                     $env:TEST_FLAGS_ACTIEF = $waarden['TEST_FLAGS']
                     $env:FQBN_ACTIEF = $fqbn
                     $env:BOARD_VERSION_ACTIEF = $board
-                    # C85 B: maximaal 4 pogingen per configuratie, elk in een nieuwe bouwmap.
+                    # Maximaal 4 pogingen per configuratie, elk in een nieuwe bouwmap.
                     for ($poging = 1; $poging -le 4; $poging++) {
                         $bouwmap = Join-Path $env:TEMP ('GA_Ccpcheck_' + [guid]::NewGuid().ToString('N'))
                         $herbruikbaar = $false
@@ -596,7 +596,7 @@ if ($TestScript) {
                             }
                             $env:SKETCH_HASH_ACTIEF = $sketchHash
                             $env:COMPILE_RESULT = '0'
-                            # C55: alleen hier, na een geslaagde compilatie, krijgt Capture de bouwomgeving en de compileerargumenten mee.
+                            # Alleen hier, na een geslaagde compilatie, krijgt Capture de bouwomgeving en de compileerargumenten mee.
                             $env:BOUWOMGEVING_ACTIEF = $Bouwomgeving
                             $env:COMPILE_ARGUMENTEN_ACTIEF = $compileArgumenten
                             try {
@@ -612,7 +612,7 @@ if ($TestScript) {
                             break
                         } catch {
                             $herbruikbaar = $false
-                            # C85 B: tot 3 keer opnieuw, zolang in dit domein niet meer dan 3 verschillende configuraties een fout gaven.
+                            # Tot 3 keer opnieuw, zolang in dit domein niet meer dan 3 verschillende configuraties een fout gaven.
                             if ($poging -eq 1) { $configuratiesMetFout++ }
                             if ($poging -lt 4 -and $configuratiesMetFout -le 3) {
                                 Write-Warning "[CCPCHECK] $TestScript | $hash | poging $poging mislukt, opnieuw: $($_.Exception.Message)"
@@ -1086,7 +1086,7 @@ if ($Capture) {
             sketchHash = $env:SKETCH_HASH_ACTIEF
             bronHash = $env:BRON_HASH_ACTIEF
         }
-        # C55: alleen gezet na een echte compilatie in -TestScript; anders blijft de snapshot onbewezen.
+        # Alleen gezet na een echte compilatie in -TestScript; anders blijft de snapshot onbewezen.
         if ($env:BOUWOMGEVING_ACTIEF -and $env:COMPILE_ARGUMENTEN_ACTIEF) {
             $metadata['bouwomgeving'] = $env:BOUWOMGEVING_ACTIEF
             $metadata['compileArgumenten'] = $env:COMPILE_ARGUMENTEN_ACTIEF

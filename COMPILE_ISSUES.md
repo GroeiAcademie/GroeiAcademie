@@ -33,11 +33,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\FIX_Libraries_COMPILE_
 1. Ontbreekt een van de vijf bestanden, dan stopt het script en past het niets aan.
 2. Herkent het script de inhoud van een bestand niet (geen originele en geen al gecorrigeerde versie), dan stopt het en past het niets aan.
 3. Een al gecorrigeerd bestand laat het ongemoeid. Het script mag dus opnieuw uitgevoerd worden; een correctie wordt nooit dubbel toegepast.
-4. Van elk bestand dat het wijzigt, maakt het eerst een back-up met de extensie `.RUN33.bak` naast het origineel. Bestaat die back-up al, dan stopt het en past het niets aan.
+4. Van elk bestand dat het wijzigt, maakt het eerst een back-up met de **door het bestaande script vastgelegde** extensie `.RUN33.bak` naast het origineel. Bestaat die back-up al, dan stopt het en past het niets aan.
 5. Het schrijft de bestanden byte voor byte terug; codering en regeleinden blijven gelijk.
 6. Het meldt elk gecorrigeerd bestand met `GECORRIGEERD:` en sluit af met het aantal gecorrigeerde bestanden.
 
-**Terugdraaien:** vervang een gewijzigd bestand door zijn `.RUN33.bak`-back-up.
+**Terugdraaien:** vervang een gewijzigd bestand door de back-up die het bestaande script voor dat bestand heeft gemaakt (`.RUN33.bak`). Deze suffix is een letterlijke bestandsnaam uit de huidige scriptcode, geen documentatieversie.
 
 ### Arduino UNO Q, I2C_SCANNER 0.3.3 en Adafruit 1.12.0
 

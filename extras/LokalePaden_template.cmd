@@ -10,6 +10,14 @@
 ::
 :: LINT_PATH mag leeg blijven wanneer arduino-lint niet geïnstalleerd is; TestLibraryGereleased.cmd
 :: valt dan terug op dezelfde map als CLI_PATH.
+::
+:: Mail bij een vraag, bij klaar en bij een stop van Cppcheck_ALL_BOARD.ps1 (STARTTLS, aanmelden met AUTH PLAIN).
+:: Het wachtwoord van MAIL_AFZENDER staat niet hier: stel het in met CppcheckMailWachtwoordInstellen.cmd.
+:: Laat leeg om geen mail te versturen.
+set "MAIL_SERVER="
+set "MAIL_POORT=587"
+set "MAIL_AFZENDER="
+set "MAIL_ONTVANGER="
 
 set "PATH_OPTION1="
 set "PATH_OPTION2="

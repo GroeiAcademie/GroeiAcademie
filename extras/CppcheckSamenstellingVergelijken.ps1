@@ -1,4 +1,4 @@
-﻿# C55 (C69): bewijs op je echte gegevens, zonder iets te wijzigen.
+﻿# Bewijs op je echte gegevens, zonder iets te wijzigen.
 # Maakt per board de deeldatabases en de samenstelling in een tijdelijke map uit je bestaande snapshots,
 # en vergelijkt die byte voor byte met de bestaande boarddatabase uit release\<versie>\database\B0x.
 # Gebruik direct na een geslaagde run zonder wijzigingen sindsdien, anders zijn verschillen te verwachten.

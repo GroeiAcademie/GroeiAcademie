@@ -1,5 +1,5 @@
 ﻿# Alleen verouderde gegevens opruimen. Geen builds, scans of database-samenvoeging.
-# C40a: bescherm huidige release, incomplete runs en nog benodigde snapshots.
+# Bescherm huidige release, incomplete runs en nog benodigde snapshots.
 $ErrorActionPreference = 'Stop'
 $extras = $PSScriptRoot
 $lokale = Join-Path $extras 'LokalePaden.cmd'

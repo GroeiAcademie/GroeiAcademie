@@ -1,19 +1,19 @@
-﻿# Versie: C55_41CA
+﻿# Versie: C55_49CA
 # Volledige Cppcheck-controle van de bestaande negen gewone testdomeinen.
 # Acht boardconfiguraties in acht Windows Terminal-tabs. Geen bestaande scripts wijzigen.
 param(
     [switch]$Child,
     [string]$Resultaatmap,
-    # C55: aantal overgeslagen configuraties per board en per domein dat elke run volledig opnieuw gecompileerd en vergeleken wordt. 0 = uit.
+    # Aantal overgeslagen configuraties per board en per domein dat elke run volledig opnieuw gecompileerd en vergeleken wordt. 0 = uit.
     [ValidateRange(0, 1000)]
     [int]$SteekproefPerDomein = 1,
-    # C55: bewust doorgaan met snapshots waarvan de bouwomgeving niet bewezen is. Het resultaat heet dan ONBEWEZEN.
+    # Bewust doorgaan met snapshots waarvan de bouwomgeving niet bewezen is. Het resultaat heet dan ONBEWEZEN.
     [switch]$BouwomgevingAanvaarden,
-    # C55: de onbewezen configuraties van deze domeinen opnieuw compileren. Alle = alle domeinen.
+    # De onbewezen configuraties van deze domeinen opnieuw compileren. Alle = alle domeinen.
     [string[]]$SnapshotsHerbouwen = @(),
-    # C55: boardtab die uitsluitend de steekproef uitvoert, voor een board dat verder volledig hergebruikt wordt.
+    # Boardtab die uitsluitend de steekproef uitvoert, voor een board dat verder volledig hergebruikt wordt.
     [switch]$AlleenSteekproef,
-    # C55 (41CA): het mailwachtwoord één keer veilig bewaren in Windows Referentiebeheer (via CppcheckMailWachtwoordInstellen.cmd).
+    # Het mailwachtwoord één keer veilig bewaren in Windows Referentiebeheer (via CppcheckMailWachtwoordInstellen.cmd).
     [switch]$MailWachtwoordInstellen
 )
 
@@ -26,8 +26,14 @@ $domeinen = @('Data', 'Extenders', 'GedeeldeBus', 'Input', 'Screen', 'Sensoren',
 $cppcheckArgumenten = @('--platform=unix32', '--enable=all', '--check-level=exhaustive', '--inline-suppr', '--xml', '--xml-version=2')
 $bronExtensies = @('.ino', '.pde', '.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.tpp', '.ipp', '.inc')
 $utf8 = [System.Text.UTF8Encoding]::new($false)
+# LokalePaden.cmd telt alleen mee met de regels die iets instellen. Commentaar, lege regels en MAIL_-regels tellen niet mee.
+$lokalePadenHash = {
+    $regels = @([System.IO.File]::ReadAllLines($lokale, $utf8) | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -and $_ -notmatch '^(::|rem(\s|$))' -and $_ -notmatch '^set\s+"?MAIL_' })
+    [BitConverter]::ToString(([System.Security.Cryptography.SHA256]::Create()).ComputeHash($utf8.GetBytes($regels -join "`n"))).Replace('-', '')
+}
 
-# C55 (41CA): melding per mail. Van en naar support@groeiacademie.be via mail.groeiacademie.be, poort 587, STARTTLS met certificaatcontrole.
+# Melding per mail. Van en naar support@groeiacademie.be via mail.groeiacademie.be, poort 587, STARTTLS met certificaatcontrole.
 # Het wachtwoord staat versleuteld in Windows Referentiebeheer (item GROEI-ACADEMIE-mail), nooit in een bestand, logboek of op het scherm.
 # Een mislukte mail stopt de run nooit; de reden komt in Tijden.log.
 if (-not ('GaReferentiebeheer' -as [type])) {
@@ -75,47 +81,112 @@ public static class GaReferentiebeheer {
 }
 $stuurMelding = {
     param([string]$Onderwerp, [string]$Tekst)
+    # Het mailgesprek zelf voeren, zoals smtplib in Python: STARTTLS met certificaatcontrole en AUTH PLAIN.
+    # Instellingen uit LokalePaden.cmd: MAIL_SERVER, MAIL_POORT, MAIL_AFZENDER, MAIL_ONTVANGER.
     $uitkomst = ''
+    $verbinding = $null
+    $kanaal = $null
+    $wachtwoord = $null
     try {
-        $wachtwoord = [GaReferentiebeheer]::Lees('GROEI-ACADEMIE-mail')
-        if (-not $wachtwoord) {
-            $uitkomst = 'niet verstuurd: geen mailwachtwoord ingesteld (CppcheckMailWachtwoordInstellen.cmd)'
+        if (-not ($env:MAIL_SERVER -and $env:MAIL_POORT -and $env:MAIL_AFZENDER -and $env:MAIL_ONTVANGER)) {
+            $uitkomst = 'niet verstuurd: MAIL_SERVER, MAIL_POORT, MAIL_AFZENDER of MAIL_ONTVANGER ontbreekt in LokalePaden.cmd'
         } else {
-            [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
-            $bericht = [System.Net.Mail.MailMessage]::new('support@groeiacademie.be', 'support@groeiacademie.be', $Onderwerp, ($Tekst + "`r`n`r`nComputer: " + $env:COMPUTERNAME + "`r`nTijd: " + (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')))
-            $smtp = [System.Net.Mail.SmtpClient]::new('mail.groeiacademie.be', 587)
-            try {
-                $smtp.EnableSsl = $true
-                $smtp.Timeout = 30000
-                $smtp.Credentials = [System.Net.NetworkCredential]::new('support@groeiacademie.be', $wachtwoord)
-                $smtp.Send($bericht)
+            $wachtwoord = [GaReferentiebeheer]::Lees('GROEI-ACADEMIE-mail')
+            if (-not $wachtwoord) {
+                $uitkomst = 'niet verstuurd: geen mailwachtwoord ingesteld (CppcheckMailWachtwoordInstellen.cmd)'
+            } else {
+                $lees = {
+                    param($Lezer)
+                    $regels = @()
+                    do {
+                        $regel = $Lezer.ReadLine()
+                        if ($null -eq $regel) { throw 'verbinding door de mailserver verbroken' }
+                        $regels += $regel
+                    } while ($regel.Length -ge 4 -and $regel[3] -eq '-')
+                    $regels
+                }
+                $opdracht = {
+                    param($Schrijver, $Lezer, [string]$Regel, [string[]]$Verwacht, [string]$Stap)
+                    if ($Regel) { $Schrijver.Write($Regel + "`r`n"); $Schrijver.Flush() }
+                    $antwoord = @(& $lees $Lezer)
+                    if ($antwoord[-1].Length -lt 3 -or $antwoord[-1].Substring(0, 3) -notin $Verwacht) { throw ($Stap + ': ' + ($antwoord -join ' | ')) }
+                    $antwoord
+                }
+                $verbinding = [System.Net.Sockets.TcpClient]::new()
+                $poging = $verbinding.BeginConnect($env:MAIL_SERVER, [int]$env:MAIL_POORT, $null, $null)
+                if (-not $poging.AsyncWaitHandle.WaitOne(30000)) { throw "geen verbinding met $($env:MAIL_SERVER):$($env:MAIL_POORT) binnen 30 s" }
+                $verbinding.EndConnect($poging)
+                $verbinding.ReceiveTimeout = 30000
+                $verbinding.SendTimeout = 30000
+                $kanaal = $verbinding.GetStream()
+                $ascii = [System.Text.Encoding]::ASCII
+                $lezer = [System.IO.StreamReader]::new($kanaal, $ascii)
+                $schrijver = [System.IO.StreamWriter]::new($kanaal, $ascii)
+                [void](& $opdracht $schrijver $lezer '' @('220') 'begroeting')
+                [void](& $opdracht $schrijver $lezer ('EHLO ' + [System.Net.Dns]::GetHostName()) @('250') 'EHLO')
+                [void](& $opdracht $schrijver $lezer 'STARTTLS' @('220') 'STARTTLS')
+                # Certificaatcontrole van Windows: keten en servernaam. Een ongeldig certificaat breekt het versturen af.
+                $beveiligd = [System.Net.Security.SslStream]::new($kanaal, $false)
+                $beveiligd.AuthenticateAsClient($env:MAIL_SERVER, $null, [System.Security.Authentication.SslProtocols]::Tls12, $true)
+                $kanaal = $beveiligd
+                $lezer = [System.IO.StreamReader]::new($kanaal, $ascii)
+                $schrijver = [System.IO.StreamWriter]::new($kanaal, $ascii)
+                $mogelijkheden = @(& $opdracht $schrijver $lezer ('EHLO ' + [System.Net.Dns]::GetHostName()) @('250') 'EHLO na STARTTLS')
+                $aanmelden = @($mogelijkheden | Where-Object { $_ -match '^250[- ]AUTH[ =]' }) -join ' '
+                $sleutel = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("`0" + $env:MAIL_AFZENDER + "`0" + $wachtwoord))
+                try {
+                    [void](& $opdracht $schrijver $lezer ('AUTH PLAIN ' + $sleutel) @('235') 'aanmelden')
+                } catch {
+                    throw ($_.Exception.Message + ' | aangeboden door de server: ' + $(if ($aanmelden) { $aanmelden } else { 'geen AUTH' }))
+                } finally {
+                    $sleutel = $null
+                }
+                [void](& $opdracht $schrijver $lezer ('MAIL FROM:<' + $env:MAIL_AFZENDER + '>') @('250') 'afzender')
+                [void](& $opdracht $schrijver $lezer ('RCPT TO:<' + $env:MAIL_ONTVANGER + '>') @('250', '251') 'ontvanger')
+                [void](& $opdracht $schrijver $lezer 'DATA' @('354') 'DATA')
+                $inhoud = $Tekst + "`r`n`r`nComputer: " + $env:COMPUTERNAME + "`r`nTijd: " + (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+                $bericht = @(
+                    'From: ' + $env:MAIL_AFZENDER
+                    'To: ' + $env:MAIL_ONTVANGER
+                    'Subject: =?utf-8?B?' + [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($Onderwerp)) + '?='
+                    'Date: ' + [DateTime]::UtcNow.ToString('ddd, dd MMM yyyy HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture) + ' +0000'
+                    'MIME-Version: 1.0'
+                    'Content-Type: text/plain; charset=utf-8'
+                    'Content-Transfer-Encoding: base64'
+                    ''
+                ) + @([regex]::Matches([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($inhoud)), '.{1,76}') | ForEach-Object { $_.Value }) + @('.')
+                [void](& $opdracht $schrijver $lezer ($bericht -join "`r`n") @('250') 'versturen')
+                try { [void](& $opdracht $schrijver $lezer 'QUIT' @('221') 'afsluiten') } catch { }
                 $uitkomst = 'verstuurd'
-            } finally {
-                $smtp.Dispose()
-                $bericht.Dispose()
             }
         }
     } catch {
         $uitkomst = 'mislukt: ' + $_.Exception.GetBaseException().Message
     } finally {
         $wachtwoord = $null
+        if ($null -ne $kanaal) { $kanaal.Dispose() }
+        if ($null -ne $verbinding) { $verbinding.Dispose() }
     }
     if ($tijdenlog) { try { & $schrijfTijd $tijdenlog "Mail | $Onderwerp | $uitkomst" } catch { } } else { Write-Host "Mail | $Onderwerp | $uitkomst" }
 }
+# De mailinstellingen uit LokalePaden.cmd, zodat ook het instellen van het wachtwoord en de proefmail ze kennen.
+$lokaleMail = { foreach ($regel in @(& $env:ComSpec /d /c "call `"$lokale`" >nul && set" 2>&1)) { if ([string]$regel -match '^(MAIL_SERVER|MAIL_POORT|MAIL_AFZENDER|MAIL_ONTVANGER)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') } } }
 if ($MailWachtwoordInstellen) {
-    $invoer = Read-Host 'Wachtwoord van support@groeiacademie.be' -AsSecureString
+    & $lokaleMail
+    if (-not $env:MAIL_AFZENDER) { Write-Host 'MAIL_AFZENDER ontbreekt in LokalePaden.cmd. Vul eerst MAIL_SERVER, MAIL_POORT, MAIL_AFZENDER en MAIL_ONTVANGER in.' -ForegroundColor Red; exit 1 }
+    $invoer = Read-Host ('Wachtwoord van ' + $env:MAIL_AFZENDER) -AsSecureString
     $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($invoer)
     try {
-        [GaReferentiebeheer]::Schrijf('GROEI-ACADEMIE-mail', 'support@groeiacademie.be', [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr))
+        [GaReferentiebeheer]::Schrijf('GROEI-ACADEMIE-mail', $env:MAIL_AFZENDER, [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr))
     } finally {
         [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
     }
     Write-Host 'Wachtwoord bewaard in Windows Referentiebeheer onder GROEI-ACADEMIE-mail. Proefmail versturen...'
-    & $stuurMelding 'Cppcheck proefmail' 'De mail vanaf de Arduino-server werkt.'
+    & $stuurMelding 'Cppcheck proefmail' 'De mail vanaf deze server werkt.'
     exit 0
 }
 
-# C55: begin- en eindtijd per fase en per domein, op het scherm en in Tijden.log.
+# Begin- en eindtijd per fase en per domein, op het scherm en in Tijden.log.
 $schrijfTijd = {
     param([string]$Logbestand, [string]$Tekst)
     $regel = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + ' | ' + $Tekst
@@ -128,7 +199,7 @@ $tekstHash = {
     try { -join ($sha.ComputeHash($utf8.GetBytes($Tekst)) | ForEach-Object { $_.ToString('x2') }) } finally { $sha.Dispose() }
 }
 
-# C55: een deeldatabase is alleen geldig als de status overeenkomt met de vingerafdruk én met de echte bestanden op schijf.
+# Een deeldatabase is alleen geldig als de status overeenkomt met de vingerafdruk én met de echte bestanden op schijf.
 $controleerDeel = {
     param([string]$Deelmap, [string]$Vingerafdruk)
     $statuspad = Join-Path $Deelmap 'status.txt'
@@ -141,7 +212,7 @@ $controleerDeel = {
         $status[2] -eq (Get-FileHash -LiteralPath $deeldatabase -Algorithm SHA256).Hash -and
         $status[3] -eq (Get-FileHash -LiteralPath $sleutels -Algorithm SHA256).Hash)
 }
-# C55: vingerafdruk van een deeldatabase: domeincontext, Arduino-installatie en per configuratie grootte en schrijftijd van de snapshotbestanden.
+# Vingerafdruk van een deeldatabase: domeincontext, Arduino-installatie en per configuratie grootte en schrijftijd van de snapshotbestanden.
 $berekenDeelvingerafdruk = {
     param([string]$Domeincontext, [string]$Installatie, [string[]]$Hashes, [string]$Snapshotbasis)
     & $tekstHash ((@(
@@ -158,12 +229,12 @@ $berekenDeelvingerafdruk = {
         }
     )) -join "`n")
 }
-# C55: de samenstelling van de boarddatabase volgt uit de hashes van de deeldatabases, in de vaste domeinvolgorde.
+# De samenstelling van de boarddatabase volgt uit de hashes van de deeldatabases, in de vaste domeinvolgorde.
 $berekenSamenstelling = {
     param([object[]]$Delen)
     & $tekstHash ((@($Delen | ForEach-Object {
         $status = @(Get-Content -LiteralPath (Join-Path $_.Deelmap 'status.txt') -Encoding UTF8)
-        # C55 (A05): de hash van de deeldatabase én van sleutels.txt, want de sleutels bepalen volgorde en ontdubbeling.
+        # De hash van de deeldatabase én van sleutels.txt, want de sleutels bepalen volgorde en ontdubbeling.
         (Split-Path -Leaf $_.Deelmap) + ':' + $status[2] + ':' + $status[3]
     })) -join "`n")
 }
@@ -180,7 +251,7 @@ $controleerSamenstelling = {
     return ($status.Count -ge 3 -and $status[0] -eq 'OK' -and $status[1] -eq (& $berekenSamenstelling $Delen) -and
         $status[2] -eq (Get-FileHash -LiteralPath $boarddatabase -Algorithm SHA256).Hash)
 }
-# C55: veilig wegschrijven: eerst een tijdelijk bestand, daarna vervangen.
+# Veilig wegschrijven: eerst een tijdelijk bestand, daarna vervangen.
 $schrijfVeilig = {
     param([string]$Pad, [string[]]$Regels)
     $tijdelijk = $Pad + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
@@ -191,7 +262,7 @@ $schrijfVeilig = {
         [System.IO.File]::Move($tijdelijk, $Pad)
     }
 }
-# C55: de deeldatabases samenvoegen in de volgorde van de configuratiehashes, met dezelfde ontdubbeling als één volledige samenvoeging.
+# De deeldatabases samenvoegen in de volgorde van de configuratiehashes, met dezelfde ontdubbeling als één volledige samenvoeging.
 $voegDelenSamen = {
     param([string[]]$Deelmappen, [string]$Doel)
     $tijdelijk = $Doel + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
@@ -254,7 +325,7 @@ $voegDelenSamen = {
         foreach ($lezer in $lezers) { $lezer.Database.Dispose(); $lezer.Sleutels.Dispose() }
         $lezers = @()
         if ($aantal -eq 0) { throw "Geen compileropdrachten in de deeldatabases voor $Doel" }
-        # C55 (A04): dezelfde dekking als C49a bij een volledige samenvoeging: elk src/*.cpp staat als file in de boarddatabase.
+        # Dezelfde dekking als bij een volledige samenvoeging: elk src/*.cpp staat als file in de boarddatabase.
         $ontbrekend = @(Get-ChildItem -LiteralPath (Join-Path (Split-Path -Parent $extras) 'src') -Recurse -File -Filter '*.cpp' |
             Where-Object { -not $bronnen.Contains($_.FullName.Replace('\', '/')) })
         if ($ontbrekend.Count -gt 0) {
@@ -273,7 +344,7 @@ $voegDelenSamen = {
         if (Test-Path -LiteralPath $tijdelijk) { Remove-Item -LiteralPath $tijdelijk -Force }
     }
 }
-# C55: JSON in een vaste vorm, met de sleutels op elk niveau gesorteerd, zodat alleen inhoud telt.
+# JSON in een vaste vorm, met de sleutels op elk niveau gesorteerd, zodat alleen inhoud telt.
 $canoniekeJson = {
     param($Waarde)
     if ($null -eq $Waarde) { return 'null' }
@@ -287,8 +358,8 @@ $canoniekeJson = {
     }
     ConvertTo-Json -InputObject $Waarde -Compress
 }
-# C55: inhoudshash van een reeks bestanden. Regel per bestand: pad en SHA-256 van de inhoud.
-# C55 (38CA): met $hashcache wordt een bestand alleen opnieuw gelezen als zijn grootte of schrijftijd veranderde. De uitkomst is dezelfde als zonder cache.
+# Inhoudshash van een reeks bestanden. Regel per bestand: pad en SHA-256 van de inhoud.
+# Met $hashcache wordt een bestand alleen opnieuw gelezen als zijn grootte of schrijftijd veranderde. De uitkomst is dezelfde als zonder cache.
 $hashcache = $null
 $bestandenHash = {
     param([string[]]$Bestanden)
@@ -311,10 +382,10 @@ $bestandenHash = {
         $sha.Dispose()
     }
 }
-# C55: vingerafdruk van de bouwomgeving. Uitvoer [0] = volledige bouwomgeving, [1] = alleen de Arduino-installatie.
+# Vingerafdruk van de bouwomgeving. Uitvoer [0] = volledige bouwomgeving, [1] = alleen de Arduino-installatie.
 # Volledig: #-regels in src, LokalePaden.cmd en de installatie. Installatie: arduino-cli, geïnstalleerde boardpakketten en bibliotheken,
 # CLI-instellingen, en op inhoud: alle bestanden in de bibliotheekmappen, in cores en variants, platform.txt, boards.txt en de .local.txt-varianten,
-# en de vereiste toolmappen (installed.json en ctags). C55 (34CA): niets uit de snapshots, zodat een herbouw de vingerafdruk niet verandert.
+# en de vereiste toolmappen (installed.json en ctags). Niets uit de snapshots, zodat een herbouw de vingerafdruk niet verandert.
 $bouwomgevingLezen = {
     param([string]$Logbestand)
     $framework = Split-Path -Parent $extras
@@ -357,9 +428,9 @@ $bouwomgevingLezen = {
         if (-not (Test-Path -LiteralPath $platformmap -PathType Container)) { throw "Boardpakket $($platform.Id) $($platform.Versie) niet gevonden: $platformmap" }
         [pscustomobject]@{ Id = $platform.Id; Versie = $platform.Versie; Map = $platformmap }
     })
-    # Bibliotheken: sketchbook, ingebouwd en per boardpakket; C55 (34CA): alle bestanden, zonder uitzondering, op inhoud.
+    # Bibliotheken: sketchbook, ingebouwd en per boardpakket; alle bestanden, zonder uitzondering, op inhoud.
     $bibliotheekmappen = @(@((Join-Path $gebruikersmap 'libraries'), $ingebouwd) + @($platformmappen | ForEach-Object { Join-Path $_.Map 'libraries' }) | Where-Object { $_ })
-    # C55 (38CA): de eigen map GroeiAcademie telt niet mee. De #-regels in src en de sketches worden apart bewaakt; de rest bepaalt de compileeropdrachten niet.
+    # De eigen map GroeiAcademie telt niet mee. De #-regels in src en de sketches worden apart bewaakt; de rest bepaalt de compileeropdrachten niet.
     $eigenMap = $framework.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
     $bibliotheekbestanden = @(@(foreach ($map in $bibliotheekmappen) { & $alleBestanden $map }) | Where-Object { -not $_.StartsWith($eigenMap, [System.StringComparison]::OrdinalIgnoreCase) })
     $bibliotheekHash = & $bestandenHash $bibliotheekbestanden
@@ -377,13 +448,13 @@ $bouwomgevingLezen = {
     $tussen2 = Get-Date
     if ($Logbestand) { & $schrijfTijd $Logbestand ("Bouwomgeving | boardpakketten | $($pakketbestanden.Count) bestanden | {0:n1} s" -f ($tussen2 - $tussen).TotalSeconds) }
     # Tools: uit installed.json van elk boardpakket (huidige installatie), plus ctags.
-    # C55 (33CA): de tools die de huidige installatie vereist. Ontbreekt er een, dan stopt de run, ook bij een aanvaarde bouwomgeving.
+    # De tools die de huidige installatie vereist. Ontbreekt er een, dan stopt de run, ook bij een aanvaarde bouwomgeving.
     $vereisteToolmappen = [System.Collections.Generic.List[string]]::new()
     foreach ($platform in $platformmappen) {
         $installatiebestand = Join-Path $platform.Map 'installed.json'
         if (-not (Test-Path -LiteralPath $installatiebestand -PathType Leaf)) { throw "Tools van boardpakket $($platform.Id) niet te bepalen: installed.json ontbreekt in $($platform.Map)" }
         $geinstalleerd = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($installatiebestand, $utf8))
-        # C55 (32CA): alleen het onderdeel van exact dit boardpakket: leverancier, architectuur en geïnstalleerde versie.
+        # Alleen het onderdeel van exact dit boardpakket: leverancier, architectuur en geïnstalleerde versie.
         $pakketId = $platform.Id.Split(':')
         $onderdelen = @(foreach ($pakket in @($geinstalleerd.packages | Where-Object { $null -ne $_ -and [string]$_.name -eq $pakketId[0] })) {
             @($pakket.platforms | Where-Object { $null -ne $_ -and [string]$_.architecture -eq $pakketId[1] -and [string]$_.version -eq $platform.Versie })
@@ -423,13 +494,13 @@ $bouwomgevingLezen = {
                     [regex]::Matches([System.IO.File]::ReadAllText($_.FullName, $utf8), '(?m)^[ \t]*#(?:[^\r\n]*\\\r?\n)*[^\r\n]*') | ForEach-Object { $_.Value.Replace("`r", '') }
                 )) -join "`n"))
             }
-        'LokalePaden:' + (Get-FileHash -LiteralPath (Join-Path $extras 'LokalePaden.cmd') -Algorithm SHA256).Hash
+        'LokalePaden:' + (& $lokalePadenHash)
         'Installatie:' + $installatie
     )) -join "`n")
     $installatie
     if ($Logbestand) { & $schrijfTijd $Logbestand ("Bouwomgeving | totaal | {0:n1} s" -f ((Get-Date) - $begin).TotalSeconds) }
 }
-# C55: een XML-commentaar ONBEWEZEN direct na de XML-declaratie zetten of weghalen. Veilig via een tijdelijk bestand.
+# Een XML-commentaar ONBEWEZEN direct na de XML-declaratie zetten of weghalen. Veilig via een tijdelijk bestand.
 $markeerRapport = {
     param([string]$Rapport, [string]$Reden)
     $tekst = [System.IO.File]::ReadAllText($Rapport, $utf8)
@@ -459,7 +530,7 @@ if (-not (Test-Path -LiteralPath $lokale -PathType Leaf)) { throw 'LokalePaden.c
 $regels = @(& $env:ComSpec /d /c "call `"$lokale`" >nul && set" 2>&1)
 if ($LASTEXITCODE -ne 0) { throw 'LokalePaden.cmd kan niet worden ingelezen.' }
 foreach ($regel in $regels) {
-    if ($regel -match '^(CCPCHECK_DATA_PATH|CLI_PATH|CPPCHECK_PATH)=(.*)$') {
+    if ($regel -match '^(CCPCHECK_DATA_PATH|CLI_PATH|CPPCHECK_PATH|MAIL_SERVER|MAIL_POORT|MAIL_AFZENDER|MAIL_ONTVANGER)=(.*)$') {
         [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
     }
 }
@@ -500,8 +571,9 @@ if (-not $Child) {
                 Where-Object { $_.Extension -in @('.ino', '.pde', '.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.tpp', '.ipp', '.inc') } |
                 Sort-Object FullName | ForEach-Object { $_.FullName + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
             Get-ChildItem -LiteralPath $extras -File |
-                Where-Object { $_.Name -like 'TestLibrary*.cmd' -or $_.Name -in @('CppcheckBijwerken.ps1', 'LokalePaden.cmd') } |
+                Where-Object { $_.Name -like 'TestLibrary*.cmd' -or $_.Name -in @('CppcheckBijwerken.ps1') } |
                 Sort-Object Name | ForEach-Object { $_.Name + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+            'LokalePaden.cmd:' + (& $lokalePadenHash)
             'CLI:' + $env:CLI_PATH + ':' + (Get-FileHash -LiteralPath $env:CLI_PATH -Algorithm SHA256).Hash
         )
         $snapshotcontext = [BitConverter]::ToString(([System.Security.Cryptography.SHA256]::Create()).ComputeHash(
@@ -545,7 +617,7 @@ if (-not $Child) {
         }
     )
     if ($rijen.Count -eq 0) { throw 'Geen testconfiguraties gevonden. Er wordt niets gestart.' }
-    # C55 (30-03): de verwachte compileerargumenten per configuratie, met dezelfde code als de compilatie.
+    # De verwachte compileerargumenten per configuratie, met dezelfde code als de compilatie.
     $verwachteArgumenten = @{}
     foreach ($domein in $domeinen) {
         $uitvoer = @(& powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -TestScript $domein -SnapshotRoot $opslag -ListHashes -ListArgumenten 2>&1)
@@ -577,10 +649,25 @@ if (-not $Child) {
     $tijdenlog = Join-Path $map 'Tijden.log'
     Add-Content -LiteralPath $tijdenlog -Value '' -Encoding UTF8
     & $schrijfTijd $tijdenlog "Run start | $($rijen.Count) configuraties | steekproef $SteekproefPerDomein per board en per domein"
+    # Nieuwe release zonder aanvaarde bouwomgeving: de bouwomgeving, de hashcache en de databases van de vorige release overnemen. De gewone controles beslissen daarna wat geldig blijft.
+    if (-not (Test-Path -LiteralPath (Join-Path $map 'Bouwomgeving.txt') -PathType Leaf) -and @(Get-ChildItem -LiteralPath $databaseBasis -Force).Count -eq 0) {
+        $vorigeBouwomgevingPad = @(Get-ChildItem -LiteralPath $basis -Directory | Where-Object { $_.Name -ne $release } |
+            ForEach-Object { Get-Item -LiteralPath (Join-Path (Join-Path $_.FullName 'rapporten') 'Bouwomgeving.txt') -ErrorAction SilentlyContinue } |
+            Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1)
+        if ($vorigeBouwomgevingPad.Count -eq 1) {
+            $vorigeReleaseMap = Split-Path -Parent $vorigeBouwomgevingPad[0].DirectoryName
+            Copy-Item -LiteralPath $vorigeBouwomgevingPad[0].FullName -Destination (Join-Path $map 'Bouwomgeving.txt')
+            if (Test-Path -LiteralPath (Join-Path $vorigeBouwomgevingPad[0].DirectoryName 'Hashcache.txt') -PathType Leaf) {
+                Copy-Item -LiteralPath (Join-Path $vorigeBouwomgevingPad[0].DirectoryName 'Hashcache.txt') -Destination (Join-Path $map 'Hashcache.txt')
+            }
+            Get-ChildItem -LiteralPath (Join-Path $vorigeReleaseMap 'database') -Force -ErrorAction SilentlyContinue | Copy-Item -Destination $databaseBasis -Recurse
+            & $schrijfTijd $tijdenlog "Nieuwe release | bouwomgeving, hashcache en databases overgenomen van release $(Split-Path -Leaf $vorigeReleaseMap)"
+        }
+    }
 
-    # C55: snapshotcontext per board en per domein. Gedeelde bestanden tellen voor elk domein mee.
+    # Snapshotcontext per board en per domein. Gedeelde bestanden tellen voor elk domein mee.
     $framework = Split-Path -Parent $extras
-    # C55 (38CA): hashcache laden; na elke berekening van de vingerafdruk bewaren.
+    # Hashcache laden; na elke berekening van de vingerafdruk bewaren.
     $hashcachePad = Join-Path $map 'Hashcache.txt'
     $hashcache = @{}
     if (Test-Path -LiteralPath $hashcachePad -PathType Leaf) {
@@ -610,9 +697,10 @@ if (-not $Child) {
             $pad = $_.Pad
             @($sketchmappen | Where-Object { $pad.StartsWith($_ + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) }).Count -eq 0
         } | ForEach-Object { 'Gedeeld:' + $_.Regel }
-        foreach ($naam in @('TestLibraryCommon.cmd', 'CppcheckBijwerken.ps1', 'LokalePaden.cmd')) {
+        foreach ($naam in @('TestLibraryCommon.cmd', 'CppcheckBijwerken.ps1')) {
             $naam + ':' + (Get-FileHash -LiteralPath (Join-Path $extras $naam) -Algorithm SHA256).Hash
         }
+        'LokalePaden.cmd:' + (& $lokalePadenHash)
         'CLI:' + $env:CLI_PATH + ':' + (Get-FileHash -LiteralPath $env:CLI_PATH -Algorithm SHA256).Hash
     )
     $berekenDomeincontext = {
@@ -628,7 +716,7 @@ if (-not $Child) {
         )) -join "`n")
     }
 
-    # C55: de bouwomgeving tegenover de laatst aanvaarde. Onbekend of gewijzigd: stoppen, tenzij bewust aanvaard of alles herbouwd wordt.
+    # De bouwomgeving tegenover de laatst aanvaarde. Onbekend of gewijzigd: stoppen, tenzij bewust aanvaard of alles herbouwd wordt.
     $bouwomgevingPad = Join-Path $map 'Bouwomgeving.txt'
     $aanvaardeBouwomgeving = if (Test-Path -LiteralPath $bouwomgevingPad -PathType Leaf) { [string]@(Get-Content -LiteralPath $bouwomgevingPad -Encoding UTF8)[0] } else { '' }
     $herbouwDomeinen = @($SnapshotsHerbouwen | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
@@ -637,7 +725,7 @@ if (-not $Child) {
     }
     if ('Alle' -in $herbouwDomeinen) { $herbouwDomeinen = $domeinen }
     if ($aanvaardeBouwomgeving -ne $bouwomgeving -and -not $BouwomgevingAanvaarden -and @($domeinen | Where-Object { $_ -notin $herbouwDomeinen }).Count -gt 0) {
-        # C55 (38CA): kiezen met een cijfer. Zonder iemand aan het toetsenbord: stoppen zoals voorheen.
+        # Kiezen met een cijfer. Zonder iemand aan het toetsenbord: stoppen zoals voorheen.
         $keuze = ''
         if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
             Write-Host ''
@@ -660,7 +748,7 @@ if (-not $Child) {
     }
     if ($BouwomgevingAanvaarden -and $aanvaardeBouwomgeving -ne $bouwomgeving) { & $schrijfTijd $tijdenlog 'Bouwomgeving bewust aanvaard | resultaat blijft ONBEWEZEN tot herbouw' }
     if ($herbouwDomeinen.Count -gt 0) { & $schrijfTijd $tijdenlog "Herbouw gevraagd | $($herbouwDomeinen -join ', ')" }
-    # C55 (30-02, C74a): onder een gewijzigde bouwomgeving is de bestaande gewone zip een historisch resultaat. Meteen hernoemen, met tijdstip.
+    # Onder een gewijzigde bouwomgeving is de bestaande gewone zip een historisch resultaat. Meteen hernoemen, met tijdstip.
     if ($aanvaardeBouwomgeving -ne $bouwomgeving) {
         $gewoneZip = Join-Path $map 'Cppcheck_8_Boards.zip'
         if (Test-Path -LiteralPath $gewoneZip -PathType Leaf) {
@@ -687,7 +775,7 @@ if (-not $Child) {
             $vorigeBoardstatus = if (Test-Path -LiteralPath (Join-Path $doelmap 'status.txt') -PathType Leaf) {
                 @(Get-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Encoding UTF8)
             } else { @() }
-            # C55: per domein een snapshotcontext. Alleen domeinen waarvan de context wijzigde, gaan opnieuw door fase 1.
+            # Per domein een snapshotcontext. Alleen domeinen waarvan de context wijzigde, gaan opnieuw door fase 1.
             $domeincontexten = @(
                 foreach ($domein in $domeinen) {
                     $aantal = @($groep.Group | Where-Object { $_.Domein -eq $domein }).Count
@@ -697,7 +785,7 @@ if (-not $Child) {
                 }
             )
             $domeincontexten | Export-Csv -LiteralPath (Join-Path $doelmap 'Domeincontexten.csv') -NoTypeInformation -Encoding UTF8
-            # C55 (A06) en herbouw: een ontbrekende snapshot of een gevraagde herbouw stuurt het domein terug naar fase 1.
+            # Een ontbrekende snapshot of een gevraagde herbouw stuurt het domein terug naar fase 1.
             foreach ($context in $domeincontexten) {
                 $ontbrekend = @($groep.Group | Where-Object { $_.Domein -eq $context.Domein } | Where-Object {
                     $snapshotmap = Join-Path (Join-Path $opslag 'Gewoon') $_.Hash
@@ -716,7 +804,7 @@ if (-not $Child) {
             $databaseMap = Join-Path $databaseBasis ('B{0:d2}' -f $nummer)
             New-Item -ItemType Directory -Path $databaseMap -Force | Out-Null
             $database = Join-Path $databaseMap 'compile_commands.json'
-            # C55: de boarddatabase is geldig als alle deeldatabases en de samenstelling kloppen met de bestanden op schijf.
+            # De boarddatabase is geldig als alle deeldatabases en de samenstelling kloppen met de bestanden op schijf.
             $databaseGeldig = $snapshotsGeldig -and (& $controleerSamenstelling $databaseMap @(
                 foreach ($context in $domeincontexten) {
                     $hashes = @($groep.Group | Where-Object { $_.Domein -eq $context.Domein } | Select-Object -ExpandProperty Hash -Unique)
@@ -741,7 +829,7 @@ if (-not $Child) {
                     Set-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Value @('OK', $broncontextBijStart[1], $broncontextBijStart[2]) -Encoding UTF8
                 }
                 Write-Host "Hergebruikt $nummer/$($groepen.Count): $($voorbeeld.Board) | Cppcheck klaar"
-                # C55 (C68a): ook een volledig hergebruikt board krijgt zijn steekproef, in een aparte boardtab.
+                # Ook een volledig hergebruikt board krijgt zijn steekproef, in een aparte boardtab.
                 if ($SteekproefPerDomein -gt 0) {
                     $steekproefStatus = Join-Path $doelmap 'SteekproefStatus.txt'
                     if (Test-Path -LiteralPath $steekproefStatus) { Remove-Item -LiteralPath $steekproefStatus -Force }
@@ -779,7 +867,7 @@ if (-not $Child) {
         }
         & $schrijfTijd $tijdenlog 'Fase 1 Snapshots | wachten op de boardtabs | klaar'
 
-        # Centraal en na alle snapshots: uitsluitend ontbrekende of verouderde deeldatabases samenvoegen (C55).
+        # Centraal en na alle snapshots: uitsluitend ontbrekende of verouderde deeldatabases samenvoegen.
         foreach ($item in $processen) {
             $boardnaam = Split-Path -Leaf $item.Map
             if ($item.DatabaseGeldig) {
@@ -830,7 +918,7 @@ if (-not $Child) {
             & $schrijfTijd $tijdenlog "Fase 2 Samenstellen | $boardnaam | start | $($delen.Count) deeldatabases"
             $aantalOpdrachten = & $voegDelenSamen @($delen | ForEach-Object { $_.Deelmap }) $database
             & $schrijfVeilig (Join-Path $boardmap 'samenstelling.txt') @('OK', (& $berekenSamenstelling $delen), (Get-FileHash -LiteralPath $database -Algorithm SHA256).Hash)
-            Set-Content -LiteralPath (Join-Path $item.Map 'Database.log') -Value "[CCPCHECK] Samenvoegen OK: $($boardrijen.Count) actuele hashes, $aantalOpdrachten compileropdrachten, samengesteld uit $($delen.Count) deeldatabases (C55)." -Encoding UTF8
+            Set-Content -LiteralPath (Join-Path $item.Map 'Database.log') -Value "[CCPCHECK] Samenvoegen OK: $($boardrijen.Count) actuele hashes, $aantalOpdrachten compileropdrachten, samengesteld uit $($delen.Count) deeldatabases." -Encoding UTF8
             & $schrijfTijd $tijdenlog "Fase 2 Samenstellen | $boardnaam | klaar | $aantalOpdrachten compileropdrachten"
         }
 
@@ -859,7 +947,7 @@ if (-not $Child) {
             if ($misluktTabs.Count -gt 0) { throw "Steekproef mislukt of afwijkend: $($misluktTabs -join ', '). Zie SteekproefStatus.txt en Steekproef_<Domein>.log." }
             & $schrijfTijd $tijdenlog 'Steekproef | steekproeftabs | klaar'
         }
-        # C55 (extra A): ook de bouwomgeving mag tijdens de run niet gewijzigd zijn.
+        # Ook de bouwomgeving mag tijdens de run niet gewijzigd zijn.
         $bouwomgevingBijEinde = @(& $bouwomgevingLezen $tijdenlog)
         & $schrijfVeilig $hashcachePad @($hashcache.GetEnumerator() | ForEach-Object { $_.Key + "`t" + $_.Value })
         if ($bouwomgevingBijEinde.Count -ne 2 -or $bouwomgevingBijEinde[0] -ne $bouwomgeving -or $bouwomgevingBijEinde[1] -ne $installatie) {
@@ -887,7 +975,7 @@ if (-not $Child) {
         Write-Host "Alle rapporten: $map"
         if ($mislukt -gt 0) { throw "$mislukt van de acht boardconfiguraties mislukt. Zie de afzonderlijke logs." }
 
-        # C55: per configuratie bewezen = gemaakt na een echte compilatie onder de huidige bouwomgeving (velden in metadata.json).
+        # Per configuratie bewezen = gemaakt na een echte compilatie onder de huidige bouwomgeving (velden in metadata.json).
         $onbewezenTotaal = 0
         $onbewezenOverzicht = @()
         foreach ($item in $processen) {
@@ -898,7 +986,7 @@ if (-not $Child) {
                 $tekst = if (Test-Path -LiteralPath $metadataPad -PathType Leaf) { [System.IO.File]::ReadAllText($metadataPad, $utf8) } else { '' }
                 $omgeving = [regex]::Match($tekst, '"bouwomgeving"\s*:\s*"([0-9a-f]{64})"')
                 $argumenten = [regex]::Match($tekst, '"compileArgumenten"\s*:\s*"([0-9a-f]{64})"')
-                # C55 (30-03): exacte gelijkheid met de actuele compileerargumenten, niet alleen de aanwezigheid van het veld.
+                # Exacte gelijkheid met de actuele compileerargumenten, niet alleen de aanwezigheid van het veld.
                 $bewezen = $omgeving.Success -and $omgeving.Groups[1].Value -eq $bouwomgeving -and
                     $argumenten.Success -and $verwachteArgumenten.ContainsKey($rij.Hash) -and $argumenten.Groups[1].Value -eq $verwachteArgumenten[$rij.Hash]
                 if (-not $bewezen) {
@@ -929,7 +1017,7 @@ if (-not $Child) {
         }
 
         # Pas na acht geslaagde analyses de 16 rapporten bundelen, zonder databases of logs.
-        # C55: een onbewezen resultaat krijgt een eigen zipnaam en de Onbewezen.txt-bestanden; de andere zip verdwijnt.
+        # Een onbewezen resultaat krijgt een eigen zipnaam en de Onbewezen.txt-bestanden; de andere zip verdwijnt.
         $gewoneZip = Join-Path $map 'Cppcheck_8_Boards.zip'
         $onbewezenZip = Join-Path $map 'Cppcheck_8_Boards_ONBEWEZEN.zip'
         $zip = if ($onbewezenTotaal -gt 0) { $onbewezenZip } else { $gewoneZip }
@@ -969,9 +1057,9 @@ if (-not $Child) {
             Move-Item -LiteralPath ($zip + '.tmp') -Destination $zip -ErrorAction Stop
         }
         if (Test-Path -LiteralPath $andereZip) { Remove-Item -LiteralPath $andereZip -Force }
-        # C55 (32CA): de aanvaarde bouwomgeving pas vastleggen nadat de zip gemaakt, gecontroleerd en vervangen is.
+        # De aanvaarde bouwomgeving pas vastleggen nadat de zip gemaakt, gecontroleerd en vervangen is.
         & $schrijfVeilig $bouwomgevingPad @($bouwomgeving, $installatie)
-        # C55 (C75a): pas na een bewezen run met een gecontroleerde gewone zip de historische zips van andere releases opruimen.
+        # Pas na een bewezen run met een gecontroleerde gewone zip de historische zips van andere releases opruimen.
         if ($onbewezenTotaal -eq 0) {
             foreach ($releaseMap in @(Get-ChildItem -LiteralPath $basis -Directory | Where-Object { $_.Name -ne $release })) {
                 $andereRapporten = Join-Path $releaseMap.FullName 'rapporten'
@@ -1001,7 +1089,7 @@ if (-not $Child) {
         throw
     }
     } catch {
-        # C55 (41CA): elke stop van het hoofdscript, ook vóór de boardtabs, geeft een mail.
+        # Elke stop van het hoofdscript, ook vóór de boardtabs, geeft een mail.
         & $stuurMelding 'Cppcheck mislukt of gestopt' ("Reden: " + $_.Exception.Message)
         throw
     } finally {
@@ -1027,7 +1115,7 @@ try {
     Add-Content -LiteralPath $tijdenlog -Value '' -Encoding UTF8
     $startBoardtab = Get-Date
     & $schrijfTijd $tijdenlog "Boardtab start | $boardnaam | $fqbn | $board"
-    # C55: alleen de domeinen waarvan de snapshotcontext wijzigde opnieuw door fase 1. Het .ok-bestand volgt pas na succes.
+    # Alleen de domeinen waarvan de snapshotcontext wijzigde opnieuw door fase 1. Het .ok-bestand volgt pas na succes.
     $contexten = @(Import-Csv -LiteralPath (Join-Path $Resultaatmap 'Domeincontexten.csv') -Encoding UTF8)
     if ($AlleenSteekproef) { $nummer = $rijen.Count }
     foreach ($domein in @(if (-not $AlleenSteekproef) { $domeinen })) {
@@ -1046,7 +1134,7 @@ try {
         $hashes = $selectie -join ','
         Write-Host "[$fqbn | $board] Snapshots $domein : $($selectie.Count) configuraties" -ForegroundColor Cyan
         & $schrijfTijd $tijdenlog "Fase 1 Snapshots | $boardnaam | $domein | start | $($selectie.Count) configuraties"
-        # C55: de bouwomgeving gaat mee voor Capture; bij een gevraagde herbouw ook -SnapshotsHerbouwen.
+        # De bouwomgeving gaat mee voor Capture; bij een gevraagde herbouw ook -SnapshotsHerbouwen.
         $herbouwArgumenten = @('-Bouwomgeving', $context[0].Bouwomgeving)
         if ($context[0].Herbouwen -eq 'True') { $herbouwArgumenten += '-SnapshotsHerbouwen' }
         & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -TestScript $domein -SnapshotRoot $opslag -CliPath $env:CLI_PATH -ProefHashes $hashes @herbouwArgumenten 2>&1 |
@@ -1058,7 +1146,7 @@ try {
     }
     if ($nummer -ne $rijen.Count) { throw "Aantal snapshots verschilt van selectie: $nummer / $($rijen.Count)." }
 
-    # C55: steekproef. Per domein een overgeslagen configuratie volledig opnieuw compileren in een tijdelijke map en vergelijken.
+    # Steekproef. Per domein een overgeslagen configuratie volledig opnieuw compileren in een tijdelijke map en vergelijken.
     if ($SteekproefPerDomein -gt 0) {
         $framework = Split-Path -Parent $extras
         $padpatroon = {
@@ -1096,7 +1184,7 @@ try {
                 $a = & $normaliseer $a $Bewaard
                 $b = & $normaliseer $b $Nieuw
                 if ($bestand -eq 'compile_commands.json') {
-                    # C84: arduino-cli schrijft de opdrachten niet altijd in dezelfde volgorde; gesorteerd vergelijken.
+                    # Arduino-cli schrijft de opdrachten niet altijd in dezelfde volgorde; gesorteerd vergelijken.
                     $a = (@((ConvertFrom-Json -InputObject $a) | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress -Depth 5 }) | Sort-Object -CaseSensitive) -join "`n"
                     $b = (@((ConvertFrom-Json -InputObject $b) | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress -Depth 5 }) | Sort-Object -CaseSensitive) -join "`n"
                 }
@@ -1141,7 +1229,7 @@ try {
                 & $schrijfTijd $tijdenlog "Steekproef | $boardnaam | $domein | $hash | gelijk"
             }
         }
-        # C55 (N05): wat echt gecontroleerd werd. Een aanvullende controle, geen bewijs van geldigheid.
+        # Wat echt gecontroleerd werd. Een aanvullende controle, geen bewijs van geldigheid.
         & $schrijfTijd $tijdenlog "Steekproef | $boardnaam | samenvatting | $steekproefUitgevoerd uitgevoerd en gelijk | $steekproefZonderKandidaten domein(en) zonder kandidaten"
     }
     if ($AlleenSteekproef) {
@@ -1196,7 +1284,7 @@ try {
 } catch {
     $foutmelding = $_.Exception.Message
     if ($Resultaatmap -and (Test-Path -LiteralPath $Resultaatmap -PathType Container)) {
-        # C55: een steekproeftab laat de status van het hergebruikte board ongemoeid.
+        # Een steekproeftab laat de status van het hergebruikte board ongemoeid.
         $statusNaam = if ($AlleenSteekproef) { 'SteekproefStatus.txt' } else { 'status.txt' }
         Set-Content -LiteralPath (Join-Path $Resultaatmap $statusNaam) -Value @('MISLUKT', $foutmelding) -Encoding UTF8
     }

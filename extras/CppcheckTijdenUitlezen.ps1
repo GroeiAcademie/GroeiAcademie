@@ -1,4 +1,4 @@
-﻿# C55 stap 1: alleen lezen. Toont uit de bestaande bestanden waar de tijd van de vorige runs zat.
+﻿# Alleen lezen. Toont uit de bestaande bestanden waar de tijd van de vorige runs zat.
 # Er wordt niets gewijzigd, gecompileerd of samengevoegd.
 $ErrorActionPreference = 'Stop'
 $extras = $PSScriptRoot
@@ -92,4 +92,4 @@ $fase23 = @(
     }
 )
 $fase23 | Format-Table -AutoSize | Out-Host
-Write-Host 'Tijden die bij een migratie of een kopie herschreven zijn, tonen geen echte duur. Vanaf C55 schrijft elke run de exacte tijden in rapporten\Tijden.log en rapporten\B0x\Tijden.log.'
+Write-Host 'Tijden die bij een migratie of een kopie herschreven zijn, tonen geen echte duur. Elke run schrijft nu de exacte tijden in rapporten\Tijden.log en rapporten\B0x\Tijden.log.'
