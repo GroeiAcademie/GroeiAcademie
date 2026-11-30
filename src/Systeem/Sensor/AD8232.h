@@ -62,7 +62,7 @@ struct AD8232 : SensorAnaloog {
   // Elektrode los (LO+ of LO- hoog): geen meting, zodat een losse elektrode nooit als meetwaarde doorkomt.
   // Zelfde namen als in SensorAnaloog: via een AD8232 worden deze versies gebruikt.
   // Via de Extender: ReadExtenderPin(); een leesfout (0xFF) telt ook als "los".
-  bool StartAnalogRead() {
+  bool StartAnalogRead() override {
 #if GEDEELDE_BUS_EXTENDER_GPIO_ACTIEF
     if (viaExtender) {
       if ((np_LOPLUS != HardwareResourcePin::NONE && parent->ReadExtenderPin(static_cast<uint8_t>(np_LOPLUS)) != LOW) ||
@@ -75,18 +75,24 @@ struct AD8232 : SensorAnaloog {
     return SensorAnaloog::StartAnalogRead();
   }
 
-  bool RawAnalogRead(int32_t& waarde) {
+  bool RawAnalogRead(int32_t& waarde) override {
     waarde = 0;
 #if GEDEELDE_BUS_EXTENDER_GPIO_ACTIEF
     if (viaExtender) {
       if ((np_LOPLUS != HardwareResourcePin::NONE && parent->ReadExtenderPin(static_cast<uint8_t>(np_LOPLUS)) != LOW) ||
           (np_LOMIN != HardwareResourcePin::NONE && parent->ReadExtenderPin(static_cast<uint8_t>(np_LOMIN)) != LOW)) return false;
-      return SensorAnaloog::RawAnalogRead(waarde);
+      if (!SensorAnaloog::RawAnalogRead(waarde)) return false;
+      bool electrodesOff = false;
+      if (ReadElectrodesOff(electrodesOff) && electrodesOff) { waarde = 0; return false; }
+      return true;
     }
 #endif
     if ((np_LOPLUS != HardwareResourcePin::NONE && digitalRead(NativeArduinoPinVan(np_LOPLUS)) == HIGH) ||
         (np_LOMIN != HardwareResourcePin::NONE && digitalRead(NativeArduinoPinVan(np_LOMIN)) == HIGH)) return false;
-    return SensorAnaloog::RawAnalogRead(waarde);
+    if (!SensorAnaloog::RawAnalogRead(waarde)) return false;
+    bool electrodesOff = false;
+    if (ReadElectrodesOff(electrodesOff) && electrodesOff) { waarde = 0; return false; }
+    return true;
   }
   // Hartslag uit het ECG. Roep minstens zo vaak aan als SENSOR_AD8232_SAMPLE_RATE_HZ: elke oproep neemt hoogstens één sample op het vaste ritme.
   // Met een losse elektrode wordt geen sample genomen; na 3 s zonder slag is er geen hartslag.
@@ -124,6 +130,14 @@ struct AD8232 : SensorAnaloog {
     electrodesOff = (np_LOPLUS != HardwareResourcePin::NONE && digitalRead(NativeArduinoPinVan(np_LOPLUS)) == HIGH) ||
                     (np_LOMIN != HardwareResourcePin::NONE && digitalRead(NativeArduinoPinVan(np_LOMIN)) == HIGH);
     return true;
+  }
+
+protected:
+  // Elektrode los tijdens de meting: de waarde gaat niet naar Data.
+  void MeetwaardeVerwerken(int32_t waarde, bool gelukt) override {
+    bool electrodesOff = false;
+    if (ReadElectrodesOff(electrodesOff) && electrodesOff) gelukt = false;
+    SensorAnaloog::MeetwaardeVerwerken(waarde, gelukt);
   }
 };
 

@@ -1,4 +1,5 @@
-﻿# Compilatiedatabases van de bestaande FrameWork-tests bewaren en samenvoegen.
+﻿# Versie: C55_38CA
+# Compilatiedatabases van de bestaande FrameWork-tests bewaren en samenvoegen.
 # De losse Cppcheck-update bewaart ook de echte Arduino .ino.cpp-preprocessing.
 param(
     [string]$Capture,
@@ -14,7 +15,15 @@ param(
     [string]$OutputDatabase,
     [string]$ProefHashes,
     [string]$RapportInoRegels,
-    [switch]$CacheResponsbestanden
+    [string]$BeoordeeldeMeldingen,
+    [switch]$CacheResponsbestanden,
+    [string]$Sleutelbestand,
+    # C55: vingerafdruk van de bouwomgeving; Capture schrijft ze na een echte compilatie in metadata.json.
+    [string]$Bouwomgeving,
+    # C55: geen hergebruik van snapshots die niet onder -Bouwomgeving gemaakt zijn.
+    [switch]$SnapshotsHerbouwen,
+    # C55 (30-03): samen met -ListHashes per configuratie hash|compileArgumenten tonen.
+    [switch]$ListArgumenten
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,7 +31,7 @@ if ($SnapshotRoot) { $SnapshotRoot = [System.IO.Path]::GetFullPath($SnapshotRoot
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 $database = if ($OutputDatabase) { $OutputDatabase } elseif ($env:CCPCHECK_DATA_PATH) { Join-Path $env:CCPCHECK_DATA_PATH 'compile_commands.json' } else { $null }
 $databaseOngeldig = if ($env:CCPCHECK_DATA_PATH) { Join-Path $env:CCPCHECK_DATA_PATH 'compile_commands_ongeldig.json' } else { $null }
-$opslag = if ($SnapshotRoot) { $SnapshotRoot } elseif ($env:CCPCHECK_DATA_PATH) { Join-Path $env:CCPCHECK_DATA_PATH 'Databases' } else { $null }
+$opslag = if ($SnapshotRoot) { $SnapshotRoot } elseif ($env:CCPCHECK_DATA_PATH) { Join-Path $env:CCPCHECK_DATA_PATH 'snapshots' } else { $null }
 if (-not $opslag -or (-not $TestScript -and -not $Capture -and -not $database)) { throw 'CCPCHECK_DATA_PATH ontbreekt. Stel het pad in via extras\LokalePaden.cmd.' }
 if ($PSBoundParameters.ContainsKey('ProefHashes')) {
     if (-not (($Finalize -and -not $TestScript -and -not $SnapshotRoot) -or
@@ -43,6 +52,21 @@ if ($PSBoundParameters.ContainsKey('ProefHashes')) {
     }
 }
 
+# C55: deeldatabase per domein. Eén compileropdracht per regel, met per regel configuratiehash en sleutelhash in het sleutelbestand.
+if ($PSBoundParameters.ContainsKey('Sleutelbestand') -and
+    (-not $Sleutelbestand -or -not $Finalize -or -not $ProefHashes -or -not $OutputDatabase -or $SnapshotRoot -or $TestScript)) {
+    throw '-Sleutelbestand is uitsluitend toegestaan met -Finalize, -ProefHashes en -OutputDatabase.'
+}
+if ($ListArgumenten -and (-not $ListHashes -or -not $TestScript -or $Finalize)) {
+    throw '-ListArgumenten is uitsluitend toegestaan met -TestScript en -ListHashes, zonder -Finalize.'
+}
+if ($SnapshotsHerbouwen -and ($Bouwomgeving -notmatch '^[0-9a-f]{64}$' -or -not $TestScript)) {
+    throw '-SnapshotsHerbouwen vereist -TestScript en een geldige -Bouwomgeving.'
+}
+
+if ($PSBoundParameters.ContainsKey('BeoordeeldeMeldingen') -and -not $PSBoundParameters.ContainsKey('RapportInoRegels')) {
+    throw '-BeoordeeldeMeldingen is uitsluitend toegestaan met -RapportInoRegels.'
+}
 
 # Alleen de leesbare rapportweergave corrigeren: de ruwe XML, snapshots en .ino.cpp blijven intact.
 if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
@@ -51,6 +75,7 @@ if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
         throw '-RapportInoRegels vereist een XML-rapport en -OutputDatabase, zonder andere verwerkingsmodi.'
     }
     if (-not (Test-Path -LiteralPath $RapportInoRegels -PathType Leaf)) { throw "Cppcheck-XML ontbreekt: $RapportInoRegels" }
+    if ($PSBoundParameters.ContainsKey('BeoordeeldeMeldingen') -and -not (Test-Path -LiteralPath $BeoordeeldeMeldingen -PathType Leaf)) { throw "Lijst met beoordeelde meldingen ontbreekt: $BeoordeeldeMeldingen" }
     if (-not (Test-Path -LiteralPath $database -PathType Leaf)) { throw "Cppcheck-compilatiedatabase ontbreekt: $database" }
 
     [xml]$geladen = Get-Content -LiteralPath $RapportInoRegels -Raw -Encoding UTF8
@@ -97,6 +122,26 @@ if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
         }
     }
 
+    # Bij elke volgende scan alleen tonen wat nieuw of gewijzigd is: sleutel id|bestand|hash, met de SHA-256 van het bestand als controle.
+    # BEKEND betekent alleen: eerder beoordeeld. Het rapport toont daarom ook de status en de sectie in het register.
+    # De SHA-256 rekent CRLF als LF, zodat een andere regeleindeconversie geen wijziging lijkt.
+    $beoordeeld = $null
+    if ($BeoordeeldeMeldingen) {
+        $beoordeeld = [System.Collections.Generic.Dictionary[string,string[]]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($regel in @(Get-Content -LiteralPath $BeoordeeldeMeldingen -Encoding UTF8)) {
+            if (-not $regel.Trim() -or $regel.TrimStart().StartsWith('#')) { continue }
+            $velden = $regel.Split('|')
+            if ($velden.Count -ne 6) { throw "Ongeldige regel in ${BeoordeeldeMeldingen}: $regel" }
+            $beoordeeld["$($velden[0])|$($velden[1])|$($velden[2])"] = $velden
+        }
+        $frameworkPad = ((Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path -replace '[\\/]+', '/').TrimEnd('/') + '/'
+        $bestandHash = [System.Collections.Generic.Dictionary[string,string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $sha256 = [System.Security.Cryptography.SHA256]::Create()
+        $telling = [ordered]@{ 'BEKEND' = 0; 'BEKEND, bestand gewijzigd' = 0; 'NIEUW' = 0 }
+        $geteld = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $teBeoordelen = [System.Collections.Generic.List[string]]::new()
+    }
+
     $uitvoer = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetFullPath($RapportInoRegels), '.ino-regels.txt')
     $aantal = 0
     $writer = [System.IO.StreamWriter]::new($uitvoer, $false, $utf8)
@@ -108,8 +153,28 @@ if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
         $writer.WriteLine('')
         foreach ($item in @($geladen.results.errors.error)) {
             if (-not $item) { continue }
+            $label = ''
+            if ($null -ne $beoordeeld -and $item.severity -ne 'information' -and $item.location) {
+                $bron = ([string]@($item.location)[0].file) -replace '[\\/]+', '/'
+                if ($bron.StartsWith($frameworkPad, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $bron = $bron.Substring($frameworkPad.Length)
+                    if (-not $bestandHash.ContainsKey($bron)) {
+                        $pad = $frameworkPad + $bron
+                        $bestandHash[$bron] = if (Test-Path -LiteralPath $pad -PathType Leaf) {
+                            -join ($sha256.ComputeHash($utf8.GetBytes(([System.IO.File]::ReadAllText($pad, $utf8)).Replace("`r`n", "`n"))) | ForEach-Object { $_.ToString('x2') })
+                        } else { 'ONTBREEKT' }
+                    }
+                    $sleutel = "$($item.id)|$bron|$($item.hash)"
+                    $label = if (-not $beoordeeld.ContainsKey($sleutel)) { 'NIEUW' } elseif ($beoordeeld[$sleutel][3] -ne $bestandHash[$bron]) { 'BEKEND, bestand gewijzigd' } else { 'BEKEND' }
+                    if ($geteld.Add($sleutel)) {
+                        $telling[$label]++
+                        if ($label -ne 'BEKEND') { $teBeoordelen.Add("$sleutel|$($bestandHash[$bron])||") }
+                    }
+                    $label = if ($label -eq 'NIEUW') { 'NIEUW | ' } else { "$label ($($beoordeeld[$sleutel][4]), $($beoordeeld[$sleutel][5])) | " }
+                }
+            }
             if (-not $item.location) {
-                $writer.WriteLine("$($item.severity) | $($item.id) | $($item.msg)")
+                $writer.WriteLine("$label$($item.severity) | $($item.id) | $($item.msg)")
                 continue
             }
             foreach ($regel in @($item.location)) {
@@ -117,7 +182,7 @@ if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
                 $bron = $pad -replace '[\\/]+', '/'
                 $a = 0
                 if (-not [int]::TryParse([string]$regel.line, [ref]$a)) {
-                    $writer.WriteLine("$pad | $($item.severity) | $($item.id) | $($item.msg)")
+                    $writer.WriteLine("$label$pad | $($item.severity) | $($item.id) | $($item.msg)")
                     continue
                 }
                 if ($bron.EndsWith('.ino', [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -145,22 +210,33 @@ if ($PSBoundParameters.ContainsKey('RapportInoRegels')) {
                     if ($null -ne $delen) {
                         $b = $a - [int]$delen[0]
                         if ($a -ge ([int]$delen[0] + [int]$delen[1]) -and $b -ge 1 -and $b -le [int]$delen[2]) {
-                            $writer.WriteLine("${pad}:$b (Cppcheck: $a) | $($item.severity) | $($item.id) | $($item.msg)")
+                            $writer.WriteLine("$label${pad}:$b (Cppcheck: $a) | $($item.severity) | $($item.id) | $($item.msg)")
                             $aantal++
                             continue
                         }
                     }
                 }
-                $writer.WriteLine("${pad}:$a | $($item.severity) | $($item.id) | $($item.msg)")
+                $writer.WriteLine("$label${pad}:$a | $($item.severity) | $($item.id) | $($item.msg)")
             }
         }
         $writer.WriteLine('')
         $writer.WriteLine("Gecorrigeerde .ino-locaties: $aantal")
         $writer.WriteLine('Locaties zonder bewezen #line-correctie zijn ongewijzigd weergegeven.')
+        if ($null -ne $beoordeeld) {
+            $writer.WriteLine('')
+            $writer.WriteLine("Vergeleken met: $BeoordeeldeMeldingen")
+            foreach ($label in $telling.Keys) { $writer.WriteLine("${label}: $($telling[$label])") }
+            if ($teBeoordelen.Count) {
+                $writer.WriteLine('')
+                $writer.WriteLine('Te beoordelen; na beoordeling met status (VERKLAARD, OPEN, BEWEZEN FOUT, GECORRIGEERD of UITGESTELD) en sectie in het register in CppcheckBeoordeeld.txt zetten:')
+                foreach ($regel in $teBeoordelen) { $writer.WriteLine($regel) }
+            }
+        }
     } finally {
         $writer.Dispose()
     }
     Write-Host "[CCPCHECK] Leesbaar regelrapport: $uitvoer | $aantal .ino-locaties gecorrigeerd."
+    if ($null -ne $beoordeeld) { Write-Host "[CCPCHECK] Beoordeelde meldingen: $($telling['BEKEND']) BEKEND, $($telling['BEKEND, bestand gewijzigd']) BEKEND met gewijzigd bestand, $($telling['NIEUW']) NIEUW." }
     exit 0
 }
 
@@ -224,6 +300,7 @@ if ($TestScript) {
     $hergebruikt = 0
     $overgeslagen = 0
     $mislukt = 0
+    $configuratiesMetFout = 0
 
     if (-not $CountOnly -and -not $ListHashes) {
         if ($ProefHashes) {
@@ -292,7 +369,22 @@ if ($TestScript) {
                     } finally {
                         $sha.Dispose()
                     }
+                    # C55: de compileerargumenten één keer opbouwen; dezelfde lijst dient voor de drie aanroepen en voor de vingerafdruk.
+                    $property = 'compiler.cpp.extra_flags=-DGROEIACADEMIE_IGNORE_USER_CONFIG ' + $waarden['TEST_FLAGS'] + ' -DBOARD_VERSION=' + $board
+                    $compileBasis = @('compile', '--fqbn', $fqbn, '--build-property', $property)
+                    $sha = [System.Security.Cryptography.SHA256]::Create()
+                    try {
+                        $compileArgumenten = [BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes((
+                            @($compileBasis + @('--preprocess', '--only-compilation-database', $ino)) -join "`n")))).Replace('-', '').ToLowerInvariant()
+                    } finally {
+                        $sha.Dispose()
+                    }
                     if ($ListHashes) {
+                        # C55 (30-03): de verwachte compileerargumenten per configuratie, met dezelfde code als de compilatie.
+                        if ($ListArgumenten) {
+                            Write-Output "$hash|$compileArgumenten"
+                            continue
+                        }
                         if ($Finalize) {
                             Write-Output "$hash|$ino|$fqbn|$board"
                         } else {
@@ -327,7 +419,15 @@ if ($TestScript) {
                     if ((Test-Path -LiteralPath $metadataPad -PathType Leaf) -and (Test-Path -LiteralPath $databasePad -PathType Leaf)) {
                         try {
                             $metadata = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $metadataPad -Raw -Encoding UTF8)
-                            if ($metadata.databaseBeschikbaar -and $metadata.compileResult -eq '0' -and
+                            # C55: gewijzigde compileerargumenten of een gevraagde herbouw van een onbewezen snapshot: niet hergebruiken.
+                            $argumentenGewijzigd = $metadata.PSObject.Properties['compileArgumenten'] -and $metadata.compileArgumenten -ne $compileArgumenten
+                            $herbouwGevraagd = $SnapshotsHerbouwen -and -not ($metadata.PSObject.Properties['bouwomgeving'] -and $metadata.bouwomgeving -eq $Bouwomgeving -and
+                                $metadata.PSObject.Properties['compileArgumenten'] -and $metadata.compileArgumenten -eq $compileArgumenten)
+                            if ($argumentenGewijzigd) {
+                                Write-Warning "[CCPCHECK] $TestScript | $hash | afkeur: compileerargumenten gewijzigd."
+                            } elseif ($herbouwGevraagd) {
+                                Write-Warning "[CCPCHECK] $TestScript | $hash | afkeur: onbewezen snapshot, herbouw gevraagd."
+                            } elseif ($metadata.databaseBeschikbaar -and $metadata.compileResult -eq '0' -and
                                 $metadata.testscript -eq $bestandsnaam -and $metadata.test -eq $ino -and
                                 $metadata.testNaam -eq $waarden['TEST_NAAM'] -and $metadata.flags -eq $waarden['TEST_FLAGS'] -and
                                 $metadata.fqbn -eq $fqbn -and $metadata.boardVersion -eq $board -and
@@ -430,86 +530,104 @@ if ($TestScript) {
                     $env:TEST_FLAGS_ACTIEF = $waarden['TEST_FLAGS']
                     $env:FQBN_ACTIEF = $fqbn
                     $env:BOARD_VERSION_ACTIEF = $board
-                    $bouwmap = Join-Path $env:TEMP ('GA_Ccpcheck_' + [guid]::NewGuid().ToString('N'))
-                    $herbruikbaar = $false
-                    try {
-                        $property = 'compiler.cpp.extra_flags=-DGROEIACADEMIE_IGNORE_USER_CONFIG ' + $waarden['TEST_FLAGS'] + ' -DBOARD_VERSION=' + $board
-                        # Arduino maakt de sketch/.ino.cpp tijdens de officiële preprocessing.
-                        $oudeErrorActionPreference = $ErrorActionPreference
+                    # C85 B: maximaal 4 pogingen per configuratie, elk in een nieuwe bouwmap.
+                    for ($poging = 1; $poging -le 4; $poging++) {
+                        $bouwmap = Join-Path $env:TEMP ('GA_Ccpcheck_' + [guid]::NewGuid().ToString('N'))
+                        $herbruikbaar = $false
                         try {
-                            $ErrorActionPreference = 'Continue'
-                            $uitvoer = & $CliPath compile --fqbn $fqbn --build-property $property --build-path $bouwmap --preprocess (Split-Path -Parent $pad) 2>&1 | Select-Object -Last 30
-                            $compileExitCode = $LASTEXITCODE
-                        } finally {
-                            $ErrorActionPreference = $oudeErrorActionPreference
-                        }
-                        if ($compileExitCode -ne 0) {
-                            throw "Sketch-preprocessing mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
-                        }
-                        $gegenereerd = @(Get-ChildItem -LiteralPath (Join-Path $bouwmap 'sketch') -Recurse -File -Filter '*.ino.cpp' -ErrorAction SilentlyContinue)
-                        if ($gegenereerd.Count -eq 0) {
-                            # Alleen wanneer de preprocessmodus geen fysiek .ino.cpp bewaarde.
+                            # Arduino maakt de sketch/.ino.cpp tijdens de officiële preprocessing.
                             $oudeErrorActionPreference = $ErrorActionPreference
                             try {
                                 $ErrorActionPreference = 'Continue'
-                                $uitvoer = & $CliPath compile --fqbn $fqbn --build-property $property --build-path $bouwmap (Split-Path -Parent $pad) 2>&1
+                                $uitvoer = & $CliPath @compileBasis --build-path $bouwmap --preprocess (Split-Path -Parent $pad) 2>&1 | Select-Object -Last 30
                                 $compileExitCode = $LASTEXITCODE
                             } finally {
                                 $ErrorActionPreference = $oudeErrorActionPreference
                             }
                             if ($compileExitCode -ne 0) {
-                                throw "Genereren van .ino.cpp via Arduino-compilatie mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
+                                throw "Sketch-preprocessing mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
                             }
-                        }
-                        $oudeErrorActionPreference = $ErrorActionPreference
-                        try {
-                            $ErrorActionPreference = 'Continue'
-                            $uitvoer = & $CliPath compile --fqbn $fqbn --build-property $property --build-path $bouwmap --only-compilation-database (Split-Path -Parent $pad) 2>&1
-                            $compileExitCode = $LASTEXITCODE
+                            $gegenereerd = @(Get-ChildItem -LiteralPath (Join-Path $bouwmap 'sketch') -Recurse -File -Filter '*.ino.cpp' -ErrorAction SilentlyContinue)
+                            if ($gegenereerd.Count -eq 0) {
+                                # Alleen wanneer de preprocessmodus geen fysiek .ino.cpp bewaarde.
+                                $oudeErrorActionPreference = $ErrorActionPreference
+                                try {
+                                    $ErrorActionPreference = 'Continue'
+                                    $uitvoer = & $CliPath @compileBasis --build-path $bouwmap (Split-Path -Parent $pad) 2>&1
+                                    $compileExitCode = $LASTEXITCODE
+                                } finally {
+                                    $ErrorActionPreference = $oudeErrorActionPreference
+                                }
+                                if ($compileExitCode -ne 0) {
+                                    throw "Genereren van .ino.cpp via Arduino-compilatie mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
+                                }
+                            }
+                            $oudeErrorActionPreference = $ErrorActionPreference
+                            try {
+                                $ErrorActionPreference = 'Continue'
+                                $uitvoer = & $CliPath @compileBasis --build-path $bouwmap --only-compilation-database (Split-Path -Parent $pad) 2>&1
+                                $compileExitCode = $LASTEXITCODE
+                            } finally {
+                                $ErrorActionPreference = $oudeErrorActionPreference
+                            }
+                            if ($compileExitCode -ne 0) {
+                                throw "Databaseopbouw mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
+                            }
+                            if (-not (Test-Path -LiteralPath (Join-Path $bouwmap 'compile_commands.json'))) {
+                                throw "Arduino CLI heeft geen compile_commands.json aangemaakt: $ino | $fqbn | $board"
+                            }
+                            $gegenereerd = @(Get-ChildItem -LiteralPath (Join-Path $bouwmap 'sketch') -Recurse -File -Filter '*.ino.cpp' -ErrorAction SilentlyContinue)
+                            if ($gegenereerd.Count -eq 0) { throw "Gegenereerde .ino.cpp ontbreekt na databaseopbouw: $ino | $fqbn | $board" }
+                            # De broncode mag tijdens de generatie niet onopgemerkt gewijzigd zijn.
+                            # Anders zou de snapshot met een verouderde bronHash als geldig worden opgeslagen.
+                            $sha = [System.Security.Cryptography.SHA256]::Create()
+                            try {
+                                $env:BRON_HASH_ACTIEF = [BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes((
+                                    (Get-ChildItem -LiteralPath (Join-Path $framework 'src') -Recurse -File |
+                                        Where-Object { $_.Extension -in @('.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.ino', '.pde', '.tpp', '.ipp', '.inc') } |
+                                        Sort-Object FullName |
+                                        ForEach-Object { $_.FullName.Substring($framework.Length + 1) + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join "`n"
+                                )))).Replace('-', '').ToLowerInvariant()
+                            } finally {
+                                $sha.Dispose()
+                            }
+                            if ($env:BRON_HASH_ACTIEF -ne $bronHash) {
+                                throw "FrameWork-broncode gewijzigd tijdens Cppcheck-verwerking: oorspronkelijk $bronHash, nu $($env:BRON_HASH_ACTIEF). Bestaande snapshots blijven behouden."
+                            }
+                            $env:SKETCH_HASH_ACTIEF = $sketchHash
+                            $env:COMPILE_RESULT = '0'
+                            # C55: alleen hier, na een geslaagde compilatie, krijgt Capture de bouwomgeving en de compileerargumenten mee.
+                            $env:BOUWOMGEVING_ACTIEF = $Bouwomgeving
+                            $env:COMPILE_ARGUMENTEN_ACTIEF = $compileArgumenten
+                            try {
+                                & $PSCommandPath -Capture $bouwmap -Mode Gewoon -SnapshotRoot $SnapshotRoot -CacheResponsbestanden:$CacheResponsbestanden
+                            } finally {
+                                Remove-Item -LiteralPath 'Env:BOUWOMGEVING_ACTIEF', 'Env:COMPILE_ARGUMENTEN_ACTIEF' -ErrorAction SilentlyContinue
+                            }
+                            if ($LASTEXITCODE -ne 0) { throw "Snapshot opslaan mislukt: $ino | $fqbn | $board" }
+                            $herbruikbaar = $true
+                            $geslaagd++
+                            if ($poging -gt 1) { Write-Warning "[CCPCHECK] $TestScript | $hash | geslaagd bij poging $poging." }
+                            Write-Output "[CCPCHECK_STAP] $TestScript : $aantal/$totaal | nieuw | $ino | $fqbn | $board"
+                            break
+                        } catch {
+                            $herbruikbaar = $false
+                            # C85 B: tot 3 keer opnieuw, zolang in dit domein niet meer dan 3 verschillende configuraties een fout gaven.
+                            if ($poging -eq 1) { $configuratiesMetFout++ }
+                            if ($poging -lt 4 -and $configuratiesMetFout -le 3) {
+                                Write-Warning "[CCPCHECK] $TestScript | $hash | poging $poging mislukt, opnieuw: $($_.Exception.Message)"
+                                continue
+                            }
+                            $mislukt++
+                            Write-Warning "[CCPCHECK] $TestScript | $hash | fout: $($_.Exception.Message)"
+                            Write-Output "[CCPCHECK_STAP] $TestScript : $aantal/$totaal | mislukt | $ino | $fqbn | $board"
+                            break
                         } finally {
-                            $ErrorActionPreference = $oudeErrorActionPreference
-                        }
-                        if ($compileExitCode -ne 0) {
-                            throw "Databaseopbouw mislukt: $ino | $fqbn | $board`n$($uitvoer -join "`n")"
-                        }
-                        if (-not (Test-Path -LiteralPath (Join-Path $bouwmap 'compile_commands.json'))) {
-                            throw "Arduino CLI heeft geen compile_commands.json aangemaakt: $ino | $fqbn | $board"
-                        }
-                        $gegenereerd = @(Get-ChildItem -LiteralPath (Join-Path $bouwmap 'sketch') -Recurse -File -Filter '*.ino.cpp' -ErrorAction SilentlyContinue)
-                        if ($gegenereerd.Count -eq 0) { throw "Gegenereerde .ino.cpp ontbreekt na databaseopbouw: $ino | $fqbn | $board" }
-                        # De broncode mag tijdens de generatie niet onopgemerkt gewijzigd zijn.
-                        # Anders zou de snapshot met een verouderde bronHash als geldig worden opgeslagen.
-                        $sha = [System.Security.Cryptography.SHA256]::Create()
-                        try {
-                            $env:BRON_HASH_ACTIEF = [BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes((
-                                (Get-ChildItem -LiteralPath (Join-Path $framework 'src') -Recurse -File |
-                                    Where-Object { $_.Extension -in @('.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.ino', '.pde', '.tpp', '.ipp', '.inc') } |
-                                    Sort-Object FullName |
-                                    ForEach-Object { $_.FullName.Substring($framework.Length + 1) + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join "`n"
-                            )))).Replace('-', '').ToLowerInvariant()
-                        } finally {
-                            $sha.Dispose()
-                        }
-                        if ($env:BRON_HASH_ACTIEF -ne $bronHash) {
-                            throw "FrameWork-broncode gewijzigd tijdens Cppcheck-verwerking: oorspronkelijk $bronHash, nu $($env:BRON_HASH_ACTIEF). Bestaande snapshots blijven behouden."
-                        }
-                        $env:SKETCH_HASH_ACTIEF = $sketchHash
-                        $env:COMPILE_RESULT = '0'
-                        & $PSCommandPath -Capture $bouwmap -Mode Gewoon -SnapshotRoot $SnapshotRoot -CacheResponsbestanden:$CacheResponsbestanden
-                        if ($LASTEXITCODE -ne 0) { throw "Snapshot opslaan mislukt: $ino | $fqbn | $board" }
-                        $herbruikbaar = $true
-                        $geslaagd++
-                        Write-Output "[CCPCHECK_STAP] $TestScript : $aantal/$totaal | nieuw | $ino | $fqbn | $board"
-                    } catch {
-                        $mislukt++
-                        $herbruikbaar = $false
-                        Write-Warning "[CCPCHECK] $TestScript | $hash | fout: $($_.Exception.Message)"
-                        Write-Output "[CCPCHECK_STAP] $TestScript : $aantal/$totaal | mislukt | $ino | $fqbn | $board"
-                    } finally {
-                        if ($herbruikbaar) {
-                            if (Test-Path -LiteralPath $bouwmap) { Remove-Item -LiteralPath $bouwmap -Recurse -Force }
-                        } else {
-                            Write-Warning "Arduino-buildmap voor diagnose behouden: $bouwmap"
+                            if ($herbruikbaar) {
+                                if (Test-Path -LiteralPath $bouwmap) { Remove-Item -LiteralPath $bouwmap -Recurse -Force }
+                            } else {
+                                Write-Warning "Arduino-buildmap voor diagnose behouden: $bouwmap"
+                            }
                         }
                     }
                 }
@@ -678,10 +796,17 @@ if ($Finalize -and -not $SnapshotRoot) {
         $verwerkt = 0
         $problemen = [System.Collections.Generic.List[string]]::new()
         $writer = $null
+        $sleutelWriter = $null
+        $sha256Sleutel = $null
+        $tijdelijkeSleutels = if ($Sleutelbestand) { $Sleutelbestand + '.' + [guid]::NewGuid().ToString('N') + '.tmp' } else { $null }
         Write-Host "[CCPCHECK] Samenvoegen: 0/$($actueel.Count)"
         try {
             $writer = [System.IO.StreamWriter]::new($tijdelijkeUitvoer, $false, $utf8)
             $writer.Write('[')
+            if ($Sleutelbestand) {
+                $sleutelWriter = [System.IO.StreamWriter]::new($tijdelijkeSleutels, $false, $utf8)
+                $sha256Sleutel = [System.Security.Cryptography.SHA256]::Create()
+            }
             foreach ($hash in @($actueel | Sort-Object)) {
                 $snapshotmap = Join-Path $basis $hash
                 $metadatapad = Join-Path $snapshotmap 'metadata.json'
@@ -729,7 +854,7 @@ if ($Finalize -and -not $SnapshotRoot) {
                     if ($sketchItems.Count -eq 0) {
                         throw "Gegenereerde .ino.cpp ontbreekt in compilatiedatabase: $bestand"
                     }
-                    # Herstel relatieve paden en absolute snapshotpaden na verplaatsing van Databases.
+                    # Herstel relatieve paden en absolute snapshotpaden na verplaatsing van snapshots.
                     $patroon = [regex]::Match(([string]$sketchItems[0].file), '(?i)^(.*?)[\\/]sketch[\\/][^\\/]+\.ino\.cpp$')
                     if ($patroon.Success -and $patroon.Groups[1].Value.Replace('\', '/') -ne $snapshotmap.Replace('\', '/')) {
                         $patroon = [regex]::Escape($patroon.Groups[1].Value.Replace('\', '/')).Replace('/', '[\\/]')
@@ -845,6 +970,10 @@ if ($Finalize -and -not $SnapshotRoot) {
                         $opdracht = [regex]::Replace($opdracht, $patroon, '<BUILD>', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
                         if ($gezien.Add($bron + "`n" + $opdracht)) {
                             if ($aantal -gt 0) { $writer.Write(',') }
+                            if ($null -ne $sleutelWriter) {
+                                $writer.Write("`n")
+                                $sleutelWriter.WriteLine($hash + "`t" + [BitConverter]::ToString($sha256Sleutel.ComputeHash($utf8.GetBytes($bron + "`n" + $opdracht))).Replace('-', ''))
+                            }
                             $writer.Write((ConvertTo-Json -InputObject $item -Depth 30 -Compress))
                             $aantal++
                         }
@@ -879,13 +1008,24 @@ if ($Finalize -and -not $SnapshotRoot) {
                 }
                 Write-Host "[CCPCHECK] FrameWork-.cpp-dekking: $($gecontroleerdeBronnen.Count) compilerpaden gecontroleerd, geen ontbrekende src/*.cpp."
             }
+            if ($null -ne $sleutelWriter) { $writer.Write("`n") }
             $writer.Write(']')
             $writer.Flush()
         } finally {
             if ($null -ne $writer) { $writer.Dispose() }
+            if ($null -ne $sleutelWriter) { $sleutelWriter.Dispose() }
+            if ($null -ne $sha256Sleutel) { $sha256Sleutel.Dispose() }
         }
 
         # Pas na succesvolle validatie en samenvoeging de vorige database vervangen.
+        # Bij een deeldatabase eerst het sleutelbestand; de aanroeper controleert beide bestanden voor de status OK.
+        if ($Sleutelbestand) {
+            if (Test-Path -LiteralPath $Sleutelbestand -PathType Leaf) {
+                [System.IO.File]::Replace($tijdelijkeSleutels, $Sleutelbestand, [System.Management.Automation.Language.NullString]::Value)
+            } else {
+                [System.IO.File]::Move($tijdelijkeSleutels, $Sleutelbestand)
+            }
+        }
         if (Test-Path -LiteralPath $database -PathType Leaf) {
             [System.IO.File]::Replace($tijdelijkeUitvoer, $database, [System.Management.Automation.Language.NullString]::Value)
         } else {
@@ -894,10 +1034,11 @@ if ($Finalize -and -not $SnapshotRoot) {
         Write-Host "[CCPCHECK] Samenvoegen OK: $($actueel.Count) actuele hashes, $aantal compileropdrachten."
 
         # Snapshotopruiming gebeurt uitsluitend via CppcheckOudeDataOpruimen.ps1,
-        # zodat ook historisch bewaarde ALL_BOARDS- en BOARD_PROEF-runs beschermd blijven.
+        # zodat ook bewaarde release- en proefruns beschermd blijven.
         Write-Host '[CCPCHECK] Geen snapshots verwijderd. Opruimen via CppcheckOudeDataOpruimen.cmd.'
     } finally {
         if (Test-Path -LiteralPath $tijdelijkeUitvoer) { Remove-Item -LiteralPath $tijdelijkeUitvoer -Force }
+        if ($tijdelijkeSleutels -and (Test-Path -LiteralPath $tijdelijkeSleutels)) { Remove-Item -LiteralPath $tijdelijkeSleutels -Force }
         if ($vergrendeld) { $mutex.ReleaseMutex() }
         $mutex.Dispose()
     }
@@ -944,6 +1085,11 @@ if ($Capture) {
             databaseBeschikbaar = (Test-Path -LiteralPath $bronDatabase -PathType Leaf)
             sketchHash = $env:SKETCH_HASH_ACTIEF
             bronHash = $env:BRON_HASH_ACTIEF
+        }
+        # C55: alleen gezet na een echte compilatie in -TestScript; anders blijft de snapshot onbewezen.
+        if ($env:BOUWOMGEVING_ACTIEF -and $env:COMPILE_ARGUMENTEN_ACTIEF) {
+            $metadata['bouwomgeving'] = $env:BOUWOMGEVING_ACTIEF
+            $metadata['compileArgumenten'] = $env:COMPILE_ARGUMENTEN_ACTIEF
         }
 
         if (-not $metadata.databaseBeschikbaar -and $env:COMPILE_RESULT -eq '0') {

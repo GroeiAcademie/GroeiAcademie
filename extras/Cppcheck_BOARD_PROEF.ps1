@@ -36,7 +36,7 @@ if (-not $Child) {
     }
     if (-not (Test-Path -LiteralPath $env:CPPCHECK_PATH -PathType Leaf)) { throw "Cppcheck ontbreekt: $env:CPPCHECK_PATH" }
 
-    $opslag = Join-Path $env:CCPCHECK_DATA_PATH 'Databases'
+    $opslag = Join-Path $env:CCPCHECK_DATA_PATH 'snapshots'
     $uitvoer = @(& powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -TestScript $Domein -SnapshotRoot $opslag -ListHashes -Finalize 2>&1)
     if ($LASTEXITCODE -ne 0) { throw "Bestaande hashselectie mislukt: $($uitvoer -join '; ')" }
 
@@ -61,7 +61,7 @@ if (-not $Child) {
         throw 'Niet de verwachte 7 of 8 boardvarianten. Er wordt niets gestart; controleer de bestaande testselectie.'
     }
 
-    $basis = Join-Path $env:CCPCHECK_DATA_PATH 'BOARD_PROEF'
+    $basis = Join-Path $env:CCPCHECK_DATA_PATH 'proef'
     $map = Join-Path $basis ([guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $map -Force | Out-Null
     $rijen | Export-Csv -LiteralPath (Join-Path $map 'Selectie.csv') -NoTypeInformation -Encoding UTF8
@@ -112,7 +112,7 @@ if (-not $Child) {
 try {
     if (-not $Fqbn -or -not $Hashes -or -not $Resultaatmap) { throw 'Ontbrekende boardparameters.' }
     if ($Hashes -notmatch '^[0-9a-f]{64}(?:,[0-9a-f]{64})*$') { throw 'Ongeldige proefhashes.' }
-    $opslag = Join-Path $env:CCPCHECK_DATA_PATH 'Databases'
+    $opslag = Join-Path $env:CCPCHECK_DATA_PATH 'snapshots'
     $database = Join-Path $Resultaatmap 'compile_commands.json'
     $rapport = Join-Path $Resultaatmap 'Cppcheck.xml'
     $cache = Join-Path $Resultaatmap 'CppcheckCache'
@@ -130,7 +130,7 @@ try {
     & $env:CPPCHECK_PATH "--project=$database" "--cppcheck-build-dir=$cache" '--platform=unix32' '--enable=all' '--check-level=normal' '--xml' '--xml-version=2' "--output-file=$rapport" 2>&1 | Tee-Object -FilePath (Join-Path $Resultaatmap 'Cppcheck.stdout.log')
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $rapport -PathType Leaf)) { throw 'Cppcheck kon geen geldig XML-rapport maken.' }
 
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -RapportInoRegels $rapport -OutputDatabase $database 2>&1 | Tee-Object -FilePath (Join-Path $Resultaatmap 'InoRegels.log')
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -RapportInoRegels $rapport -OutputDatabase $database -BeoordeeldeMeldingen (Join-Path $extras 'CppcheckBeoordeeld.txt') 2>&1 | Tee-Object -FilePath (Join-Path $Resultaatmap 'InoRegels.log')
     if ($LASTEXITCODE -ne 0) { throw 'Omzetten van .ino-regelnummers mislukt.' }
 
     [xml]$xml = Get-Content -LiteralPath $rapport -Raw -Encoding UTF8

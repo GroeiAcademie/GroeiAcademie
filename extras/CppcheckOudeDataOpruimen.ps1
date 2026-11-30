@@ -1,5 +1,5 @@
 ﻿# Alleen verouderde gegevens opruimen. Geen builds, scans of database-samenvoeging.
-# Bestaande structuur, met afzonderlijke tellers voor OK en onbetrouwbare selecties.
+# C40a: bescherm huidige release, incomplete runs en nog benodigde snapshots.
 $ErrorActionPreference = 'Stop'
 $extras = $PSScriptRoot
 $lokale = Join-Path $extras 'LokalePaden.cmd'
@@ -30,8 +30,12 @@ try {
         throw 'De bestaande Cppcheck-datamap ontbreekt. Er is niets om op te ruimen.'
     }
 
-    $basis = Join-Path $env:CCPCHECK_DATA_PATH 'ALL_BOARDS'
-    $opslag = Join-Path (Join-Path $env:CCPCHECK_DATA_PATH 'Databases') 'Gewoon'
+    $basis = Join-Path $env:CCPCHECK_DATA_PATH 'release'
+    $opslag = Join-Path (Join-Path $env:CCPCHECK_DATA_PATH 'snapshots') 'Gewoon'
+    $release = @(Get-Content -LiteralPath (Join-Path (Split-Path -Parent $extras) 'library.properties') -Encoding UTF8 |
+        Where-Object { $_ -match '^version\s*=' } | ForEach-Object { ($_ -replace '^version\s*=\s*', '').Trim() })
+    if ($release.Count -ne 1) { throw 'library.properties moet precies één version-regel bevatten.' }
+    $release = $release[0]
     foreach ($pad in @($env:CCPCHECK_DATA_PATH, $basis, $opslag)) {
         if (-not (Test-Path -LiteralPath $pad)) { continue }
         $bestand = Get-Item -LiteralPath $pad -ErrorAction Stop
@@ -55,7 +59,8 @@ try {
             # Child-tab: de eigen status wordt pas bij het afsluiten van de test geschreven.
             if ([string]$_.CommandLine -match '(?i)\s-Child\b' -and
                 [string]$_.CommandLine -match '(?i)\s-Resultaatmap\s+"([^"]+)"' -and
-                (Test-Path -LiteralPath (Join-Path $Matches[1] 'status.txt') -PathType Leaf)) { return $false }
+                (Test-Path -LiteralPath (Join-Path $Matches[1] 'status.txt') -PathType Leaf) -and
+                @(Get-Content -LiteralPath (Join-Path $Matches[1] 'status.txt') -Encoding UTF8 -TotalCount 1)[0] -in @('OK', 'MISLUKT')) { return $false }
             # Regressietabs met -NoExit -Command blijven open; een actieve CMD is hun child.
             if ([string]$_.CommandLine -match '(?i)\s-Command\b') {
                 $nummer = $_.ProcessId
@@ -72,57 +77,115 @@ try {
     Write-Host "`n=== CPPCHECK OUDE DATA: CONTROLE, NOG NIETS VERWIJDERD ===" -ForegroundColor Cyan
     Write-Host "Datamap: $($env:CCPCHECK_DATA_PATH)"
 
-    # Elke ALL_BOARDS-GUID is een afzonderlijke uitvoeringsmap, geen broncodehash.
+    # Voltooide andere releases mogen alleen expliciet worden geselecteerd.
     $groepen = @()
     if (Test-Path -LiteralPath $basis -PathType Container) {
         $groepen = @(Get-ChildItem -LiteralPath $basis -Directory -ErrorAction Stop |
-            Where-Object { $_.Name -match '^[0-9a-fA-F]{32}$' } |
-            Sort-Object CreationTime -Descending)
+            Where-Object { $_.Name -match '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$' } |
+            Sort-Object LastWriteTime -Descending)
     }
     $overzicht = @(
         for ($nummer = 0; $nummer -lt $groepen.Count; $nummer++) {
             $map = $groepen[$nummer]
             $aantalOK = 0
             $mislukt = 0
-            $gereed = 0
             foreach ($groep in @('B01','B02','B03','B04','B05','B06','B07','B08')) {
-                $doelmap = Join-Path $map.FullName $groep
-                $status = Join-Path $doelmap 'status.txt'
+                $status = Join-Path (Join-Path (Join-Path $map.FullName 'rapporten') $groep) 'status.txt'
                 if (-not (Test-Path -LiteralPath $status -PathType Leaf)) { continue }
                 $waarde = @(Get-Content -LiteralPath $status -Encoding UTF8 -TotalCount 1)[0]
-                if ($waarde -eq 'OK') { $aantalOK++; $gereed++ }
-                elseif ($waarde -eq 'MISLUKT') { $mislukt++; $gereed++ }
+                if ($waarde -eq 'OK') { $aantalOK++ }
+                elseif ($waarde -eq 'MISLUKT') { $mislukt++ }
             }
             [pscustomobject]@{
                 Nummer = $nummer + 1
-                Datum = $map.CreationTime
+                Datum = $map.LastWriteTime
                 Map = $map.FullName
                 OK = $aantalOK
                 Mislukt = $mislukt
-                Volledig = ($gereed -eq 8 -and (Test-Path -LiteralPath (Join-Path $map.FullName 'Selectie.csv') -PathType Leaf))
+                Volledig = ($aantalOK -eq 8 -and
+                    (Test-Path -LiteralPath (Join-Path $map.FullName 'rapporten\Selectie.csv') -PathType Leaf) -and
+                    (Test-Path -LiteralPath (Join-Path $map.FullName 'rapporten\Cppcheck_8_Boards.zip') -PathType Leaf))
                 Nieuwste = ($nummer -eq 0)
+                Huidige = ($map.Name -eq $release)
             }
         }
     )
 
     if ($overzicht.Count -gt 0) {
-        $overzicht | Select-Object Nummer, Datum, OK, Mislukt, Volledig, Nieuwste, Map | Format-Table -AutoSize -Wrap
+        $overzicht | Select-Object Nummer, Datum, OK, Mislukt, Volledig, Nieuwste, Huidige, Map | Format-Table -AutoSize -Wrap
     } else {
-        Write-Host 'Geen ALL_BOARDS-GUID-mappen gevonden.'
+        Write-Host 'Geen releasemappen gevonden.'
     }
-    Write-Host 'De nieuwste run en elke onvolledige run blijven altijd behouden.'
-    Write-Host 'Volledig betekent acht eindstatussen (OK of MISLUKT), niet acht geslaagde boards.'
-    Write-Host 'Alle andere runs blijven behouden tenzij je hieronder zelf hun nummers selecteert.'
-    $uitvoer = (Read-Host 'Te verwijderen voltooide oude runnummers, gescheiden door komma (Enter = geen)').Trim()
+    Write-Host 'De actuele release, nieuwste release en onvolledige releases blijven behouden.'
+    Write-Host 'Volledig betekent acht OK-statussen, een selectie en een rapport-ZIP.'
+    $uitvoer = (Read-Host 'Te verwijderen voltooide oude releasenummers, gescheiden door komma (Enter = geen)').Trim()
     $rijen = @()
     if ($uitvoer) {
         if ($uitvoer -notmatch '^\d+(\s*,\s*\d+)*$') { throw 'Ongeldige selectie. Niets verwijderd.' }
         foreach ($nummer in @($uitvoer -split '\s*,\s*' | ForEach-Object { [int]$_ } | Sort-Object -Unique)) {
             $item = @($overzicht | Where-Object { $_.Nummer -eq $nummer })
-            if ($item.Count -ne 1 -or $item[0].Nieuwste -or -not $item[0].Volledig) {
-                throw "Runnummer $nummer is niet beschikbaar voor opruiming. Niets verwijderd."
+            if ($item.Count -ne 1 -or $item[0].Nieuwste -or $item[0].Huidige -or -not $item[0].Volledig) {
+                throw "Release $nummer mag niet worden opgeruimd. Niets verwijderd."
             }
             $rijen += $item[0]
+        }
+    }
+
+    # Ook oude ALL_BOARDS-GUID-runs kunnen na geslaagde migratie afzonderlijk worden opgeruimd.
+    # Zonder geldige nieuwe resultaten-ZIP nooit oude rapporten verwijderen.
+    $oudeBasis = Join-Path $env:CCPCHECK_DATA_PATH 'ALL_BOARDS'
+    $oudeOverzicht = @()
+    if (Test-Path -LiteralPath $oudeBasis -PathType Container) {
+        $oudeMappen = @(Get-ChildItem -LiteralPath $oudeBasis -Directory |
+            Where-Object { $_.Name -match '^[0-9a-fA-F]{32}$' } |
+            Sort-Object LastWriteTime -Descending)
+        $oudeOverzicht = @(
+            for ($nummer = 0; $nummer -lt $oudeMappen.Count; $nummer++) {
+                $map = $oudeMappen[$nummer]
+                $aantalOK = @(@('B01','B02','B03','B04','B05','B06','B07','B08') | Where-Object {
+                    $status = Join-Path (Join-Path $map.FullName $_) 'status.txt'
+                    (Test-Path -LiteralPath $status -PathType Leaf) -and
+                    @(Get-Content -LiteralPath $status -Encoding UTF8 -TotalCount 1)[0] -eq 'OK'
+                }).Count
+                [pscustomobject]@{
+                    Nummer = $nummer + 1
+                    Map = $map.FullName
+                    OK = $aantalOK
+                    Volledig = ($aantalOK -eq 8 -and (Test-Path -LiteralPath (Join-Path $map.FullName 'Selectie.csv') -PathType Leaf))
+                    Nieuwste = ($nummer -eq 0)
+                }
+            }
+        )
+    }
+    $oudeKeuze = @()
+    if ($oudeOverzicht.Count -gt 0) {
+        Write-Host "`n=== OUDE GUID-RUNS, ALLEEN NA GESLAAGDE MIGRATIE ===" -ForegroundColor Cyan
+        $oudeOverzicht | Format-Table Nummer, OK, Volledig, Nieuwste, Map -AutoSize -Wrap
+        $nieuweRapporten = Join-Path (Join-Path $basis $release) 'rapporten'
+        # Alleen een nieuw daadwerkelijk uitgevoerde release-run mag de oude GUID-runs vervangen.
+        $resultatenPad = Join-Path $nieuweRapporten 'Resultaten.csv'
+        $nieuweCompleet = (Test-Path -LiteralPath $resultatenPad -PathType Leaf) -and
+            [bool](Select-String -LiteralPath $resultatenPad -Pattern ('release\' + $release + '\rapporten') -SimpleMatch -Quiet) -and
+            (Test-Path -LiteralPath (Join-Path $nieuweRapporten 'Cppcheck_8_Boards.zip') -PathType Leaf) -and
+            (@(@('B01','B02','B03','B04','B05','B06','B07','B08') | Where-Object {
+                $status = Join-Path (Join-Path $nieuweRapporten $_) 'status.txt'
+                (Test-Path -LiteralPath $status -PathType Leaf) -and
+                @(Get-Content -LiteralPath $status -Encoding UTF8 -TotalCount 1)[0] -eq 'OK'
+            }).Count -eq 8)
+        if ($nieuweCompleet) {
+            $uitvoer = (Read-Host 'Te verwijderen oude GUID-runnummers (ook onvoltooide en nieuwste; Enter = geen)').Trim()
+            if ($uitvoer) {
+                if ($uitvoer -notmatch '^\d+(\s*,\s*\d+)*$') { throw 'Ongeldige GUID-selectie. Niets verwijderd.' }
+                foreach ($nummer in @($uitvoer -split '\s*,\s*' | ForEach-Object { [int]$_ } | Sort-Object -Unique)) {
+                    $item = @($oudeOverzicht | Where-Object { $_.Nummer -eq $nummer })
+                    if ($item.Count -ne 1) {
+                        throw "GUID-run $nummer mag niet worden verwijderd. Niets verwijderd."
+                    }
+                    $oudeKeuze += $item[0]
+                }
+            }
+        } else {
+            Write-Host 'Nog geen volledige nieuwe release-ZIP: oude GUID-runs worden beschermd.' -ForegroundColor Yellow
         }
     }
 
@@ -142,14 +205,20 @@ try {
     }
     if ($actueel.Count -eq 0) { throw 'Geen actuele testconfiguraties gevonden. Niets verwijderd.' }
 
-    # Ook alle niet geselecteerde/historisch bewaarde ALL_BOARDS- en BOARD_PROEF-runs beschermen.
-    # Als een bewaarde map geen betrouwbare selectie heeft, niet aan snapshots komen.
+    # Snapshots beschermen voor de bewaarde releases, proeven en eventuele oude runmappen.
+    # Ontbreekt betrouwbare selectie-informatie, dan nooit snapshots verwijderen.
     $onbetrouwbareSelecties = 0
-    foreach ($doelmap in @($basis, (Join-Path $env:CCPCHECK_DATA_PATH 'BOARD_PROEF'))) {
+    foreach ($doelmap in @($basis, (Join-Path $env:CCPCHECK_DATA_PATH 'proef'),
+        (Join-Path $env:CCPCHECK_DATA_PATH 'ALL_BOARDS'), (Join-Path $env:CCPCHECK_DATA_PATH 'BOARD_PROEF'))) {
         if (-not (Test-Path -LiteralPath $doelmap -PathType Container)) { continue }
         foreach ($groep in @(Get-ChildItem -LiteralPath $doelmap -Directory -ErrorAction Stop)) {
-            if (@($rijen | Where-Object { $_.Map -eq $groep.FullName }).Count -gt 0) { continue }
-            $bestand = Join-Path $groep.FullName 'Selectie.csv'
+            if (@($rijen | Where-Object { $_.Map -eq $groep.FullName }).Count -gt 0 -or
+                @($oudeKeuze | Where-Object { $_.Map -eq $groep.FullName }).Count -gt 0) { continue }
+            $bestand = if ($doelmap -eq $basis) {
+                Join-Path $groep.FullName 'rapporten\Selectie.csv'
+            } else {
+                Join-Path $groep.FullName 'Selectie.csv'
+            }
             if (-not (Test-Path -LiteralPath $bestand -PathType Leaf)) {
                 Write-Warning "Bewaarde run zonder Selectie.csv: $($groep.FullName). Snapshots worden niet verwijderd."
                 $onbetrouwbareSelecties++
@@ -176,7 +245,7 @@ try {
     $bestand = Join-Path $env:CCPCHECK_DATA_PATH 'compile_commands.json'
     if (Test-Path -LiteralPath $bestand -PathType Leaf) {
         $regels = Get-Content -LiteralPath $bestand -Raw -Encoding UTF8
-        $selectie = @([regex]::Matches($regels, '(?i)Databases[\\/]+Gewoon[\\/]+([0-9a-f]{64})'))
+        $selectie = @([regex]::Matches($regels, '(?i)(?:snapshots|Databases)[\\/]+Gewoon[\\/]+([0-9a-f]{64})'))
         if ($selectie.Count -eq 0) {
             Write-Warning 'Centrale compilatiedatabase zonder herkenbare snapshotverwijzingen. Snapshots worden niet verwijderd.'
             $onbetrouwbareSelecties++
@@ -191,15 +260,16 @@ try {
     }
 
     Write-Host "`n=== VOORGESTELDE OPRUIMING ===" -ForegroundColor Cyan
-    Write-Host "Geselecteerde oude, voltooide runs: $($rijen.Count)"
-    foreach ($item in $rijen) { Write-Host "  RUN: $($item.Map)" }
+    Write-Host "Geselecteerde oude, voltooide releases: $($rijen.Count)"
+    Write-Host "Geselecteerde oude GUID-runs: $($oudeKeuze.Count)"
+    foreach ($item in $rijen) { Write-Host "  RELEASE: $($item.Map)" }
     if ($onbetrouwbareSelecties -gt 0) {
         Write-Warning 'Er zijn bewaarde runs met onvolledige selectie-informatie: snapshots blijven volledig behouden.'
     }
     Write-Host "Aantoonbaar niet-geselecteerde snapshot-hashmappen: $($groepen.Count)"
     foreach ($groep in $groepen) { Write-Host "  HASH: $($groep.FullName)" }
 
-    if ($rijen.Count -eq 0 -and $groepen.Count -eq 0) {
+    if ($rijen.Count -eq 0 -and $oudeKeuze.Count -eq 0 -and $groepen.Count -eq 0) {
         Write-Host 'Geen opruiming geselecteerd of mogelijk. Er is niets gewijzigd.' -ForegroundColor Green
         exit 0
     }
@@ -225,7 +295,8 @@ try {
             # Child-tab: de eigen status wordt pas bij het afsluiten van de test geschreven.
             if ([string]$_.CommandLine -match '(?i)\s-Child\b' -and
                 [string]$_.CommandLine -match '(?i)\s-Resultaatmap\s+"([^"]+)"' -and
-                (Test-Path -LiteralPath (Join-Path $Matches[1] 'status.txt') -PathType Leaf)) { return $false }
+                (Test-Path -LiteralPath (Join-Path $Matches[1] 'status.txt') -PathType Leaf) -and
+                @(Get-Content -LiteralPath (Join-Path $Matches[1] 'status.txt') -Encoding UTF8 -TotalCount 1)[0] -in @('OK', 'MISLUKT')) { return $false }
             # Regressietabs met -NoExit -Command blijven open; een actieve CMD is hun child.
             if ([string]$_.CommandLine -match '(?i)\s-Command\b') {
                 $nummer = $_.ProcessId
@@ -242,8 +313,20 @@ try {
             @(Get-ChildItem -LiteralPath $map.FullName -Force -Recurse -Attributes ReparsePoint -ErrorAction Stop).Count -gt 0) {
             throw "Gekoppelde map of inhoud geweigerd: $($map.FullName)"
         }
-        if ($map.Parent.FullName -ne $basis -or $map.Name -notmatch '^[0-9a-fA-F]{32}$') { throw 'Onverwachte runmap. Opruimen onderbroken.' }
-        Write-Host "[VERWIJDEREN] RUN $($map.FullName)"
+        if ($map.Parent.FullName -ne $basis -or $map.Name -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$' -or $map.Name -eq $release) { throw 'Onverwachte releasemap. Opruimen onderbroken.' }
+        Write-Host "[VERWIJDEREN] RELEASE $($map.FullName)"
+        Remove-Item -LiteralPath $map.FullName -Recurse -Force -ErrorAction Stop
+    }
+    foreach ($item in $oudeKeuze) {
+        $map = Get-Item -LiteralPath $item.Map -ErrorAction Stop
+        if (($map.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or
+            @(Get-ChildItem -LiteralPath $map.FullName -Force -Recurse -Attributes ReparsePoint -ErrorAction Stop).Count -gt 0) {
+            throw "Gekoppelde oude run geweigerd: $($map.FullName)"
+        }
+        if ($map.Parent.FullName -ne $oudeBasis -or $map.Name -notmatch '^[0-9a-fA-F]{32}$') {
+            throw 'Onverwachte oude GUID-run. Opruimen onderbroken.'
+        }
+        Write-Host "[VERWIJDEREN] OUDE RUN $($map.FullName)"
         Remove-Item -LiteralPath $map.FullName -Recurse -Force -ErrorAction Stop
     }
     foreach ($groep in $groepen) {
@@ -258,8 +341,8 @@ try {
         Write-Host "[VERWIJDEREN] HASH $($map.Name)"
         Remove-Item -LiteralPath $map.FullName -Recurse -Force -ErrorAction Stop
     }
-    Write-Host "`n[CCPCHECK] Klaar: $($rijen.Count) oude runs en $($groepen.Count) ongebruikte snapshots verwijderd." -ForegroundColor Green
-    Write-Host 'Geen broncode, actuele snapshots, onvolledige runs of centrale compilatiedatabases gewijzigd.'
+    Write-Host "`n[CCPCHECK] Klaar: $($rijen.Count) oude releases, $($oudeKeuze.Count) oude GUID-runs en $($groepen.Count) ongebruikte snapshots verwijderd." -ForegroundColor Green
+    Write-Host 'Geen broncode, actuele snapshots, onvolledige releases of centrale compilatiedatabases gewijzigd.'
 } catch {
     Write-Host "`n[CCPCHECK] STOP: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

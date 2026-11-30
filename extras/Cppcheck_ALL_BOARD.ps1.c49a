@@ -1,0 +1,385 @@
+﻿# Volledige Cppcheck-controle van de bestaande negen gewone testdomeinen.
+# Acht boardconfiguraties in acht Windows Terminal-tabs. Geen bestaande scripts wijzigen.
+param(
+    [switch]$Child,
+    [string]$Resultaatmap
+)
+
+Clear-Host
+$ErrorActionPreference = 'Stop'
+$extras = $PSScriptRoot
+$script = Join-Path $extras 'CppcheckBijwerken.ps1'
+$lokale = Join-Path $extras 'LokalePaden.cmd'
+$domeinen = @('Data', 'Extenders', 'GedeeldeBus', 'Input', 'Screen', 'Sensoren', 'Sturingen', 'Tools', 'Foutinjecties')
+$cppcheckArgumenten = @('--platform=unix32', '--enable=all', '--check-level=exhaustive', '--inline-suppr', '--xml', '--xml-version=2')
+
+# Bij een opstartfout in een tab ook een statusbestand achterlaten.
+try {
+if (-not (Test-Path -LiteralPath $script -PathType Leaf)) { throw 'CppcheckBijwerken.ps1 ontbreekt in extras.' }
+if (-not (Test-Path -LiteralPath $lokale -PathType Leaf)) { throw 'LokalePaden.cmd ontbreekt in extras.' }
+
+# Zelfde bestaande padinstellingen als de geslaagde BOARD_PROEF, ook opnieuw in elke tab.
+$regels = @(& $env:ComSpec /d /c "call `"$lokale`" >nul && set" 2>&1)
+if ($LASTEXITCODE -ne 0) { throw 'LokalePaden.cmd kan niet worden ingelezen.' }
+foreach ($regel in $regels) {
+    if ($regel -match '^(CCPCHECK_DATA_PATH|CLI_PATH|CPPCHECK_PATH)=(.*)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+    }
+}
+foreach ($naam in @('CCPCHECK_DATA_PATH', 'CLI_PATH', 'CPPCHECK_PATH')) {
+    if (-not [Environment]::GetEnvironmentVariable($naam, 'Process')) { throw "Bestaande instelling ontbreekt: $naam" }
+}
+if (-not (Test-Path -LiteralPath $env:CLI_PATH -PathType Leaf)) {
+    if (Test-Path -LiteralPath ($env:CLI_PATH + '.exe') -PathType Leaf) { $env:CLI_PATH += '.exe' }
+    else { throw "Arduino CLI ontbreekt: $env:CLI_PATH" }
+}
+if (-not (Test-Path -LiteralPath $env:CPPCHECK_PATH -PathType Leaf)) { throw "Cppcheck ontbreekt: $env:CPPCHECK_PATH" }
+$opslag = Join-Path $env:CCPCHECK_DATA_PATH 'snapshots'
+# Eén resultatenmap en cache per versie; de waarde komt uitsluitend uit library.properties.
+$release = @(Get-Content -LiteralPath (Join-Path (Split-Path -Parent $extras) 'library.properties') -Encoding UTF8 |
+    Where-Object { $_ -match '^version\s*=' } | ForEach-Object { ($_ -replace '^version\s*=\s*', '').Trim() })
+if ($release.Count -ne 1) { throw 'library.properties moet precies één version-regel bevatten.' }
+$release = $release[0]
+if ($release -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$') { throw 'Ongeldige version in library.properties.' }
+} catch {
+    if ($Child -and $Resultaatmap -and (Test-Path -LiteralPath $Resultaatmap -PathType Container)) {
+        Set-Content -LiteralPath (Join-Path $Resultaatmap 'status.txt') -Value @('MISLUKT', $_.Exception.Message) -Encoding UTF8
+    }
+    throw
+}
+
+if (-not $Child) {
+    # Slechts één uitvoering per release; Windows geeft het slot vrij bij procesbeëindiging.
+    $uitvoeringsslot = [System.Threading.Mutex]::new($false, 'Local\GroeiAcademieAllBoards_' + $release)
+    if (-not $uitvoeringsslot.WaitOne(0)) {
+        $uitvoeringsslot.Dispose()
+        throw "Er loopt al een Cppcheck-uitvoering voor release $release."
+    }
+    try {
+    # Drie actuele broncontexten: snapshots, Cppcheck-analyse en beoordelingen.
+    $berekenBroncontext = {
+        $bestandsregels = @(
+            Get-ChildItem -LiteralPath (Join-Path (Split-Path -Parent $extras) 'examples') -Recurse -File |
+                Where-Object { $_.Extension -in @('.ino', '.pde', '.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.tpp', '.ipp', '.inc') } |
+                Sort-Object FullName | ForEach-Object { $_.FullName + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+            Get-ChildItem -LiteralPath $extras -File |
+                Where-Object { $_.Name -like 'TestLibrary*.cmd' -or $_.Name -in @('CppcheckBijwerken.ps1', 'LokalePaden.cmd') } |
+                Sort-Object Name | ForEach-Object { $_.Name + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+            'CLI:' + $env:CLI_PATH + ':' + (Get-FileHash -LiteralPath $env:CLI_PATH -Algorithm SHA256).Hash
+        )
+        $snapshotcontext = [BitConverter]::ToString(([System.Security.Cryptography.SHA256]::Create()).ComputeHash(
+            [System.Text.Encoding]::UTF8.GetBytes(($bestandsregels -join "`n")))).Replace('-', '').ToLowerInvariant()
+        $bestandsregels = @(
+            Get-ChildItem -LiteralPath (Join-Path (Split-Path -Parent $extras) 'src') -Recurse -File |
+                Where-Object { $_.Extension -in @('.ino', '.pde', '.h', '.hh', '.hpp', '.hxx', '.cpp', '.c', '.cc', '.cxx', '.tpp', '.ipp', '.inc') } |
+                Sort-Object FullName | ForEach-Object { $_.FullName + ':' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+            'SnapshotContext:' + $snapshotcontext
+            'Cppcheck:' + $env:CPPCHECK_PATH + ':' + (Get-FileHash -LiteralPath $env:CPPCHECK_PATH -Algorithm SHA256).Hash
+            'CppcheckArgumenten:' + ($cppcheckArgumenten -join ' ')
+            'Library:' + (Get-FileHash -LiteralPath (Join-Path (Split-Path -Parent $extras) 'library.properties') -Algorithm SHA256).Hash
+        )
+        $snapshotcontext
+        [BitConverter]::ToString(([System.Security.Cryptography.SHA256]::Create()).ComputeHash(
+            [System.Text.Encoding]::UTF8.GetBytes(($bestandsregels -join "`n")))).Replace('-', '').ToLowerInvariant()
+        (Get-FileHash -LiteralPath (Join-Path $extras 'CppcheckBeoordeeld.txt') -Algorithm SHA256).Hash
+    }
+    $broncontextBijStart = @(& $berekenBroncontext)
+    if ($broncontextBijStart.Count -ne 3) { throw 'Broncontext kan niet gecontroleerd worden.' }
+
+    # Alleen de bestaande testlijsten lezen; hier worden nog geen builds uitgevoerd.
+    $rijen = @(
+        foreach ($domein in $domeinen) {
+            Write-Host "[SELECTIE] $domein" -ForegroundColor Cyan
+            $uitvoer = @(& powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -TestScript $domein -SnapshotRoot $opslag -ListHashes -Finalize 2>&1)
+            if ($LASTEXITCODE -ne 0) { throw "Hashselectie mislukt voor ${domein}: $($uitvoer -join '; ')" }
+            foreach ($regel in $uitvoer) {
+                $delen = ([string]$regel).Trim() -split '\|', 4
+                if ($delen.Count -ne 4 -or $delen[0] -notmatch '^[0-9a-f]{64}$') {
+                    throw "Ongeldige configuratieregel voor ${domein}: $regel"
+                }
+                [pscustomobject]@{
+                    Domein = $domein
+                    Hash = $delen[0]
+                    Ino = $delen[1]
+                    Fqbn = $delen[2]
+                    Board = $delen[3]
+                }
+            }
+        }
+    )
+    if ($rijen.Count -eq 0) { throw 'Geen testconfiguraties gevonden. Er wordt niets gestart.' }
+    $rijen = @($rijen | Sort-Object -Property Hash -Unique)
+    $groepen = @($rijen | Group-Object -Property { $_.Fqbn + '|' + $_.Board } | Sort-Object Name)
+    $fqbnAantal = @($rijen | Select-Object -ExpandProperty Fqbn -Unique).Count
+    Write-Host "Gevonden: $($rijen.Count) configuraties uit $($domeinen.Count) testdomeinen, $fqbnAantal FQBN's, $($groepen.Count) boardvarianten."
+    if ($fqbnAantal -ne 7 -or $groepen.Count -ne 8) {
+        throw 'Niet de verwachte zeven FQBNs en acht boardconfiguraties. Geen tabs gestart.'
+    }
+    if (-not (Get-Command 'wt.exe' -ErrorAction SilentlyContinue)) {
+        throw 'Windows Terminal (wt.exe) ontbreekt. Geen tabs gestart.'
+    }
+
+    $basis = Join-Path $env:CCPCHECK_DATA_PATH 'release'
+    $map = Join-Path (Join-Path $basis $release) 'rapporten'
+    $databaseBasis = Join-Path (Join-Path $basis $release) 'database'
+    New-Item -ItemType Directory -Path $map -Force | Out-Null
+    New-Item -ItemType Directory -Path $databaseBasis -Force | Out-Null
+    # Vorige fasekenmerken lezen VÓÓR status.txt wordt bijgewerkt.
+    $vorigeReleasestatus = if (Test-Path -LiteralPath (Join-Path $map 'status.txt') -PathType Leaf) {
+        @(Get-Content -LiteralPath (Join-Path $map 'status.txt') -Encoding UTF8)
+    } else { @() }
+    $rijen | Export-Csv -LiteralPath (Join-Path $map 'Selectie.csv') -NoTypeInformation -Encoding UTF8
+    Write-Host "Resultatenmap: $map"
+
+    try {
+        $processen = @()
+        $nummer = 0
+        # Status van de uitvoering bewaren, ook als Windows na deze stap herstart.
+        Set-Content -LiteralPath (Join-Path $map 'status.txt') -Value @('VERZAMELEN', $broncontextBijStart[0], $broncontextBijStart[1], $broncontextBijStart[2]) -Encoding UTF8
+        foreach ($groep in $groepen) {
+            $nummer++
+            $doelmap = Join-Path $map ('B{0:d2}' -f $nummer)
+            New-Item -ItemType Directory -Path $doelmap -Force | Out-Null
+            $vorigeBoardselectie = if (Test-Path -LiteralPath (Join-Path $doelmap 'Board.csv') -PathType Leaf) {
+                @(Import-Csv -LiteralPath (Join-Path $doelmap 'Board.csv') -Encoding UTF8)
+            } else { @() }
+            $voorbeeld = $groep.Group | Select-Object -First 1
+            $snapshotsGeldig = ($vorigeBoardselectie.Count -eq $groep.Count -and
+                (@(Compare-Object -ReferenceObject @($groep.Group | Sort-Object Hash | ForEach-Object {
+                    $_.Hash + '|' + $_.Domein + '|' + $_.Ino + '|' + $_.Fqbn + '|' + $_.Board
+                }) -DifferenceObject @($vorigeBoardselectie | Sort-Object Hash | ForEach-Object {
+                    $_.Hash + '|' + $_.Domein + '|' + $_.Ino + '|' + $_.Fqbn + '|' + $_.Board
+                })).Count -eq 0))
+            $groep.Group | Export-Csv -LiteralPath (Join-Path $doelmap 'Board.csv') -NoTypeInformation -Encoding UTF8
+            $vorigeBoardstatus = if (Test-Path -LiteralPath (Join-Path $doelmap 'status.txt') -PathType Leaf) {
+                @(Get-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Encoding UTF8)
+            } else { @() }
+            $snapshotsGeldig = $snapshotsGeldig -and $vorigeReleasestatus.Count -ge 2 -and $vorigeReleasestatus[1] -eq $broncontextBijStart[0]
+            $databaseMap = Join-Path $databaseBasis ('B{0:d2}' -f $nummer)
+            New-Item -ItemType Directory -Path $databaseMap -Force | Out-Null
+            $database = Join-Path $databaseMap 'compile_commands.json'
+            $databaseGeldig = $snapshotsGeldig -and (Test-Path -LiteralPath $database -PathType Leaf) -and
+                (Test-Path -LiteralPath (Join-Path $doelmap 'Database.log') -PathType Leaf) -and
+                [bool](Select-String -LiteralPath (Join-Path $doelmap 'Database.log') -Pattern 'Samenvoegen OK:' -SimpleMatch -Quiet)
+            $snapshotsGeldig = $snapshotsGeldig -and ($databaseGeldig -or ($vorigeBoardstatus.Count -ge 2 -and $vorigeBoardstatus[0] -eq 'SNAPSHOTS' -and $vorigeBoardstatus[1] -eq $broncontextBijStart[0]))
+            $databaseGeldig = [bool]$databaseGeldig
+            $cppcheckGeldig = $databaseGeldig -and $vorigeBoardstatus.Count -ge 3 -and $vorigeBoardstatus[0] -eq 'OK' -and $vorigeBoardstatus[1] -eq $broncontextBijStart[1] -and
+                (Test-Path -LiteralPath (Join-Path $doelmap 'Cppcheck.xml') -PathType Leaf) -and
+                (Test-Path -LiteralPath (Join-Path $doelmap 'Cppcheck.ino-regels.txt') -PathType Leaf)
+            $processen += [pscustomobject]@{
+                Fqbn = $voorbeeld.Fqbn; Board = $voorbeeld.Board; Map = $doelmap
+                Proces = $null; DatabaseGeldig = $databaseGeldig
+            }
+            if ($cppcheckGeldig) {
+                # Beoordelingen beïnvloeden uitsluitend het leesbare rapport, niet de XML-analyse.
+                if ($vorigeBoardstatus[2] -ne $broncontextBijStart[2]) {
+                    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -RapportInoRegels (Join-Path $doelmap 'Cppcheck.xml') -OutputDatabase $database -BeoordeeldeMeldingen (Join-Path $extras 'CppcheckBeoordeeld.txt') 2>&1 |
+                        Tee-Object -FilePath (Join-Path $doelmap 'InoRegels.log')
+                    if ($LASTEXITCODE -ne 0) { throw "Rapport bijwerken mislukt: $($voorbeeld.Board)." }
+                    Set-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Value @('OK', $broncontextBijStart[1], $broncontextBijStart[2]) -Encoding UTF8
+                }
+                Write-Host "Hergebruikt $nummer/$($groepen.Count): $($voorbeeld.Board) | Cppcheck klaar"
+                continue
+            }
+            # Wis geen bestaande databases of rapporten. Markeer uitsluitend de benodigde fase.
+            if ($snapshotsGeldig) {
+                Set-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Value @('SNAPSHOTS', $broncontextBijStart[0]) -Encoding UTF8
+            } else {
+                Set-Content -LiteralPath (Join-Path $doelmap 'status.txt') -Value 'VERZAMELEN' -Encoding UTF8
+            }
+            $titel = 'B{0:d2} {1} ({2})' -f $nummer, $voorbeeld.Fqbn, $voorbeeld.Board
+            $argumenten = '-w 0 new-tab --title "{0}" -d "{1}" powershell.exe -NoExit -NoProfile -ExecutionPolicy Bypass -File "{2}" -Child -Resultaatmap "{3}"' -f $titel, $extras, $PSCommandPath, $doelmap
+            $proces = Start-Process -FilePath 'wt.exe' -ArgumentList $argumenten -WorkingDirectory $extras -PassThru
+            $processen[-1].Proces = $proces
+            Write-Host "Gestart $nummer/$($groepen.Count): $($voorbeeld.Fqbn) | $($voorbeeld.Board) | $($groep.Count) configuraties"
+        }
+
+        Write-Host "`nSnapshots: geldige fasen hergebruiken; wachten op ontbrekende snapshotfasen."
+        do {
+            $gereed = @($processen | Where-Object {
+                (Test-Path -LiteralPath (Join-Path $_.Map 'status.txt') -PathType Leaf) -and
+                (@(Get-Content -LiteralPath (Join-Path $_.Map 'status.txt') -Encoding UTF8)[0] -in @('SNAPSHOTS', 'OK', 'MISLUKT'))
+            }).Count
+            if ($gereed -lt $processen.Count) { Start-Sleep -Seconds 2 }
+        } while ($gereed -lt $processen.Count)
+        if (@($processen | Where-Object { @(Get-Content -LiteralPath (Join-Path $_.Map 'status.txt') -Encoding UTF8)[0] -eq 'MISLUKT' }).Count -gt 0) {
+            throw 'Een of meer snapshotfasen zijn mislukt. Samenvoegen niet gestart.'
+        }
+
+        # Centraal en na alle snapshots: uitsluitend ontbrekende of verouderde databases samenvoegen.
+        foreach ($item in $processen) {
+            if ($item.DatabaseGeldig) {
+                Write-Host "[$($item.Fqbn) | $($item.Board)] Bestaande database hergebruikt." -ForegroundColor Green
+                continue
+            }
+            $rijen = @(Import-Csv -LiteralPath (Join-Path $item.Map 'Board.csv') -Encoding UTF8)
+            $hashes = (@($rijen | Select-Object -ExpandProperty Hash -Unique) -join ',')
+            $database = Join-Path (Join-Path $databaseBasis (Split-Path -Leaf $item.Map)) 'compile_commands.json'
+            Write-Host "[$($item.Fqbn) | $($item.Board)] Samenvoegen van $($rijen.Count) configuraties" -ForegroundColor Cyan
+            & $script -Finalize -ProefHashes $hashes -OutputDatabase $database *>&1 |
+                Tee-Object -FilePath (Join-Path $item.Map 'Database.log')
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $database -PathType Leaf)) {
+                throw "Samenvoegen van de boarddatabase mislukt: $($item.Fqbn) | $($item.Board)."
+            }
+        }
+
+        # Pas als alle acht databases klaar zijn, mogen de acht analyses starten.
+        Set-Content -LiteralPath (Join-Path $map 'status.txt') -Value @('OK', $broncontextBijStart[0], $broncontextBijStart[1], $broncontextBijStart[2]) -Encoding UTF8
+        Write-Host "`nAcht databases samengevoegd. De boardtabs voeren Cppcheck parallel uit."
+        do {
+            $gereed = @($processen | Where-Object {
+                (Test-Path -LiteralPath (Join-Path $_.Map 'status.txt') -PathType Leaf) -and
+                (@(Get-Content -LiteralPath (Join-Path $_.Map 'status.txt') -Encoding UTF8)[0] -in @('OK', 'MISLUKT'))
+            }).Count
+            if ($gereed -lt $processen.Count) { Start-Sleep -Seconds 2 }
+        } while ($gereed -lt $processen.Count)
+
+        # Geen succesvolle run claimen als de bronnen tijdens de uitvoering gewijzigd zijn.
+        $broncontextBijEinde = @(& $berekenBroncontext)
+        if ($broncontextBijEinde.Count -ne 3 -or $broncontextBijEinde[0] -ne $broncontextBijStart[0] -or
+            $broncontextBijEinde[1] -ne $broncontextBijStart[1] -or $broncontextBijEinde[2] -ne $broncontextBijStart[2]) {
+            throw 'Bron of Cppcheck-configuratie gewijzigd tijdens de run. Rapporten niet als actueel bundelen.'
+        }
+
+        Write-Host "`n=== CPPCHECK ALL_BOARDS RESULTATEN ==="
+        $mislukt = 0
+        $overzicht = @(
+            foreach ($item in $processen) {
+                $status = @(Get-Content -LiteralPath (Join-Path $item.Map 'status.txt') -Encoding UTF8)[0]
+                if ($status -ne 'OK') { $mislukt++ }
+                Write-Host "$($item.Fqbn) | $($item.Board) | $status | $($item.Map)"
+                [pscustomobject]@{ Fqbn = $item.Fqbn; Board = $item.Board; Status = $status; Map = $item.Map }
+            }
+        )
+        $overzicht | Export-Csv -LiteralPath (Join-Path $map 'Resultaten.csv') -NoTypeInformation -Encoding UTF8
+        Write-Host "Alle rapporten: $map"
+        if ($mislukt -gt 0) { throw "$mislukt van de acht boardconfiguraties mislukt. Zie de afzonderlijke logs." }
+
+        # Pas na acht geslaagde analyses de 16 rapporten bundelen, zonder databases of logs.
+        $zip = Join-Path $map 'Cppcheck_8_Boards.zip'
+        if (Test-Path -LiteralPath ($zip + '.tmp')) { Remove-Item -LiteralPath ($zip + '.tmp') -Force }
+        $bestanden = @(
+            foreach ($nummer in 1..8) {
+                $board = 'B{0:d2}' -f $nummer
+                foreach ($naam in @('Cppcheck.xml', 'Cppcheck.ino-regels.txt')) {
+                    $bron = Join-Path (Join-Path $map $board) $naam
+                    if (-not (Test-Path -LiteralPath $bron -PathType Leaf)) { throw "Bestand ontbreekt voor ZIP: $bron" }
+                    [pscustomobject]@{ Bron = $bron; Naam = "$board/$naam" }
+                }
+            }
+        )
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archief = [System.IO.Compression.ZipFile]::Open(($zip + '.tmp'), [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($bestand in $bestanden) {
+                [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archief, $bestand.Bron, $bestand.Naam, [System.IO.Compression.CompressionLevel]::Optimal)
+            }
+        } finally {
+            $archief.Dispose()
+        }
+        $controle = [System.IO.Compression.ZipFile]::OpenRead(($zip + '.tmp'))
+        try {
+            if ($controle.Entries.Count -ne 16) { throw "ZIP bevat $($controle.Entries.Count) bestanden in plaats van 16." }
+        } finally {
+            $controle.Dispose()
+        }
+        if (Test-Path -LiteralPath $zip -PathType Leaf) {
+            [System.IO.File]::Replace(($zip + '.tmp'), $zip, [System.Management.Automation.Language.NullString]::Value)
+        } else {
+            Move-Item -LiteralPath ($zip + '.tmp') -Destination $zip -ErrorAction Stop
+        }
+        Write-Host "ZIP OK: 16 rapportbestanden | $zip" -ForegroundColor Green
+        Write-Host 'Acht volledige Cppcheck-runs technisch afgerond; inhoudelijke meldingen staan in de XML-rapporten.'
+        return
+    } catch {
+        # Geef wachtende boardtabs ook bij een fout in het hoofdscript vrij.
+        Set-Content -LiteralPath (Join-Path $map 'status.txt') -Value @('MISLUKT', $broncontextBijStart[0], $broncontextBijStart[1], $broncontextBijStart[2]) -Encoding UTF8
+        throw
+    }
+    } finally {
+        $uitvoeringsslot.ReleaseMutex()
+        $uitvoeringsslot.Dispose()
+    }
+}
+
+# De child draait per unieke FQBN + BOARD_VERSION in zijn eigen Terminal-tab.
+try {
+    if (-not $Resultaatmap -or -not (Test-Path -LiteralPath $Resultaatmap -PathType Container)) { throw 'Resultatenmap ontbreekt.' }
+    $rijen = @(Import-Csv -LiteralPath (Join-Path $Resultaatmap 'Board.csv') -Encoding UTF8)
+    if ($rijen.Count -eq 0) { throw 'Board.csv bevat geen configuraties.' }
+    $fqbn = $rijen[0].Fqbn
+    $board = $rijen[0].Board
+    if (@($rijen | Where-Object { $_.Fqbn -ne $fqbn -or $_.Board -ne $board }).Count -ne 0) {
+        throw 'Board.csv bevat meer dan een boardconfiguratie.'
+    }
+
+    $nummer = 0
+    $vorigeBoardstatus = if (Test-Path -LiteralPath (Join-Path $Resultaatmap 'status.txt') -PathType Leaf) {
+        @(Get-Content -LiteralPath (Join-Path $Resultaatmap 'status.txt') -Encoding UTF8)
+    } else { @() }
+    if ($vorigeBoardstatus.Count -ge 2 -and $vorigeBoardstatus[0] -eq 'SNAPSHOTS') {
+        Write-Host "[$fqbn | $board] Bestaande snapshots hergebruikt." -ForegroundColor Green
+        $nummer = $rijen.Count
+    } else {
+    foreach ($domein in $domeinen) {
+        $selectie = @($rijen | Where-Object { $_.Domein -eq $domein } | Select-Object -ExpandProperty Hash -Unique)
+        if ($selectie.Count -eq 0) { continue }
+        $nummer += $selectie.Count
+        $hashes = $selectie -join ','
+        Write-Host "[$fqbn | $board] Snapshots $domein : $($selectie.Count) configuraties" -ForegroundColor Cyan
+        & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -TestScript $domein -SnapshotRoot $opslag -CliPath $env:CLI_PATH -ProefHashes $hashes 2>&1 |
+            Tee-Object -FilePath (Join-Path $Resultaatmap ("Snapshots_$domein.log"))
+        if ($LASTEXITCODE -ne 0) { throw "Snapshotopbouw mislukt in domein $domein." }
+    }
+    if ($nummer -ne $rijen.Count) { throw "Aantal snapshots verschilt van selectie: $nummer / $($rijen.Count)." }
+    }
+
+    $releasemap = Split-Path -Parent (Split-Path -Parent $Resultaatmap)
+    $database = Join-Path (Join-Path (Join-Path $releasemap 'database') (Split-Path -Leaf $Resultaatmap)) 'compile_commands.json'
+    $rapport = Join-Path $Resultaatmap 'Cppcheck.xml'
+    # Cache per release uit library.properties, ook in de boardtab.
+    $cache = Join-Path (Join-Path $releasemap 'cache') (($fqbn -replace '[:\\/]', '_') + '_' + $board)
+    New-Item -ItemType Directory -Path $cache -Force | Out-Null
+    $hashes = (@($rijen | Select-Object -ExpandProperty Hash -Unique) -join ',')
+
+    # Wacht tot het hoofdscript alle acht databases achter elkaar heeft samengevoegd.
+    $releasestatus = @(Get-Content -LiteralPath (Join-Path (Split-Path -Parent $Resultaatmap) 'status.txt') -Encoding UTF8)
+    if ($releasestatus.Count -lt 4) { throw 'Release-context ontbreekt vóór samenvoegen.' }
+    Set-Content -LiteralPath (Join-Path $Resultaatmap 'status.txt') -Value @('SNAPSHOTS', $releasestatus[1]) -Encoding UTF8
+    Write-Host "[$fqbn | $board] Snapshots klaar. Wachten op centrale samenvoeging." -ForegroundColor Cyan
+    do {
+        if (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $Resultaatmap) 'status.txt') -PathType Leaf) {
+            $releasestatus = @(Get-Content -LiteralPath (Join-Path (Split-Path -Parent $Resultaatmap) 'status.txt') -Encoding UTF8)[0]
+            if ($releasestatus -eq 'MISLUKT') { throw 'Centrale samenvoeging mislukt.' }
+            if ($releasestatus -eq 'OK') { break }
+        }
+        Start-Sleep -Seconds 2
+    } while ($true)
+    if (-not (Test-Path -LiteralPath $database -PathType Leaf)) { throw 'Boarddatabase ontbreekt na centrale samenvoeging.' }
+
+    Write-Host "[$fqbn | $board] Volledige Cppcheck-analyse" -ForegroundColor Cyan
+    & $env:CPPCHECK_PATH "--project=$database" "--cppcheck-build-dir=$cache" @cppcheckArgumenten "--output-file=$rapport" 2>&1 |
+        Tee-Object -FilePath (Join-Path $Resultaatmap 'Cppcheck.stdout.log')
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $rapport -PathType Leaf)) { throw 'Cppcheck kon geen geldig XML-rapport maken.' }
+
+    Write-Host "[$fqbn | $board] Originele .ino-regelnummers" -ForegroundColor Cyan
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -RapportInoRegels $rapport -OutputDatabase $database -BeoordeeldeMeldingen (Join-Path $extras 'CppcheckBeoordeeld.txt') 2>&1 |
+        Tee-Object -FilePath (Join-Path $Resultaatmap 'InoRegels.log')
+    if ($LASTEXITCODE -ne 0) { throw 'Omzetten van .ino-regelnummers mislukt.' }
+
+    [xml]$xml = Get-Content -LiteralPath $rapport -Raw -Encoding UTF8
+    $meldingen = @($xml.results.errors.error | Where-Object { $null -ne $_ })
+    $fouten = @($meldingen | Where-Object { $_.severity -eq 'error' }).Count
+    $releasestatus = @(Get-Content -LiteralPath (Join-Path (Split-Path -Parent $Resultaatmap) 'status.txt') -Encoding UTF8)
+    if ($releasestatus.Count -lt 4) { throw 'Release-context ontbreekt na Cppcheck.' }
+    Set-Content -LiteralPath (Join-Path $Resultaatmap 'status.txt') -Value @('OK', $releasestatus[2], $releasestatus[3]) -Encoding UTF8
+    Write-Host "[$fqbn | $board] KLAAR: $nummer configuraties, $($meldingen.Count) meldingen, $fouten errors." -ForegroundColor Green
+} catch {
+    $foutmelding = $_.Exception.Message
+    if ($Resultaatmap -and (Test-Path -LiteralPath $Resultaatmap -PathType Container)) {
+        Set-Content -LiteralPath (Join-Path $Resultaatmap 'status.txt') -Value @('MISLUKT', $foutmelding) -Encoding UTF8
+    }
+    Write-Host "[ALL_BOARDS] MISLUKT: $foutmelding" -ForegroundColor Red
+    exit 1
+}
