@@ -6,7 +6,7 @@ authors:
   - family-names: "Peeters"
     given-names: "Alex"
 version: "2.0.0-beta.1"
-date-released: "2026-10-03"
+date-released: "2026-12-04"
 license: "LGPL-3.0-or-later"
 repository-code: "https://github.com/GROEI-ACADEMIE/GroeiAcademie"
 url: "https://groeiacademie.be/"
