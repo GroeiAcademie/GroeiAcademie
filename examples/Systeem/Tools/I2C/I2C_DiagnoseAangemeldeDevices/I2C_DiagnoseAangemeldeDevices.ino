@@ -1,5 +1,5 @@
 // ============================================================================
-// Tool: I2C_DiagnoseAangemeldeDevices
+// Tool: I2C_DiagnoseAangemeldeDevices   
 // ============================================================================
 // Diagnoseert alle I2C-devices die op de GedeeldeBus zijn aangemeld.
 // Toont GedeeldeBus-status, ping, diagnosecode en reactietijd per device.

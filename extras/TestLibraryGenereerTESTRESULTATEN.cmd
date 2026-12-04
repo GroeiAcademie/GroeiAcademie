@@ -53,8 +53,8 @@ for %%D in (%DOMEINEN%) do (
   set "GEHEUGEN_%%D_AANTAL=0"
   set "GEHEUGEN_%%D_FOUTEN=0"
 
-  call :Controleer "!LOG_%%D!" "STATUS_%%D"
-  call :Controleer "!LOG_%%D_ONGELDIG!" "STATUS_%%D_ONGELDIG"
+  call :Controleer "!LOG_%%D!" "STATUS_%%D" "%~dp0TestLibrary%%D-v2.0.0.cmd"
+  call :Controleer "!LOG_%%D_ONGELDIG!" "STATUS_%%D_ONGELDIG" "%~dp0TestLibrary%%DOngeldig-v2.0.0.cmd"
 )
 
 if exist "%MAPPING_SCRIPT%" (
@@ -174,13 +174,10 @@ echo.
 
 if !GELDIG! EQU !AANTAL_TESTCYCLI! if !RELEASE_FOUT! EQU 0 (
   call :SchrijfReleaseUpdate
-  for %%D in (%DOMEINEN%) do (
-    del /q "!LOG_%%D!" "!LOG_%%D_ONGELDIG!" >nul 2>&1
-  )
   echo.
   echo TestLibraryStatusReport.txt is aangemaakt.
   echo De releasevalidatie is geslaagd.
-  echo De !AANTAL_TESTCYCLI! individuele logbestanden zijn verwijderd.
+  echo De !AANTAL_TESTCYCLI! logbestanden blijven bewaard tot een nieuwe versie.
 ) else (
   echo ============================================================
   echo LEESBAAR STATUSRAPPORT - RELEASEVALIDATIE NIET GESLAAGD
@@ -226,9 +223,19 @@ if errorlevel 1 (
   set "%~2=ONVOLLEDIG / AFGEBROKEN"
   set /a ONVOLLEDIG+=1
 ) else (
-  set "%~2=VOLLEDIG AFGEROND"
-  set /a GELDIG+=1
+  call :ControleerActueel "%~1" "%~3"
+  if errorlevel 1 (
+    set "%~2=VEROUDERD / OPNIEUW DRAAIEN"
+    set /a ONVOLLEDIG+=1
+  ) else (
+    set "%~2=VOLLEDIG AFGEROND"
+    set /a GELDIG+=1
+  )
 )
+exit /b
+
+:ControleerActueel
+powershell -NoProfile -Command "$log = (Get-Item -LiteralPath '%~1').LastWriteTime; $root = (Get-Item -LiteralPath '%~dp0..').FullName; $paden = @(Join-Path $root 'src'); foreach ($r in @(Get-Content -LiteralPath '%~2' -ErrorAction SilentlyContinue)) { if ($r -match '^set .CONTROLE_PADEN=([^\x22]*)') { $paden += @($Matches[1].Split(';') | Where-Object { $_ } | ForEach-Object { Join-Path $root $_ }) } }; $nieuwer = @(Get-ChildItem -LiteralPath $paden -Recurse -File -Include *.h,*.hpp,*.c,*.cpp,*.ino -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $log }) + @(Get-Item -LiteralPath '%~2','%~dp0TestLibraryCommon.cmd' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $log }); foreach ($b in $nieuwer) { Write-Host ('  nieuwer dan %~nx1: ' + $b.FullName) }; if ($nieuwer.Count -gt 0) { exit 1 } else { exit 0 }"
 exit /b
 
 :BeoordeelDomein

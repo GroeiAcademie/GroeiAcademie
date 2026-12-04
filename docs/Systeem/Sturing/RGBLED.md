@@ -117,12 +117,9 @@ of levenscyclus is geen bewijs van een fysieke beweging, licht- of contactreacti
 - EXTENDER_PCA9685_AANTAL >= 1, I2C_ADDRESS_EXTENDER_PCA9685_1 = fysiek adres.
 - PCA9685 kanaal 0 -> R, kanaal 1 -> G, kanaal 2 -> B.
 - Per afzonderlijke LED-kleur een passende SERIEWEERSTAND plaatsen.
-- De bestaande RGBLED-constructor gebruikt commonAnode=false (standaard):
-- gemeenschappelijke kathode -> GND; geen gemeenschappelijke anode aansluiten
-- zonder de polariteit en de bestaande constructor te herzien.
+- De bestaande RGBLED-constructor gebruikt commonAnode=false (standaard): gemeenschappelijke kathode -> GND; geen gemeenschappelijke anode aansluiten zonder de polariteit en de bestaande constructor te herzien.
 - Controleer met R/G/B-commando of de overeenkomstige LED-kleur oplicht.
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h,
-- STURING_RGBLED_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h, STURING_RGBLED_AANTAL >= 1.
 - Deze .ino controleert alleen componentaanmaak; geen kleurtest.
 
 **Uitvoering:** zie de start- en loopfunctie van deze bestaande sketch;
@@ -142,12 +139,9 @@ controleer of deze sketch zelf uitvoer activeert voordat je een fysiek resultaat
 - EXTENDER_PCA9685_AANTAL >= 1, I2C_ADDRESS_EXTENDER_PCA9685_1 = fysiek adres.
 - PCA9685 kanaal 0 -> R, kanaal 1 -> G, kanaal 2 -> B.
 - Per afzonderlijke LED-kleur een passende SERIEWEERSTAND plaatsen.
-- De bestaande RGBLED-constructor gebruikt commonAnode=false (standaard):
-- gemeenschappelijke kathode -> GND; geen gemeenschappelijke anode aansluiten
-- zonder de polariteit en de bestaande constructor te herzien.
+- De bestaande RGBLED-constructor gebruikt commonAnode=false (standaard): gemeenschappelijke kathode -> GND; geen gemeenschappelijke anode aansluiten zonder de polariteit en de bestaande constructor te herzien.
 - Controleer met R/G/B-commando of de overeenkomstige LED-kleur oplicht.
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h,
-- STURING_RGBLED_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h, STURING_RGBLED_AANTAL >= 1.
 - Na START R/G/B met waarden 0..4095 instellen; controleer kleur en UIT.
 
 **Uitvoering:** gebruik de in de sketch beschreven START-/STOP-/Serial-commando's.

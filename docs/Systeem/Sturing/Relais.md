@@ -125,8 +125,7 @@ of levenscyclus is geen bewijs van een fysieke beweging, licht- of contactreacti
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Deze .ino schakelt niet fysiek; START/1/0/STOP zitten in de HardwareTests.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - PCF8574 P0 -> relais IN; deze .ino voert geen schakeltest uit.
 - Actieve Extenderconfig: ConfigPCF8574.h (EXTENDER_PCF8574_AANTAL >= 1).
 
@@ -143,8 +142,7 @@ controleer of deze sketch zelf uitvoer activeert voordat je een fysiek resultaat
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - Arduino D6 -> relais IN (actief LOW), D2 (INPUT_PULLUP) -> NO;
 - COM -> GND; rust NO open: HIGH, AAN NO gesloten: LOW.
 
@@ -165,8 +163,7 @@ Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - PCF8574 P0 -> relais IN (actief LOW), P1 -> NO; COM -> GND.
 - I2C-extender: ConfigPCF8574.h (EXTENDER_PCF8574_AANTAL >= 1).
 
@@ -187,8 +184,7 @@ Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - PCF8575 P00 -> relais IN (actief LOW), P01 -> NO; COM -> GND.
 - I2C-extender: ConfigPCF8575.h (EXTENDER_PCF8575_AANTAL = 1).
 
@@ -209,8 +205,7 @@ Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - MCP23017 GPA0 -> relais IN (actief LOW), GPA1 -> NO; COM -> GND.
 - I2C-extender: ConfigMCP23017.h (EXTENDER_MCP23017_AANTAL >= 1).
 
@@ -227,11 +222,9 @@ Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 - Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
 - Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
 - Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-- STURING_RELAIS_AANTAL >= 1.
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
 - MCP23S17 GPA0 -> relais IN (actief LOW), GPA1 -> NO; COM -> GND.
-- SPI-extender: SI -> MOSI, SO -> MISO, SCK -> SCK,
-- CS -> EXTENDER_MCP23S17_1_CS_PIN uit ConfigMCP23S17.h.
+- SPI-extender: SI -> MOSI, SO -> MISO, SCK -> SCK, CS -> EXTENDER_MCP23S17_1_CS_PIN uit ConfigMCP23S17.h.
 - VDD, VSS, RESET, adresselectie A0/A1/A2 volgens de echte MCP23S17-print.
 - ConfigMCP23S17.h: EXTENDER_MCP23S17_AANTAL >= 1.
 
@@ -258,8 +251,7 @@ ISD1820-sketches hier beschreven zonder een nieuwe bestandsnaam aan te maken.
 -   IC-specificatie 2,7..4,5 V; geen 5V-GPIO op ISD zonder verificatie.
 - Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
 - Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-- Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en
--   src/Configuratie/Sturingen/ConfigRelais.h.
+- Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en src/Configuratie/Sturingen/ConfigRelais.h.
 - Deze .ino neemt direct na setup 5 s op en geeft PLAYE-puls; luister.
 - RESULTAAT: OK bevestigt de fysieke luidsprekerweergave NIET.
 
@@ -278,8 +270,7 @@ ISD1820-sketches hier beschreven zonder een nieuwe bestandsnaam aan te maken.
 -   IC-specificatie 2,7..4,5 V; geen 5V-GPIO op ISD zonder verificatie.
 - Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
 - Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-- Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en
--   src/Configuratie/Sturingen/ConfigRelais.h.
+- Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en src/Configuratie/Sturingen/ConfigRelais.h.
 - Hardwaretest: REC, PLAYE, PLAYL en FT in Serial handmatig doorlopen.
 - Hoorbare opname/afspelen en directe microfoon-doorvoer fysiek beoordelen.
 - STOP kan een al gestarte synchrone opname van 5 s niet onderbreken.
