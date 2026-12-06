@@ -14,6 +14,15 @@ Het GroeiAcademie FrameWork is een modulaire Arduino-library voor het meten, oef
 
 > **Meten is Weten, in plaats van Denken te Weten.**
 
+## Help mee: test v2.0.0-beta.1
+
+De eerste publieke beta van v2.0.0 is uit: [v2.0.0-beta.1](https://github.com/GroeiAcademie/GroeiAcademie/releases/tag/v2.0.0-beta.1). De architectuur staat, en de automatische controles zijn geslaagd: compilaties en Cppcheck op 8 boards. Nu volgt het belangrijkste werk: testen op echte hardware.
+
+Het testregister [`extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html`](extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html) bevat 478 testen in 12 rubrieken, van GedeeldeBus en I²C tot Sensoren, Sturingen en een stresstest. Je hebt geen volledige opstelling nodig: kies één rubriek of één sensor die je hebt, voer de testen uit en stuur je ingevuld register terug.
+
+- Testers en bijdragers: zie [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Sponsors en donaties, bijvoorbeeld boards, sensoren en meetapparatuur: zie [`SPONSORS.md`](SPONSORS.md).
+
 ## Waarom we beta v2.0.0 bouwen
 
 Versie 1.x heeft bewezen dat het GroeiAcademie FrameWork op meerdere Arduino Uno R3-vormfactorborden kan werken met Stimulus, Screen en Input. Tegelijk werd duidelijk dat de oorspronkelijke structuur te klein werd voor de volgende stap: meerdere hardwarebronnen, extenders en sensoren moeten naast elkaar kunnen bestaan zonder dat ieder subsysteem zelf pinnen, bussen, adressen en initialisatie beheert.
