@@ -14,7 +14,7 @@
   #error Zet EXTENDER_ADS1115_AANTAL in UserConfig.h op minstens 1: FsrRfp meet via een ADS1115-Extender.
 #endif
 #if !defined(FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1)
-  #error Deze test vereist een eigen Sensor-ladder, bv. in UserConfig.h: #define FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1 { {1, 3, 5, 10, 20}, {0UL, 100UL, 500UL, 2000UL, 10000UL}, ScreenData::TYPE_FATAL, ScreenData::TYPE_CRITICAL }
+  #error Deze test vereist een eigen Sensor-ladder, bv. in src/Configuratie/Sensoren/ConfigFsrRfp.h: #define FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1 { {1, 3, 5, 10, 20}, {0UL, 100UL, 500UL, 2000UL, 10000UL}, ScreenData::TYPE_FATAL, ScreenData::TYPE_CRITICAL }
 #endif
 
 const char* const VERWACHTE_CODE = _GB408;

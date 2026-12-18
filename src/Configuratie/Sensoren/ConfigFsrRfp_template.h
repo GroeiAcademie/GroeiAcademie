@@ -18,6 +18,17 @@
 // #define FSR_RFP_PROBE_SET_2 FSR_RFP_PROBE_RFP602  // standaard waarde: FSR_RFP_PROBE_RFP602; alleen bij set 2
 #endif
 
+// Eigen foutladder voor FsrRfp, in plaats van die van de ADC-Extender; bestaat alleen als je ze zet.
+// Waarde: { {5 aantallen}, {5 tijden in ms}, hoogst toegelaten foutniveau, uitschakelen vanaf foutniveau }.
+// Per channel kan ook: FSR_RFP_CHANNEL_<N>_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1 (gaat voor op de regel per set).
+#ifndef FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1
+// #define FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1 { {1, 3, 5, 10, 20}, {0UL, 100UL, 500UL, 2000UL, 10000UL}, ScreenData::TYPE_FATAL, ScreenData::TYPE_CRITICAL }  // standaard: niet ingesteld (dan geldt de foutladder van de ADC-Extender)
+#endif
+
+#ifndef FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_2
+// #define FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_2 { {1, 3, 5, 10, 20}, {0UL, 100UL, 500UL, 2000UL, 10000UL}, ScreenData::TYPE_FATAL, ScreenData::TYPE_CRITICAL }  // standaard: niet ingesteld; alleen bij set 2
+#endif
+
 // ============================================================================
 // SENSOREN ===================================================================
 // ============================================================================

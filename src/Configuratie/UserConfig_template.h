@@ -773,8 +773,6 @@
 // #define RUNTIME_COMPONENT_UITSCHAKELEN_VANAF_FOUTNIVEAU ScreenData::TYPE_CRITICAL // standaard waarde
 // #define RUNTIME_PAUZE_TUSSEN_HERSTELPOGINGEN_MS 100UL       // standaard waarde: 100UL
 // #define I2C_TIMEOUT_PER_TRANSACTIE_US 25000UL               // standaard waarde: 25000UL (25 ms)
-// Override, bv. alle PCF8574 nooit hoger dan CRITICAL:
-// #define EXTENDER_PCF8574_RUNTIME_DREMPELS_FOUTNIVEAU { {1, 3, 5, 10, 20}, {0, 100, 500, 2000, 10000}, ScreenData::TYPE_CRITICAL, ScreenData::TYPE_CRITICAL }
 
 // Instellingen per Extender en per Sensor staan niet in dit bestand, maar in een eigen bestand per component:
 //   src/Configuratie/Extenders/Config<NAAM>.h

@@ -77,7 +77,7 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Verwachte build: DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1"));
   GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, los te koppelen via een schakelaar of jumper in VCC"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen."));
-  GA_SERIAL.println(F("2. FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken en sluit hem meteen weer aan. Druk dan 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
+  GA_SERIAL.println(F("2. FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken, druk dan 3 en sluit hem meteen weer aan. De sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
   GA_SERIAL.println(F("3. Bij het begin van fase 2 zet de sketch de testingang ACTIVEREN aan; bij fase 3 weer uit."));
   GA_SERIAL.println(F("4. FASE 3: Laat de PCF8574 aangesloten; de testingang gaat uit. Druk dan 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
@@ -131,7 +131,7 @@ void Referentie() {
     return;
   }
   GA_SERIAL.println(F("Referentie OK: 10 toegangen zonder fout."));
-  GA_SERIAL.println(F("FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken en sluit hem meteen weer aan. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken, druk dan 3 en sluit hem meteen weer aan."));
   fase = 1;
 }
 

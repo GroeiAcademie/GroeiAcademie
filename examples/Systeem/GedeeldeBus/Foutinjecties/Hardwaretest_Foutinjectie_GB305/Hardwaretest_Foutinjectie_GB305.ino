@@ -75,7 +75,7 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
   GA_SERIAL.println(F("Opstelling: een AANGESLOTEN PCF8574 op TEST_ADRES_PCF8574 (alleen SCL is de oorzaak)"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Verbind SCL via 1 kOhm met GND en houd dat vast. Druk dan 3."));
+  GA_SERIAL.println(F("2. FASE 2: Verbind SCL via 220 Ohm met GND en houd dat vast. Druk dan 3."));
   GA_SERIAL.println(F("3. FASE 3: Haal de verbinding met GND weg. Druk dan 4."));
   GA_SERIAL.println(F("Aanname: een vastgehouden SCL geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
@@ -110,7 +110,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Verbind SCL via 1 kOhm met GND en houd dat vast. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2: Verbind SCL via 220 Ohm met GND en houd dat vast. Druk dan 3."));
   fase = 1;
 }
 

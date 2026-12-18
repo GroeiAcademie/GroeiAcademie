@@ -8,6 +8,9 @@
 // #define EXTENDER_PCF8574_AANTAL 0  // standaard waarde: 0
 #endif
 
+// Override, bv. alle PCF8574 nooit hoger dan CRITICAL:
+// #define EXTENDER_PCF8574_RUNTIME_DREMPELS_FOUTNIVEAU { {1, 3, 5, 10, 20}, {0, 100, 500, 2000, 10000}, ScreenData::TYPE_CRITICAL, ScreenData::TYPE_CRITICAL }
+
 // ============================================================================
 // DEFAULT: PCF8574 #1
 // ============================================================================

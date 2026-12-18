@@ -3,11 +3,11 @@
 // ============================================================================
 // Foutinjectie SS301: SerialScreen activeren() mislukt
 // Verwachte build: normaal of DEBUG, met REDIRECT_SERIAL_CONNECT_TIMEOUT_MS
-// Opstelling: board met native USB (UNO R4, ESP32-S3), LCD aangesloten, HX1838 aangesloten, GEEN Serial Monitor open
+// Opstelling: board met native USB (UNO R4, ESP32-S3), LCD aangesloten, HX1838 aangesloten, GEEN verbinding met de computer
 // Bewezen = de echte FrameWork-melding "CRITICAL: SS301" verschijnt op het LCD. Geen melding = NIET BEWEZEN.
 // Afzonderlijk opstartscenario: de test loopt bij elke reset. Resultaatsoort: HANDMATIG CONTROLEREN (op het LCD).
 // Bediening: HX1838, toets 1 = uitleg op het LCD.
-// Werkwijze: sluit de Serial Monitor, druk reset, wacht SERIAL_CONNECT_TIMEOUT_MS en lees het LCD. Druk reset om te herhalen.
+// Werkwijze: upload de sketch, trek de USB-kabel uit de pc en voed het board rechtstreeks (USB-lader of eigen voeding); wacht SERIAL_CONNECT_TIMEOUT_MS en lees het LCD. Een reset met de kabel in de pc volstaat niet: de pc houdt de poort open, ook met de Arduino IDE gesloten.
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -37,6 +37,10 @@ void setup() {
   // Geen wachten op de Serial Monitor: SerialScreen moet zelf na SERIAL_CONNECT_TIMEOUT_MS opgeven.
   Screen = GedeeldeBusNewComponent<struct Screen>();
   if (Screen == nullptr) return;
+  delay(5000);   // de melding van het FrameWork op het LCD laten staan voor Input het LCD gebruikt
+  Screen->Character.display.clear();                                                          // tijdelijke testregel
+  Screen->Character.display.print(Screen->Serial.actief ? F("SERIAL AAN") : F("SERIAL UIT"));  // tijdelijke testregel
+  delay(5000);                                                                                // tijdelijke testregel
   Input = GedeeldeBusNewComponent<struct Input>(INPUT_TYPE_HX1838);
 }
 

@@ -23,6 +23,7 @@ const char* const VERWACHTE_CODE = _CRITICAL_CS301;
 // NIET AANGETOOND (de verwachte toestand werd niet bereikt). De zwakste uitslag bepaalt de eindstatus.
 uint8_t uitslag = 0;   // 0 = nog geen, 1 = AUTOMATISCH BEVESTIGD, 2 = HANDMATIG CONTROLEREN, 3 = NIET AANGETOOND
 void ZetUitslag(uint8_t nieuw) { if (nieuw > uitslag) uitslag = nieuw; }
+
 void ToonTestKlaar() {
   GA_SERIAL.print(F("--- TEST KLAAR: "));
   if (uitslag == 1) GA_SERIAL.print(F("AUTOMATISCH BEVESTIGD"));
@@ -30,22 +31,26 @@ void ToonTestKlaar() {
   else GA_SERIAL.print(F("NIET AANGETOOND"));
   GA_SERIAL.println(F(". Druk reset om te herhalen. ---"));
 }
+
 void MeldAutomatisch(const char* code) {
   ZetUitslag(1);
   GA_SERIAL.print(F("RESULTAAT: AUTOMATISCH BEVESTIGD: "));
   GA_SERIAL.println(code);
 }
+
 void MeldHandmatig(const char* code) {
   ZetUitslag(2);
   GA_SERIAL.print(F("RESULTAAT: HANDMATIG CONTROLEREN: zoek "));
   GA_SERIAL.print(code);
   GA_SERIAL.println(F(" hierboven of op het scherm."));
 }
+
 void MeldNietAangetoond(const __FlashStringHelper* reden) {
   ZetUitslag(3);
   GA_SERIAL.print(F("RESULTAAT: NIET AANGETOOND: "));
   GA_SERIAL.println(reden);
 }
+
 void MeldCodeVergelijking(const char* gevonden) {
   if (gevonden != nullptr && strcmp(gevonden, VERWACHTE_CODE) == 0) { MeldAutomatisch(VERWACHTE_CODE); return; }
   GA_SERIAL.print(F("Opgeslagen code: "));
@@ -81,9 +86,11 @@ uint8_t fase = 0;   // 0 = referentie, 1 = storing, 2 = herstel, 3 = klaar
 void MaakAan() {
   Screen = GedeeldeBusNewComponent<struct Screen>();
 }
+
 bool Werkt() {
   return Screen != nullptr && Screen->Character.actief;
 }
+
 void Verwijder() {
   if (Screen != nullptr) static_cast<GedeeldeBusNode*>(Screen)->afmelden();
   Screen = nullptr;
@@ -93,6 +100,7 @@ void Referentie() {
   if (fase != 0) { GA_SERIAL.println(F("Niet nu: volg de fasen of druk reset.")); return; }
   GA_SERIAL.println(F("--- FASE 1 REFERENTIE ---"));
   MaakAan();
+
   if (!Werkt()) {
     MeldNietAangetoond(F("de referentie werkt niet: controleer de opstelling."));
     GA_SERIAL.println(F("RESET NODIG."));
@@ -100,7 +108,12 @@ void Referentie() {
     fase = 3;
     return;
   }
+
   GA_SERIAL.println(F("Referentie OK."));
+  Screen->Character.display.clear();
+  Screen->Character.display.setCursor(0, 0); Screen->Character.display.print(F("CS301"));
+  Screen->Character.display.setCursor(0, 1); Screen->Character.display.print(F("REFERENTIE OK"));
+  GA_SERIAL.println(F("Op het LCD staat nu: CS301 / REFERENTIE OK."));
   Verwijder();
   GA_SERIAL.println(F("FASE 2: Koppel het LCD los. Druk dan 3."));
   fase = 1;
@@ -110,12 +123,14 @@ void Storing() {
   if (fase != 1) { GA_SERIAL.println(F("Niet nu: volg de fasen of druk reset.")); return; }
   GA_SERIAL.println(F("--- FASE 2 STORING ---"));
   MaakAan();
+
   if (Werkt()) {
     MeldNietAangetoond(F("het component werkt ondanks de storing."));
   } else {
     if (Screen == nullptr) MeldNietAangetoond(F("Screen start met geen enkele uitvoer; de bewaarde code is niet leesbaar."));
     else MeldCodeVergelijking(Screen->Character.foutmelding);
   }
+
   Verwijder();
   GA_SERIAL.println(F("FASE 3: Sluit het LCD weer aan. Druk dan 4."));
   fase = 2;
@@ -125,8 +140,15 @@ void Herstel() {
   if (fase != 2) { GA_SERIAL.println(F("Niet nu: volg de fasen of druk reset.")); return; }
   GA_SERIAL.println(F("--- FASE 3 HERSTEL ---"));
   MaakAan();
-  if (Werkt()) GA_SERIAL.println(F("HERSTEL BEVESTIGD: het component werkt weer."));
-  else { MeldNietAangetoond(F("HERSTEL NIET BEVESTIGD: controleer de opstelling.")); GA_SERIAL.println(F("RESET NODIG.")); }
+
+  if (Werkt()) {
+    GA_SERIAL.println(F("HERSTEL BEVESTIGD: het component werkt weer."));
+    Screen->Character.display.clear();
+    Screen->Character.display.setCursor(0, 0); Screen->Character.display.print(F("CS301"));
+    Screen->Character.display.setCursor(0, 1); Screen->Character.display.print(F("HERSTEL OK"));
+    GA_SERIAL.println(F("Op het LCD staat nu: CS301 / HERSTEL OK."));
+  } else { MeldNietAangetoond(F("HERSTEL NIET BEVESTIGD: controleer de opstelling.")); GA_SERIAL.println(F("RESET NODIG.")); }
+
   Verwijder();
   ToonTestKlaar();
   fase = 3;

@@ -71,7 +71,7 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Verwachte build: normaal of DEBUG"));
   GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, los te koppelen via een schakelaar of jumper in VCC"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen."));
-  GA_SERIAL.println(F("2. FASE 2: Verbind SDA via 1 kOhm met GND en houd dat vast. Druk dan 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
+  GA_SERIAL.println(F("2. FASE 2: Verbind SDA via 220 Ohm met GND en houd dat vast. Druk dan 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
   GA_SERIAL.println(F("3. FASE 3: Haal de verbinding met GND weg. Druk dan 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
@@ -124,7 +124,7 @@ void Referentie() {
     return;
   }
   GA_SERIAL.println(F("Referentie OK: 10 toegangen zonder fout."));
-  GA_SERIAL.println(F("FASE 2: Verbind SDA via 1 kOhm met GND en houd dat vast. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2: Verbind SDA via 220 Ohm met GND en houd dat vast. Druk dan 3."));
   fase = 1;
 }
 
