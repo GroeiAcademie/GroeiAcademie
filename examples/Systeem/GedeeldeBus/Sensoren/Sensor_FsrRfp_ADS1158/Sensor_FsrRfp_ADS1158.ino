@@ -1,6 +1,6 @@
 // Sensor: FsrRfp via ADS1158.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h en src/Configuratie/Extenders/ConfigADS1158.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // RFP-sensor: originele vier kanaalconfiguraties blijven gebruikt; bij actieve twee kanalen lezen we alleen twee.
 
@@ -11,7 +11,7 @@
 #endif
 
 #if EXTENDER_ADS1158_AANTAL == 0
-  #error Zet EXTENDER_ADS1158_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS1158_AANTAL in src/Configuratie/Extenders/ConfigADS1158.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS1158_AANTAL == 1

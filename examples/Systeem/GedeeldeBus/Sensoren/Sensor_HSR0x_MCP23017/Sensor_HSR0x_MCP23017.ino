@@ -8,7 +8,7 @@
   #error Zet SENSOR_HCSR04_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0
-  #error Zet EXTENDER_MCP23017_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MCP23017_AANTAL in src/Configuratie/Extenders/ConfigMCP23017.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

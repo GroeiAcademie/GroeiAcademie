@@ -3,14 +3,14 @@
 // ============================================================================
 // Diagnoseert de DS2482v800 op de GedeeldeBus en test elk van de acht 1-Wire-kanalen.
 // Toont I2C-diagnose van de bridge en zoekt per kanaal naar 1-Wire-devices.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via src/Configuratie/Extenders/ConfigDS2482v800.h: EXTENDER_DS2482_800_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
 // ============================================================================
 
 #include <GroeiAcademie.h>
 #include <I2C_SCANNER.h>
 
 #if EXTENDER_DS2482_800_AANTAL == 0
-  #error Zet EXTENDER_DS2482_800_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_DS2482_800_AANTAL in src/Configuratie/Extenders/ConfigDS2482v800.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_DS2482_800_AANTAL == 1

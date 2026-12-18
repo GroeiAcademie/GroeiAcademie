@@ -1,6 +1,6 @@
 // Sensor: FsrRfp via ADS7953.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigADS7953.h en src/Configuratie/Sensoren/ConfigFsrRfp.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // RFP-sensor: originele vier kanaalconfiguraties blijven gebruikt; bij actieve twee kanalen lezen we alleen twee.
 
@@ -19,7 +19,7 @@
   #error FSR_RFP_ADC_BEREIK_MILLIVOLT is groter dan wat de ADS7953 meet: het dubbele bereik (2 x EXTENDER_ADS7953_REFERENTIE_MILLIVOLT) vraagt EXTENDER_ADS7953_VOEDING_MILLIVOLT van minstens 2 x de referentie; stel beide in volgens je hardware, of verlaag het bereik tot de werkelijke uitgangsspanning van de sensor.
 #endif
 #if EXTENDER_ADS7953_AANTAL == 0
-  #error Zet EXTENDER_ADS7953_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS7953_AANTAL == 1

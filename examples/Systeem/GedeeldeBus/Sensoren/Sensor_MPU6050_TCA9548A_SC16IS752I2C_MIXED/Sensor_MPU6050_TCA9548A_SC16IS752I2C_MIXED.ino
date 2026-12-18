@@ -9,10 +9,10 @@
   #error Zet SENSOR_MPU6050_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_TCA9548A_AANTAL == 0
-  #error Zet EXTENDER_TCA9548A_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_SC16IS752_I2C_AANTAL == 0
-  #error Zet EXTENDER_SC16IS752_I2C_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_SC16IS752_I2C_AANTAL in src/Configuratie/Extenders/ConfigSC16IS752I2C.h op minstens 1 voor deze test.
 #endif
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.

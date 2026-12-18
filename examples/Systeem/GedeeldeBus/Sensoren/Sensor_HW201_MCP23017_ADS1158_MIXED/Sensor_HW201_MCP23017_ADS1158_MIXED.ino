@@ -7,10 +7,10 @@
   #error Zet SENSOR_HW201_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0
-  #error Zet EXTENDER_MCP23017_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MCP23017_AANTAL in src/Configuratie/Extenders/ConfigMCP23017.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_ADS1158_AANTAL == 0
-  #error Zet EXTENDER_ADS1158_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS1158_AANTAL in src/Configuratie/Extenders/ConfigADS1158.h op minstens 1 voor deze test.
 #endif
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.

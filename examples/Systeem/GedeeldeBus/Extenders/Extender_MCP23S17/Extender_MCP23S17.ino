@@ -3,7 +3,7 @@
 // ============================================================================
 // Driver-/lifecycletest voor ExtenderMCP23S17.
 // Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via UserConfig.h en src/Configuratie/Extenders/ConfigMCP23S17.h.
 // SPI-parent/Extender: DIN/SDI -> MOSI, DOUT/SDO -> MISO, CLK/SCK -> SCK; CS volgens de bestaande constructor/configuratie.
 // UNO R4 Minima/WiFi: MOSI=D11 (COPI), MISO=D12 (CIPO), SCK=D13; CS via de geconfigureerde pin.
 // ESP32 D1 UNO R32: MOSI=GPIO23, MISO=GPIO19, SCK=GPIO18 (bestaand FrameWork-profiel).
@@ -17,7 +17,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_MCP23S17_AANTAL == 0
-  #error Zet EXTENDER_MCP23S17_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MCP23S17_AANTAL in src/Configuratie/Extenders/ConfigMCP23S17.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_MCP23S17_AANTAL == 1

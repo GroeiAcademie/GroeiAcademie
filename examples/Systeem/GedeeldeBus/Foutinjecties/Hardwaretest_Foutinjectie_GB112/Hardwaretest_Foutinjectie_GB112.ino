@@ -11,7 +11,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_PCF8574_AANTAL < 1 && !((INPUT_KANAAL_CONFIG) & INPUT_TYPE_PCF8574)
-  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 of INPUT_TYPE_PCF8574 in UserConfig.h.
+  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 of INPUT_TYPE_PCF8574 in src/Configuratie/Extenders/ConfigPCF8574.h.
 #endif
 
 #if SENSOR_DHT11_AANTAL != 1

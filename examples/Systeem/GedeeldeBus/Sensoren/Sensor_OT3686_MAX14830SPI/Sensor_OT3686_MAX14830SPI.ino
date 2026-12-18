@@ -7,7 +7,7 @@
   #error Zet SENSOR_OT3686_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_MAX14830_SPI_AANTAL == 0
-  #error Zet EXTENDER_MAX14830_SPI_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MAX14830_SPI_AANTAL in src/Configuratie/Extenders/ConfigMAX14830SPI.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MAX14830_BRONKLOK_HZ == 0
   #error Stel EXTENDER_MAX14830_BRONKLOK_HZ in op de werkelijke oscillatorfrequentie van jouw MAX14830-module voordat je deze test uitvoert.

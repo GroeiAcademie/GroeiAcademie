@@ -1,6 +1,6 @@
 // Sensor: VL6180X via TCA9548A.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigTCA9548A.h en src/Configuratie/Sensoren/ConfigVL6180X.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // TCA-kanaal 0. Sensor-I2C-adres moet overeenkomen met de werkelijke module.
 
@@ -14,7 +14,7 @@
 #endif
 
 #if EXTENDER_TCA9548A_AANTAL == 0
-  #error Zet EXTENDER_TCA9548A_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_TCA9548A_AANTAL == 1

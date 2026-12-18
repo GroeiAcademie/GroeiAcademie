@@ -4,7 +4,7 @@
 // Basistest voor ExtenderADS7953.
 // Deze test valideert alleen de GedeeldeBus-stappen: aanmelden() -> controleren().
 // inpluggen() en activeren() worden getest via een echte client/sensor.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via UserConfig.h en src/Configuratie/Extenders/ConfigADS7953.h.
 // SPI-parent/Extender: DIN/SDI -> MOSI, DOUT/SDO -> MISO, CLK/SCK -> SCK; CS volgens de bestaande constructor/configuratie.
 // UNO R4 Minima/WiFi: MOSI=D11 (COPI), MISO=D12 (CIPO), SCK=D13; CS via de geconfigureerde pin.
 // ESP32 D1 UNO R32: MOSI=GPIO23, MISO=GPIO19, SCK=GPIO18 (bestaand FrameWork-profiel).
@@ -18,7 +18,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_ADS7953_AANTAL == 0
-  #error Zet EXTENDER_ADS7953_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS7953_AANTAL == 1

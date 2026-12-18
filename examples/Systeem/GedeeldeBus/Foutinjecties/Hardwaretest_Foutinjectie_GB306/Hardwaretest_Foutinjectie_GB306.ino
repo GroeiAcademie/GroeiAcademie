@@ -14,7 +14,7 @@
   #error Deze test verwacht een DEBUG-build: zet #define DEBUG in UserConfig.h.
 #endif
 #if EXTENDER_MCP23017_AANTAL != 1
-  #error GB306 vereist EXTENDER_MCP23017_AANTAL 1 in UserConfig.h.
+  #error GB306 vereist EXTENDER_MCP23017_AANTAL 1 in src/Configuratie/Extenders/ConfigMCP23017.h.
 #endif
 
 const char* const VERWACHTE_CODE = _CRITICAL_GB306;

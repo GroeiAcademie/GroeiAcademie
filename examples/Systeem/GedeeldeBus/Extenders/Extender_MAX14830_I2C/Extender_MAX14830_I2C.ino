@@ -4,7 +4,7 @@
 // Basistest voor ExtenderMAX14830I2C.
 // Deze test valideert alleen de GedeeldeBus-stappen: aanmelden() -> controleren().
 // inpluggen() en activeren() worden getest via een echte client/sensor.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via UserConfig.h, src/Configuratie/Extenders/ConfigMAX14830I2C.h en src/Configuratie/Extenders/ConfigMAX14830SPI.h.
 // Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
 // UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
 // ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
@@ -21,7 +21,7 @@
 #endif
 
 #if EXTENDER_MAX14830_I2C_AANTAL == 0
-  #error Zet EXTENDER_MAX14830_I2C_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MAX14830_I2C_AANTAL in src/Configuratie/Extenders/ConfigMAX14830I2C.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_MAX14830_I2C_AANTAL == 1

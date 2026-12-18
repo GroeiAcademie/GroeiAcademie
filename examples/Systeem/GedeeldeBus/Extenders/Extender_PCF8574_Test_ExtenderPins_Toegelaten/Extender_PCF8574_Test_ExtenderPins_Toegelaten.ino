@@ -3,7 +3,7 @@
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt.
 // De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
-// Configuratie #define EXTENDER_PCF8574_AANTAL 1 of 2 gebeurt via UserConfig.h.
+// Configuratie #define EXTENDER_PCF8574_AANTAL 1 of 2 gebeurt via src/Configuratie/Extenders/ConfigPCF8574.h.
 // Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
 // UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
 // ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
@@ -16,7 +16,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_PCF8574_AANTAL == 0
-  #error Zet EXTENDER_PCF8574_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_PCF8574_AANTAL in src/Configuratie/Extenders/ConfigPCF8574.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_PCF8574_AANTAL == 1

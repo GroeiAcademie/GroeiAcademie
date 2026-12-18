@@ -1,6 +1,6 @@
 // Sensor: EGBOPulseSensor via ADS7828.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigADS7828.h en src/Configuratie/Sensoren/ConfigEGBOPulseSensor.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // Analoge uitgang naar kanaal 0; bij een CD74HC4067 loopt Z via de geconfigureerde native ADC-ingang.
 
@@ -17,7 +17,7 @@
 #endif
 
 #if EXTENDER_ADS7828_AANTAL == 0
-  #error Zet EXTENDER_ADS7828_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7828_AANTAL in src/Configuratie/Extenders/ConfigADS7828.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS7828_AANTAL == 1

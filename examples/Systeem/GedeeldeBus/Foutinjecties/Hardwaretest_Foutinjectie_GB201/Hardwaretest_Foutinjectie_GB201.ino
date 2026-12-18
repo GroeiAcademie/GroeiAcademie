@@ -17,7 +17,7 @@
   #error Deze test verwacht een build zonder DEBUG: zet #define DEBUG in UserConfig.h in commentaar.
 #endif
 #if EXTENDER_PCF8574_AANTAL < 1
-  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 in UserConfig.h.
+  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 in src/Configuratie/Extenders/ConfigPCF8574.h.
 #endif
 
 const char* const VERWACHTE_CODE = _CRITICAL_GB201;

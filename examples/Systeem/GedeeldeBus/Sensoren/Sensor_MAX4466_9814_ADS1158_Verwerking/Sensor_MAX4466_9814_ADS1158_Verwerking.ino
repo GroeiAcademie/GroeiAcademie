@@ -1,7 +1,7 @@
 // Sensor: MAX4466_9814_ADS1158_Verwerking
 // Verwerking: geluidsniveau (RMS en piek-tot-piek) op het vaste ritme.
 // Dit zijn twee alternatieve fysieke modules, nooit tegelijk op dezelfde Sensor-ingang.
-// Stel in UserConfig.h exact één van SENSOR_MAX4466_AANTAL en SENSOR_MAX9814_AANTAL op 1.
+// Stel in src/Configuratie/Sensoren/ConfigMAX4466.h of ConfigMAX9814.h exact één van SENSOR_MAX4466_AANTAL en SENSOR_MAX9814_AANTAL op 1.
 // Analoge OUT -> ADC-kanaal 0; voedingsspanning en ADC-referentie controleren.
 
 #include <GroeiAcademie.h>

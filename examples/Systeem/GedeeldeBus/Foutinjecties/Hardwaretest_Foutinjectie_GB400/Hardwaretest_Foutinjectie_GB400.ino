@@ -11,7 +11,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_PCF8574_AANTAL < 1
-  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 in UserConfig.h.
+  #error Deze test vereist EXTENDER_PCF8574_AANTAL >= 1 in src/Configuratie/Extenders/ConfigPCF8574.h.
 #endif
 
 const char* const VERWACHTE_CODE = _GB400;

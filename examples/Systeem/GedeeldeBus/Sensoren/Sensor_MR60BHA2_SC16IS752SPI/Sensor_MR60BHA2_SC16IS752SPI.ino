@@ -1,6 +1,6 @@
 // Sensor: MR60BHA2 via SC16IS752SPI.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigSC16IS752SPI.h en src/Configuratie/Sensoren/ConfigMR60BHA2.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // UART-kanaal 0. De bestaande Sensor-Activeren() stelt de kanaalbaudrate in. Controleer werkelijke moduleklok en RX/TX.
 
@@ -14,7 +14,7 @@
 #endif
 
 #if EXTENDER_SC16IS752_SPI_AANTAL == 0
-  #error Zet EXTENDER_SC16IS752_SPI_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_SC16IS752_SPI_AANTAL in src/Configuratie/Extenders/ConfigSC16IS752SPI.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_SC16IS752_SPI_AANTAL == 1

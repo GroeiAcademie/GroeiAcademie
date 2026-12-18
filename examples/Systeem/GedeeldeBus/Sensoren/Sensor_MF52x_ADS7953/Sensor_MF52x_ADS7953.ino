@@ -1,6 +1,6 @@
 // Sensor: MF52x via ADS7953.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigADS7953.h en src/Configuratie/Sensoren/ConfigMF52D.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // Analoge uitgang naar kanaal 0; bij een CD74HC4067 loopt Z via de geconfigureerde native ADC-ingang.
 
@@ -18,7 +18,7 @@
 #endif
 
 #if EXTENDER_ADS7953_AANTAL == 0
-  #error Zet EXTENDER_ADS7953_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS7953_AANTAL == 1

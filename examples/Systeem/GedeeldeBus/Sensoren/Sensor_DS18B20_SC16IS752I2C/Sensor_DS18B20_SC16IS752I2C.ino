@@ -9,7 +9,7 @@
   #error Zet SENSOR_DS18B20_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_SC16IS752_I2C_AANTAL == 0
-  #error Zet EXTENDER_SC16IS752_I2C_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_SC16IS752_I2C_AANTAL in src/Configuratie/Extenders/ConfigSC16IS752I2C.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

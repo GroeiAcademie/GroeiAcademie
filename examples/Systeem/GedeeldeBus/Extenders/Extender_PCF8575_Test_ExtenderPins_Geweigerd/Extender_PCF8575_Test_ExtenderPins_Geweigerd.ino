@@ -4,7 +4,7 @@
 // Test één ExtenderPin direct buiten de momenteel aangeboden set.
 // aanmelden() mag slagen; controleren() MOET weigeren met GB111.
 // Er wordt geen hardware ingeplugd of geactiveerd.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via UserConfig.h en src/Configuratie/Extenders/ConfigPCF8575.h.
 // Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
 // UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
 // ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
@@ -17,7 +17,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_PCF8575_AANTAL == 0
-  #error Zet EXTENDER_PCF8575_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_PCF8575_AANTAL in src/Configuratie/Extenders/ConfigPCF8575.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_PCF8575_AANTAL == 1

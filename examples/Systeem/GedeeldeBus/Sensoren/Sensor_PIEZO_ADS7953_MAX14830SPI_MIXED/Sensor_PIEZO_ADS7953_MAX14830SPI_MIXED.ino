@@ -8,10 +8,10 @@
   #error Zet SENSOR_PIEZO_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_ADS7953_AANTAL == 0
-  #error Zet EXTENDER_ADS7953_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MAX14830_SPI_AANTAL == 0
-  #error Zet EXTENDER_MAX14830_SPI_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MAX14830_SPI_AANTAL in src/Configuratie/Extenders/ConfigMAX14830SPI.h op minstens 1 voor deze test.
 #endif
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.

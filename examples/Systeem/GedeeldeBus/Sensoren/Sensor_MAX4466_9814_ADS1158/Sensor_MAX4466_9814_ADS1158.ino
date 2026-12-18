@@ -1,6 +1,6 @@
 // Sensor: MAX4466 of MAX9814 via ADS1158.
 // Dit zijn twee alternatieve fysieke modules, nooit tegelijk op dezelfde Sensor-ingang.
-// Stel in UserConfig.h exact één van SENSOR_MAX4466_AANTAL en SENSOR_MAX9814_AANTAL op 1.
+// Stel in src/Configuratie/Sensoren/ConfigMAX4466.h of ConfigMAX9814.h exact één van SENSOR_MAX4466_AANTAL en SENSOR_MAX9814_AANTAL op 1.
 // Analoge OUT -> ADC-kanaal 0; voedingsspanning en ADC-referentie controleren.
 
 #include <GroeiAcademie.h>

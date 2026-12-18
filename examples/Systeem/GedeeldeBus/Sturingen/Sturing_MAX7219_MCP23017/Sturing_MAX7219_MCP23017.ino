@@ -12,7 +12,7 @@
 #include <GroeiAcademie.h>
 #include <Systeem/Sturing/Functies/MatrixFuncties/SpiraalPatroon.h>
 #if STURING_MAX7219_AANTAL == 0
-  #error Zet STURING_MAX7219_AANTAL in ConfigMAX7219.h of UserConfig.h op minstens 1 voor deze test.
+  #error Zet STURING_MAX7219_AANTAL in src/Configuratie/Sturingen/ConfigMAX7219.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0
   #error Deze test vereist EXTENDER_MCP23017_AANTAL > 0.

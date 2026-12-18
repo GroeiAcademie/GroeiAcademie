@@ -10,7 +10,7 @@
   #error Zet SENSOR_ADXL345_AANTAL op 1 voor deze test.
 #endif
 #if EXTENDER_TCA9548A_AANTAL == 0
-  #error Zet EXTENDER_TCA9548A_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_PCF8575_AANTAL == 0 || !GEDEELDE_BUS_MIXED_PINS
   #error Deze test vereist EXTENDER_PCF8575_AANTAL > 0 en GEDEELDE_BUS_MIXED_PINS.

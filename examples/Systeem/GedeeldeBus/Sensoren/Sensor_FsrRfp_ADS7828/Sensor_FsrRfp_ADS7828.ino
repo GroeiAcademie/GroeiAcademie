@@ -1,6 +1,6 @@
 // Sensor: FsrRfp via ADS7828.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigADS7828.h en src/Configuratie/Sensoren/ConfigFsrRfp.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // RFP-sensor: originele vier kanaalconfiguraties blijven gebruikt; bij actieve twee kanalen lezen we alleen twee.
 
@@ -18,7 +18,7 @@
   #error FSR_RFP_ADC_BEREIK_MILLIVOLT is groter dan wat de ADS7828 meet (interne referentie 2500 mV): stel EXTENDER_ADS7828_EXTERNE_REFERENTIE en EXTENDER_ADS7828_REFERENTIE_MILLIVOLT in volgens je hardware, of verlaag het bereik tot de werkelijke uitgangsspanning van de sensor.
 #endif
 #if EXTENDER_ADS7828_AANTAL == 0
-  #error Zet EXTENDER_ADS7828_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7828_AANTAL in src/Configuratie/Extenders/ConfigADS7828.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_ADS7828_AANTAL == 1

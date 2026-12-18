@@ -4,6 +4,15 @@
 // Foutinjectie GB304: activeren() mislukt: SPI-component antwoordt niet geldig
 // Verwachte build: DEBUG
 // Opstelling: een MCP23S17 op CS D8, los te koppelen via een schakelaar of jumper in VCC
+// Aansluiten (MCP23S17-module, UNO R4):
+//   VCC / VDD              -> 5V,
+//   GND / VSS              -> GND,
+//   CS / SS                -> D8,
+//   SCK / SCLK             -> D13,
+//   SI / MOSI / SDI / DIN  -> D11,
+//   SO / MISO / SDO / DOUT -> D12,
+//   A0, A1 en A2           -> GND (als ze als pin naar buiten komen),
+//   RST / RESET            -> 5V (als het als pin naar buiten komt).
 // Bewezen = de echte FrameWork-melding "_CRITICAL_GB304" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
 // ============================================================================
@@ -14,7 +23,7 @@
   #error Deze test verwacht een DEBUG-build: zet #define DEBUG in UserConfig.h.
 #endif
 #if EXTENDER_MCP23S17_AANTAL != 1
-  #error GB304 vereist EXTENDER_MCP23S17_AANTAL 1 in UserConfig.h.
+  #error GB304 vereist EXTENDER_MCP23S17_AANTAL 1 in src/Configuratie/Extenders/ConfigMCP23S17.h.
 #endif
 
 const char* const VERWACHTE_CODE = _CRITICAL_GB304;

@@ -1,6 +1,6 @@
 // Sensor: MR60BHA2 via MAX14830I2C.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigMAX14830I2C.h, src/Configuratie/Extenders/ConfigMAX14830SPI.h en src/Configuratie/Sensoren/ConfigMR60BHA2.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // UART-kanaal 0. De bestaande Sensor-Activeren() stelt de kanaalbaudrate in. Controleer werkelijke moduleklok en RX/TX.
 
@@ -18,7 +18,7 @@
 #endif
 
 #if EXTENDER_MAX14830_I2C_AANTAL == 0
-  #error Zet EXTENDER_MAX14830_I2C_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_MAX14830_I2C_AANTAL in src/Configuratie/Extenders/ConfigMAX14830I2C.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_MAX14830_I2C_AANTAL == 1

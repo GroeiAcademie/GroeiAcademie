@@ -1,6 +1,6 @@
 // Sensor: MCU6701 via CD74HC4067.
 // Bestaande FrameWork-API en bestaande Extenderconstructor uit de actuele broncode.
-// Configuratie via UserConfig.h. Voeding, GND en signaalniveau fysiek controleren.
+// Configuratie via UserConfig.h, src/Configuratie/Extenders/ConfigCD74HC4067.h en src/Configuratie/Sensoren/ConfigMCU6701.h. Voeding, GND en signaalniveau fysiek controleren.
 // Hardwarewerking en compilatie zijn nog niet bewezen.
 // Analoge OUT; MCP3201-SPI-modus wordt niet gebruikt.
 
@@ -18,7 +18,7 @@
 #endif
 
 #if EXTENDER_CD74HC4067_AANTAL == 0
-  #error Zet EXTENDER_CD74HC4067_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_CD74HC4067_AANTAL in src/Configuratie/Extenders/ConfigCD74HC4067.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_CD74HC4067_AANTAL == 1

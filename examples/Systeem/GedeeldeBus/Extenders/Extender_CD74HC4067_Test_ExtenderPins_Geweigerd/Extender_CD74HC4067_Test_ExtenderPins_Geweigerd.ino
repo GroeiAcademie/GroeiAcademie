@@ -4,13 +4,13 @@
 // Test één ExtenderPin direct buiten de momenteel aangeboden set.
 // aanmelden() mag slagen; controleren() MOET weigeren met GB111.
 // Er wordt geen hardware ingeplugd of geactiveerd.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via UserConfig.h en src/Configuratie/Extenders/ConfigCD74HC4067.h.
 // ============================================================================
 
 #include <GroeiAcademie.h>
 
 #if EXTENDER_CD74HC4067_AANTAL == 0
-  #error Zet EXTENDER_CD74HC4067_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_CD74HC4067_AANTAL in src/Configuratie/Extenders/ConfigCD74HC4067.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_CD74HC4067_AANTAL == 1

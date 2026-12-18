@@ -3,14 +3,14 @@
 // ============================================================================
 // Diagnoseert de TCA9548A op de GedeeldeBus en scant elk van de acht I2C-kanalen.
 // Toont per kanaal de selectie, kanaalmasker, kanaalstatus en gevonden I2C-adressen.
-// Configuratie gebeurt via UserConfig.h.
+// Configuratie gebeurt via src/Configuratie/Extenders/ConfigTCA9548A.h: EXTENDER_TCA9548A_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
 // ============================================================================
 
 #include <GroeiAcademie.h>
 #include <I2C_SCANNER.h>
 
 #if EXTENDER_TCA9548A_AANTAL == 0
-  #error Zet EXTENDER_TCA9548A_AANTAL in UserConfig.h op minstens 1 voor deze test.
+  #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_TCA9548A_AANTAL == 1
