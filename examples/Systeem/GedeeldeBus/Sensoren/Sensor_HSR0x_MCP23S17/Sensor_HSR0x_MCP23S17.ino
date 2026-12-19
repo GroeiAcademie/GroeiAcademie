@@ -5,10 +5,10 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_HCSR04_AANTAL != 1
-  #error Zet SENSOR_HCSR04_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_HCSR04_AANTAL in src/Configuratie/Sensoren/ConfigHCSR04.h op 1 voor deze test.
 #endif
 #if EXTENDER_MCP23S17_AANTAL != 1
-  #error Zet EXTENDER_MCP23S17_AANTAL op 1 voor deze test (constructor met INTA).
+  #error Zet EXTENDER_MCP23S17_AANTAL in src/Configuratie/Extenders/ConfigMCP23S17.h op 1 voor deze test (constructor met INTA).
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

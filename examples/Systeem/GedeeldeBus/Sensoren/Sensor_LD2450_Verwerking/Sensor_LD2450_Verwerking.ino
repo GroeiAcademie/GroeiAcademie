@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_LD2450_AANTAL != 1
-#error SENSOR_LD2450_AANTAL moet 1 zijn.
+#error SENSOR_LD2450_AANTAL in src/Configuratie/Sensoren/ConfigLD2450.h moet 1 zijn.
 #endif
 #if BOARD_VERSION == BOARD_STM32F4_NUCLEO64_F401RE
 // De STM32-core maakt standaard alleen Serial aan.

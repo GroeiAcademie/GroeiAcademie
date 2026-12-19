@@ -48,10 +48,10 @@
 
 #include <GroeiAcademie.h>
 #if STURING_ULN2003_AANTAL == 0
-  #error Zet STURING_ULN2003_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_ULN2003_AANTAL in src/Configuratie/Sturingen/ConfigULN2003.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MCP23S17_AANTAL == 0
-  #error Schakel de vereiste Extender in voor deze Sturing-test.
+  #error Zet EXTENDER_MCP23S17_AANTAL in src/Configuratie/Extenders/ConfigMCP23S17.h op minstens 1 voor deze test.
 #endif
 
 ExtenderMCP23S17* extenderMCP23S17 = nullptr;

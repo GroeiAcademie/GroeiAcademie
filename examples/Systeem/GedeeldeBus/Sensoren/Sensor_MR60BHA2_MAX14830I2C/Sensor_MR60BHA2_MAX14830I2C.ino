@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_MR60BHA2_AANTAL != 1
-  #error Zet SENSOR_MR60BHA2_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_MR60BHA2_AANTAL in src/Configuratie/Sensoren/ConfigMR60BHA2.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

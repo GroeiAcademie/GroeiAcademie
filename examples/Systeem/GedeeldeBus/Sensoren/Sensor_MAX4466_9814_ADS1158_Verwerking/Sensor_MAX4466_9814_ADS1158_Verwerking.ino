@@ -7,10 +7,10 @@
 #include <GroeiAcademie.h>
 
 #if (SENSOR_MAX4466_AANTAL + SENSOR_MAX9814_AANTAL) != 1
-  #error Kies precies een module: SENSOR_MAX4466_AANTAL=1 OF SENSOR_MAX9814_AANTAL=1.
+  #error Kies precies een module: SENSOR_MAX4466_AANTAL=1 in src/Configuratie/Sensoren/ConfigMAX4466.h OF SENSOR_MAX9814_AANTAL=1 in src/Configuratie/Sensoren/ConfigMAX9814.h.
 #endif
 #if EXTENDER_ADS1158_AANTAL == 0
-  #error Zet EXTENDER_ADS1158_AANTAL op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS1158_AANTAL in src/Configuratie/Extenders/ConfigADS1158.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE of DATA_TYPE_DIRECT voor deze test.

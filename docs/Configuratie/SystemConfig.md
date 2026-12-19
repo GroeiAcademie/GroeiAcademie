@@ -193,7 +193,7 @@ Voor microSD geldt:
 | Define | Betekenis |
 |---|---|
 | `DATA_LAYER_MICROSD_SPI_AANTAL` | Aantal microSD-instanties. Wanneer niet expliciet ingesteld: 1 als `DATA_TYPE_MICROSD_SPI` actief is, anders 0. |
-| `DATA_LAYER_MICROSD_SPI_1_CS_PIN` | Exclusieve CS-pin van microSD #1, standaard `HardwareResourcePin::NP_D8`. |
+| `DATA_LAYER_MICROSD_SPI_1_CS_PIN` | Exclusieve CS-pin van microSD #1, standaard `HardwareResourcePin::NONE`. |
 | `DATA_LAYER_MICROSD_SPI_2_CS_PIN` | Exclusieve CS-pin van microSD #2, standaard `HardwareResourcePin::NONE`. |
 
 De huidige microSD-implementatie gebruikt uitsluitend SPI via `SdFat` (`SdFat32`, de "SdFat - Adafruit Fork"). SCK, MISO en MOSI komen uit de bestaande boardconfiguratie.

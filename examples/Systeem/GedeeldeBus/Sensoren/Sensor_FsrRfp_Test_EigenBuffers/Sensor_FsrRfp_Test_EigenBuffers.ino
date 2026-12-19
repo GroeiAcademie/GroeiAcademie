@@ -28,7 +28,7 @@
   #error Zet FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 op minstens 1 voor deze test.
 #endif
 #if FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 != 2
-  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 op 2: elk van de twee objecten gebruikt 2 ingangen van dezelfde ADS1115.
+  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 in src/Configuratie/Sensoren/ConfigFsrRfp.h op 2: elk van de twee objecten gebruikt 2 ingangen van dezelfde ADS1115.
 #endif
 
 ExtenderADS1115 extenderADS1115(

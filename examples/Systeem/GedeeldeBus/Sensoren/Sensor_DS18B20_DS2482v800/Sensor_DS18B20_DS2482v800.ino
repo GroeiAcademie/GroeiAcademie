@@ -6,10 +6,10 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_DS18B20_AANTAL != 1
-  #error Zet SENSOR_DS18B20_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_DS18B20_AANTAL in src/Configuratie/Sensoren/ConfigDS18B20.h op 1 voor deze test.
 #endif
 #if EXTENDER_DS2482_800_AANTAL == 0
-  #error Zet EXTENDER_DS2482_800_AANTAL op minstens 1 voor deze test.
+  #error Zet EXTENDER_DS2482_800_AANTAL in src/Configuratie/Extenders/ConfigDS2482v800.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

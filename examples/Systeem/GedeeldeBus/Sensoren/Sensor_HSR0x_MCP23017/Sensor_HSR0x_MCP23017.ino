@@ -5,7 +5,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_HCSR04_AANTAL != 1
-  #error Zet SENSOR_HCSR04_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_HCSR04_AANTAL in src/Configuratie/Sensoren/ConfigHCSR04.h op 1 voor deze test.
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0
   #error Zet EXTENDER_MCP23017_AANTAL in src/Configuratie/Extenders/ConfigMCP23017.h op minstens 1 voor deze test.

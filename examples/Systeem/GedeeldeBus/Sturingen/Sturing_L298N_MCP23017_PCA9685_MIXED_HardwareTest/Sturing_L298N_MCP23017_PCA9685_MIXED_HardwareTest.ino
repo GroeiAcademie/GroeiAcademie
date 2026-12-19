@@ -11,7 +11,7 @@
 
 #include <GroeiAcademie.h>
 #if STURING_L298N_AANTAL == 0
-  #error Zet STURING_L298N_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_L298N_AANTAL in src/Configuratie/Sturingen/ConfigL298N.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_PCA9685_AANTAL == 0 || EXTENDER_MCP23017_AANTAL == 0 || !GEDEELDE_BUS_MIXED_PINS
   #error Activeer PCA9685, MCP23017 en GEDEELDE_BUS_MIXED_PINS voor deze test.

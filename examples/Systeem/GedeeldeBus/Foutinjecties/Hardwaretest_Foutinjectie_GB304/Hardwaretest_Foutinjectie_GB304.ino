@@ -3,7 +3,7 @@
 // ============================================================================
 // Foutinjectie GB304: activeren() mislukt: SPI-component antwoordt niet geldig
 // Verwachte build: DEBUG
-// Opstelling: een MCP23S17 op CS D8, los te koppelen via een schakelaar of jumper in VCC
+// Opstelling: een MCP23S17 op CS D8, VCC en GND los te koppelen via een schakelaar, jumper, of draadbrug
 // Aansluiten (MCP23S17-module, UNO R4):
 //   VCC / VDD              -> 5V,
 //   GND / VSS              -> GND,
@@ -79,7 +79,7 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Build: DEBUG uit."));
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
-  GA_SERIAL.println(F("Opstelling: een MCP23S17 op CS D8, los te koppelen via een schakelaar of jumper in VCC"));
+  GA_SERIAL.println(F("Opstelling: een MCP23S17 op CS D8, VCC en GND los te koppelen via een schakelaar, jumper, of draadbrug"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
   GA_SERIAL.println(F("2. FASE 2: Koppel de MCP23S17 los. Druk dan 3."));
   GA_SERIAL.println(F("3. FASE 3: Sluit de MCP23S17 weer aan. Druk dan 4."));

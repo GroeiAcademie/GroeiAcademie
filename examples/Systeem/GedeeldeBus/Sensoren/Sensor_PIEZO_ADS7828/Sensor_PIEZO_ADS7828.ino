@@ -6,10 +6,10 @@
   #error SENSOR_PIEZO_ADC_BEREIK_MILLIVOLT is groter dan wat de ADS7828 meet (interne referentie 2500 mV): stel EXTENDER_ADS7828_EXTERNE_REFERENTIE en EXTENDER_ADS7828_REFERENTIE_MILLIVOLT in volgens je hardware, of verlaag het bereik tot de werkelijke uitgangsspanning van de sensor.
 #endif
 #if SENSOR_PIEZO_AANTAL != 1
-  #error Zet SENSOR_PIEZO_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_PIEZO_AANTAL in src/Configuratie/Sensoren/ConfigPIEZO.h op 1 voor deze test.
 #endif
 #if EXTENDER_ADS7828_AANTAL == 0
-  #error Zet EXTENDER_ADS7828_AANTAL op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS7828_AANTAL in src/Configuratie/Extenders/ConfigADS7828.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

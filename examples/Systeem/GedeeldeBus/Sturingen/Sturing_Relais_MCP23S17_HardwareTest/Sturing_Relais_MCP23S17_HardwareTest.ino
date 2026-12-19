@@ -19,13 +19,13 @@
 // RP2040 Cytron Maker UNO: MOSI GPIO11, MISO GPIO12, SCK GPIO10; CS volgens configuratie, D10 is GPIO13.
 // STM32 F401RE Nucleo: MOSI D11/PA7, MISO D12/PA6, SCK D13/PA5; CS volgens configuratie.
 // UNO Q: MOSI D11, MISO D12, SCK D13; CS volgens configuratie.
-// Dit voorbeeld gebruikt een LOW-actieve relaismodule; geen ander niveau veronderstellen.
+// Dit voorbeeld gebruikt een HIGH-actieve relaismodule; geen ander niveau veronderstellen.
 // ============================================================================
 
 // ============================================================================
 // CONCREET AANSLUITEN EN TESTEN
 // ============================================================================
-// Gebruik een LOW-actieve relaisMODULE met geschikte stuurspanning en voeding.
+// Gebruik een HIGH-actieve relaisMODULE met geschikte stuurspanning en voeding.
 // Relaismodule VCC en GND volgens het bord; signaalbron en relais-GND verbinden.
 // Alleen een SPANNINGSVRIJ laagspanningscontact testen: COM -> GND, NO -> meetpin.
 // Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
@@ -33,7 +33,7 @@
 // Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
 //   STURING_RELAIS_AANTAL >= 1.
-// MCP23S17 GPA0 -> relais IN (actief LOW), GPA1 -> NO; COM -> GND.
+// MCP23S17 GPA0 -> relais IN (actief HIGH), GPA1 -> NO; COM -> GND.
 // SPI-extender: SI -> MOSI, SO -> MISO, SCK -> SCK,
 //   CS -> EXTENDER_MCP23S17_1_CS_PIN uit ConfigMCP23S17.h.
 // VDD, VSS, RESET, adresselectie A0/A1/A2 volgens de echte MCP23S17-print.
@@ -43,11 +43,11 @@
 #include <GroeiAcademie.h>
 
 #if STURING_RELAIS_AANTAL == 0
-  #error Zet STURING_RELAIS_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_RELAIS_AANTAL in src/Configuratie/Sturingen/ConfigRelais.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_MCP23S17_AANTAL != 1
-  #error Deze test vereist EXTENDER_MCP23S17_AANTAL 1.
+  #error Deze test vereist EXTENDER_MCP23S17_AANTAL 1 in src/Configuratie/Extenders/ConfigMCP23S17.h.
 #endif
 
 ExtenderMCP23S17* extenderMCP23S17 = nullptr;
@@ -82,7 +82,7 @@ void setup() {
 
   GA_SERIAL.println(F("TEST: Sturing_Relais_MCP23S17_HardwareTest"));
   extenderMCP23S17 = GedeeldeBusNewComponent<ExtenderMCP23S17>(&Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23S17, EXTENDER_MCP23S17_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI);
-  if (extenderMCP23S17 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderMCP23S17, 0, LOW);
+  if (extenderMCP23S17 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderMCP23S17, 0, HIGH);
 
   startGelukt = relais != nullptr;
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK") : F("LEVENSCYCLUS: FOUT"));

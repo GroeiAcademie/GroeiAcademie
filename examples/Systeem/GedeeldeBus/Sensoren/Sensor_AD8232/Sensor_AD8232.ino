@@ -18,10 +18,10 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_AD8232_AANTAL != 1
-#error Zet SENSOR_AD8232_AANTAL op 1 voor deze hardwaretest.
+#error Zet SENSOR_AD8232_AANTAL in src/Configuratie/Sensoren/ConfigAD8232.h op 1 voor deze hardwaretest.
 #endif
 #if EXTENDER_ADS1115_AANTAL < 1
-#error Zet EXTENDER_ADS1115_AANTAL op minstens 1.
+#error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
 #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE.

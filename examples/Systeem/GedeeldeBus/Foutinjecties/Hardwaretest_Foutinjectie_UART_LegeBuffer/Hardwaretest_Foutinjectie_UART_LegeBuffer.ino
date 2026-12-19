@@ -7,7 +7,7 @@
 
 #include <GroeiAcademie.h>
 #if EXTENDER_SC16IS752_I2C_AANTAL != 1
-#error Vereist EXTENDER_SC16IS752_I2C_AANTAL=1 voor deze test.
+#error Vereist EXTENDER_SC16IS752_I2C_AANTAL=1 in src/Configuratie/Extenders/ConfigSC16IS752I2C.h voor deze test.
 #endif
 ExtenderSC16IS752I2C extender(
   &Native, GedeeldeBusComponent::UART_SC16IS752,

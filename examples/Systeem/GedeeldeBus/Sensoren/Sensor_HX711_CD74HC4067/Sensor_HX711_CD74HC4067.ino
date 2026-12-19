@@ -6,10 +6,10 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_HX711_AANTAL != 1
-  #error Zet SENSOR_HX711_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_HX711_AANTAL in src/Configuratie/Sensoren/ConfigHX711.h op 1 voor deze test.
 #endif
 #if EXTENDER_CD74HC4067_AANTAL < 2
-  #error Zet EXTENDER_CD74HC4067_AANTAL op 2 (experimenteel) voor deze test.
+  #error Zet EXTENDER_CD74HC4067_AANTAL in src/Configuratie/Extenders/ConfigCD74HC4067.h op 2 (experimenteel) voor deze test.
 #endif
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.

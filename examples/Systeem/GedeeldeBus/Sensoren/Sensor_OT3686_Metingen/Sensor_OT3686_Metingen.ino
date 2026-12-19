@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_OT3686_AANTAL == 0
-#error Zet SENSOR_OT3686_AANTAL op 1, SENSOR_OT3686_AANTAL_SLEUVEN op jouw wiel.
+#error Zet SENSOR_OT3686_AANTAL in src/Configuratie/Sensoren/ConfigOT3686.h op 1, SENSOR_OT3686_AANTAL_SLEUVEN op jouw wiel.
 #endif
 OT3686* sensorSnelheid = nullptr;
 void setup() {

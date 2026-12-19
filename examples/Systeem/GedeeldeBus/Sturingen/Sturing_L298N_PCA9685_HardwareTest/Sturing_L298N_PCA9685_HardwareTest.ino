@@ -42,10 +42,10 @@
 
 #include <GroeiAcademie.h>
 #if STURING_L298N_AANTAL == 0
-  #error Zet STURING_L298N_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_L298N_AANTAL in src/Configuratie/Sturingen/ConfigL298N.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_PCA9685_AANTAL == 0
-  #error Schakel de vereiste Extender in voor deze Sturing-test.
+  #error Zet EXTENDER_PCA9685_AANTAL in src/Configuratie/Extenders/ConfigPCA9685.h op minstens 1 voor deze test.
 #endif
 
 ExtenderPCA9685* extenderPCA9685 = nullptr;

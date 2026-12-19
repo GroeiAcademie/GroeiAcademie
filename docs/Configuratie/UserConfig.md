@@ -195,7 +195,7 @@ microSD gebruikt momenteel uitsluitend SPI via `SdFat` (de "SdFat - Adafruit For
 
 ```cpp
 // #define DATA_LAYER_MICROSD_SPI_AANTAL 1
-// #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+// #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NONE
 // #define DATA_LAYER_MICROSD_SPI_2_CS_PIN HardwareResourcePin::NONE
 ```
 

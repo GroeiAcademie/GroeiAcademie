@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_MCU6701_AANTAL != 1
-  #error Zet SENSOR_MCU6701_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_MCU6701_AANTAL in src/Configuratie/Sensoren/ConfigMCU6701.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

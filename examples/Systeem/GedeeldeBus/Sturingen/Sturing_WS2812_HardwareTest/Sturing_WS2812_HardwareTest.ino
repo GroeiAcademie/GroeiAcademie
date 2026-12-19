@@ -30,7 +30,7 @@
 
 #include <GroeiAcademie.h>
 #if STURING_WS2812_AANTAL == 0
-  #error Zet STURING_WS2812_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_WS2812_AANTAL in src/Configuratie/Sturingen/ConfigWS2812.h op minstens 1 voor deze test.
 #endif
 
 WS2812* ws2812 = nullptr;

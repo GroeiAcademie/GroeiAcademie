@@ -5,6 +5,14 @@
 // Controleert initialisatie, wissen, schrijven en lezen met en zonder cache.
 // De gebruikte hardwarepinnen, adressen en tests staan in de code hieronder.
 // ============================================================================
+// Aansluiten (FLASH W25-module, UNO R4):
+//   VCC  -> 3,3V,
+//   CS   -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO   -> D12 (MISO),
+//   GND  -> GND,
+//   CLK  -> D13 (SCK),
+//   DI   -> D11 (MOSI).
+// ============================================================================
 
 #include <SystemConfig.h>
 #include <SPI.h>
@@ -12,7 +20,6 @@
 #include <PCF8574.h>
 #include <Adafruit_SPIFlash.h>
 #include <Adafruit_FlashTransport.h>
-
 
 const uint8_t FLASH_CS_NATIVE = 10;
 

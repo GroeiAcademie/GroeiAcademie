@@ -6,7 +6,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_DS18B20_AANTAL != 1
-  #error Zet SENSOR_DS18B20_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_DS18B20_AANTAL in src/Configuratie/Sensoren/ConfigDS18B20.h op 1 voor deze test.
 #endif
 #if EXTENDER_SC16IS752_SPI_AANTAL == 0
   #error Zet EXTENDER_SC16IS752_SPI_AANTAL in src/Configuratie/Extenders/ConfigSC16IS752SPI.h op minstens 1 voor deze test.

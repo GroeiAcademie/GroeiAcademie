@@ -15,7 +15,7 @@
 #endif
 
 #if SENSOR_DHT11_AANTAL != 1
-  #error Stel SENSOR_DHT11_AANTAL op 1 voor deze test.
+  #error Stel SENSOR_DHT11_AANTAL in src/Configuratie/Sensoren/ConfigDHTxx.h op 1 voor deze test.
 #endif
 
 const char* const VERWACHTE_CODE = _FATAL_GB112;

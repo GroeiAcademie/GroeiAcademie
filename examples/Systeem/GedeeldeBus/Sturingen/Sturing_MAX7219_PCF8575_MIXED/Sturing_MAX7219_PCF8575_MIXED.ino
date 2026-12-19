@@ -15,7 +15,7 @@
   #error Zet STURING_MAX7219_AANTAL in src/Configuratie/Sturingen/ConfigMAX7219.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_PCF8575_AANTAL == 0 || !GEDEELDE_BUS_MIXED_PINS
-  #error Deze test vereist EXTENDER_PCF8575_AANTAL > 0 en GEDEELDE_BUS_MIXED_PINS.
+  #error Deze test vereist EXTENDER_PCF8575_AANTAL > 0 in src/Configuratie/Extenders/ConfigPCF8575.h en GEDEELDE_BUS_MIXED_PINS.
 #endif
 
 ExtenderPCF8575* extenderPCF8575 = nullptr;

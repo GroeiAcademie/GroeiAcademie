@@ -3,6 +3,14 @@
 // ============================================================================
 // Basis-lifecycletest voor Data FRAM I2C met MB85RC256V.
 // ============================================================================
+// Aansluiten (MB85RC256V-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x50),
+//   WP           -> GND (schrijven toegelaten).
+// ============================================================================
 
 #include <GroeiAcademie.h>
 

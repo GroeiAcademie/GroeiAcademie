@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_ADXL345_AANTAL != 1
-  #error Zet SENSOR_ADXL345_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_ADXL345_AANTAL in src/Configuratie/Sensoren/ConfigADXL345.h op 1 voor deze test.
 #endif
 #if EXTENDER_TCA9548A_AANTAL == 0
   #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.

@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if STURING_L293D_AANTAL == 0
-  #error Zet STURING_L293D_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_L293D_AANTAL in src/Configuratie/Sturingen/ConfigL293D.h op minstens 1 voor deze test.
 #endif
 L293D* l293d = nullptr;
 

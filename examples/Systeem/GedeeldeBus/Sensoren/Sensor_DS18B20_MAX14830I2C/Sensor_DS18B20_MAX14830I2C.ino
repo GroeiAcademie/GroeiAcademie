@@ -6,7 +6,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_DS18B20_AANTAL != 1
-  #error Zet SENSOR_DS18B20_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_DS18B20_AANTAL in src/Configuratie/Sensoren/ConfigDS18B20.h op 1 voor deze test.
 #endif
 #if EXTENDER_MAX14830_I2C_AANTAL == 0
   #error Zet EXTENDER_MAX14830_I2C_AANTAL in src/Configuratie/Extenders/ConfigMAX14830I2C.h op minstens 1 voor deze test.

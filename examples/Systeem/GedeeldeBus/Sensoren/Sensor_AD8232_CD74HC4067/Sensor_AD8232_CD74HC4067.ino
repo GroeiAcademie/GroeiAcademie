@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_AD8232_AANTAL != 1
-  #error Zet SENSOR_AD8232_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_AD8232_AANTAL in src/Configuratie/Sensoren/ConfigAD8232.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

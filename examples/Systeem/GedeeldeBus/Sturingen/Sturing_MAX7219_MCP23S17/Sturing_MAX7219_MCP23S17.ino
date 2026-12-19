@@ -15,7 +15,7 @@
   #error Zet STURING_MAX7219_AANTAL in src/Configuratie/Sturingen/ConfigMAX7219.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MCP23S17_AANTAL == 0
-  #error Deze test vereist EXTENDER_MCP23S17_AANTAL > 0.
+  #error Deze test vereist EXTENDER_MCP23S17_AANTAL > 0 in src/Configuratie/Extenders/ConfigMCP23S17.h.
 #endif
 
 ExtenderMCP23S17* extenderMCP23S17 = nullptr;

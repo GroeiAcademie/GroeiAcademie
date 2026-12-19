@@ -3,6 +3,24 @@
 // ============================================================================
 // Basis-lifecycletest voor Data microSD SPI.
 // ============================================================================
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   MISO -> D12,
+//   MOSI -> D11,
+//   SCK  -> D13,
+//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// Aansluiten (Adafruit Micro-SD Breakout board+, UNO R4):
+//   5V   -> 5V,
+//   3V   blijft los,
+//   GND  -> GND,
+//   CLK  -> D13 (SCK),
+//   DO   -> D12 (MISO),
+//   DI   -> D11 (MOSI),
+//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN),
+//   CD   blijft los.
+// ============================================================================
 
 #include <GroeiAcademie.h>
 

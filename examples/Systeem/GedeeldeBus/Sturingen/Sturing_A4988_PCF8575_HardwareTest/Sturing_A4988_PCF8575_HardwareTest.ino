@@ -12,10 +12,10 @@
 
 #include <GroeiAcademie.h>
 #if STURING_A4988_AANTAL == 0
-  #error Zet STURING_A4988_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_A4988_AANTAL in src/Configuratie/Sturingen/ConfigA4988.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_PCF8575_AANTAL == 0
-  #error EXTENDER_PCF8575_AANTAL moet minstens 1 zijn.
+  #error EXTENDER_PCF8575_AANTAL in src/Configuratie/Extenders/ConfigPCF8575.h moet minstens 1 zijn.
 #endif
 
 ExtenderPCF8575* extenderPCF8575 = nullptr;

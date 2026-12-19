@@ -42,11 +42,11 @@
 #include <GroeiAcademie.h>
 
 #if STURING_RELAIS_AANTAL == 0
-  #error Zet STURING_RELAIS_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_RELAIS_AANTAL in src/Configuratie/Sturingen/ConfigRelais.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_PCF8575_AANTAL != 1
-  #error Deze test vereist EXTENDER_PCF8575_AANTAL 1.
+  #error Deze test vereist EXTENDER_PCF8575_AANTAL 1 in src/Configuratie/Extenders/ConfigPCF8575.h.
 #endif
 
 ExtenderPCF8575* extenderPCF8575 = nullptr;

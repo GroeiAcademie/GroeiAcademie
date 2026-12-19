@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_TTP223_AANTAL == 0
-#error Zet SENSOR_TTP223_AANTAL op 1 in de bestaande configuratie om deze sketch te testen.
+#error Zet SENSOR_TTP223_AANTAL op 1 in src/Configuratie/Sensoren/ConfigTTP223.h om deze sketch te testen.
 #endif
 TTP223* sensorAanraking = nullptr;
 void setup() {

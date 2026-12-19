@@ -12,7 +12,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_NEUROSKYTGAM_AANTAL != 1
-#error SENSOR_NEUROSKYTGAM_AANTAL moet 1 zijn.
+#error SENSOR_NEUROSKYTGAM_AANTAL in src/Configuratie/Sensoren/ConfigNeuroSkyTGAM.h moet 1 zijn.
 #endif
 #if BOARD_VERSION == BOARD_STM32F4_NUCLEO64_F401RE
 // De STM32-core maakt standaard alleen Serial aan.

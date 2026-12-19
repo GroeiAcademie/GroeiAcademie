@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if STURING_L298N_AANTAL == 0
-  #error Zet STURING_L298N_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_L298N_AANTAL in src/Configuratie/Sturingen/ConfigL298N.h op minstens 1 voor deze test.
 #endif
 L298N* l298n = nullptr;
 

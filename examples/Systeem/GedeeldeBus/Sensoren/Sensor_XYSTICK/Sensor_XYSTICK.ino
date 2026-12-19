@@ -19,7 +19,7 @@
 
 #include <GroeiAcademie.h>
 #if EXTENDER_ADS1115_AANTAL < 1
-#error Zet EXTENDER_ADS1115_AANTAL op minstens 1.
+#error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
 #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE.

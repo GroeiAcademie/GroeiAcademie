@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_LD2450_AANTAL != 1
-  #error Zet SENSOR_LD2450_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_LD2450_AANTAL in src/Configuratie/Sensoren/ConfigLD2450.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

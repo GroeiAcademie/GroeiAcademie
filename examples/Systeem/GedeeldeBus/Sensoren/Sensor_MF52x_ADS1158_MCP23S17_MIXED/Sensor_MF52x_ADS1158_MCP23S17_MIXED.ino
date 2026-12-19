@@ -5,7 +5,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_MF52D_AANTAL != 1
-  #error Zet SENSOR_MF52D_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_MF52D_AANTAL in src/Configuratie/Sensoren/ConfigMF52D.h op 1 voor deze test.
 #endif
 #if EXTENDER_ADS1158_AANTAL == 0
   #error Zet EXTENDER_ADS1158_AANTAL in src/Configuratie/Extenders/ConfigADS1158.h op minstens 1 voor deze test.

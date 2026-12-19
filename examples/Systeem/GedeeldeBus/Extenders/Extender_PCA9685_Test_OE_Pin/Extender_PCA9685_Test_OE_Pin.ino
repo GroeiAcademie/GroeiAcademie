@@ -19,7 +19,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_PCA9685_AANTAL != 1
-  #error Zet EXTENDER_PCA9685_AANTAL op 1 voor deze test.
+  #error Zet EXTENDER_PCA9685_AANTAL in src/Configuratie/Extenders/ConfigPCA9685.h op 1 voor deze test.
 #endif
 #if !defined(EXTENDER_PCA9685_1_OE_PIN)
   #error Zet EXTENDER_PCA9685_1_OE_PIN op een vrije pin van het board voor deze test.

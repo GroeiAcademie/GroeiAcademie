@@ -4,7 +4,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_OT3686_AANTAL != 1
-  #error Zet SENSOR_OT3686_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_OT3686_AANTAL in src/Configuratie/Sensoren/ConfigOT3686.h op 1 voor deze test.
 #endif
 #if EXTENDER_MAX14830_SPI_AANTAL == 0
   #error Zet EXTENDER_MAX14830_SPI_AANTAL in src/Configuratie/Extenders/ConfigMAX14830SPI.h op minstens 1 voor deze test.

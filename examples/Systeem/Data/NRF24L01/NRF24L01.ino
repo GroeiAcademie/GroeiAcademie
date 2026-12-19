@@ -13,7 +13,7 @@
   #error Voeg DATA_TYPE_NRF24L01_SPI toe aan DATA_LAYER_CONFIG voor deze test.
 #endif
 #if SENSOR_DHT11_AANTAL + SENSOR_DHT22_AANTAL != 1
-  #error Zet SENSOR_DHT11_AANTAL of SENSOR_DHT22_AANTAL op 1 (niet beide) voor deze test.
+  #error Zet SENSOR_DHT11_AANTAL of SENSOR_DHT22_AANTAL in src/Configuratie/Sensoren/ConfigDHTxx.h op 1 (niet beide) voor deze test.
 #endif
 #if SENSOR_DHT22_AANTAL == 1
 const GedeeldeBusComponent fysiekType = GedeeldeBusComponent::DHT22;

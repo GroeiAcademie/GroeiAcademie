@@ -8,7 +8,7 @@
 
 #include <GroeiAcademie.h>
 #if EXTENDER_ADS7828_AANTAL != 1
-#error Stel EXTENDER_ADS7828_AANTAL op 1 voor deze negatieve contracttest.
+#error Stel EXTENDER_ADS7828_AANTAL in src/Configuratie/Extenders/ConfigADS7828.h op 1 voor deze negatieve contracttest.
 #endif
 ExtenderADS7828 extender(
   &Native, GedeeldeBusComponent::ADC_ADS7828,

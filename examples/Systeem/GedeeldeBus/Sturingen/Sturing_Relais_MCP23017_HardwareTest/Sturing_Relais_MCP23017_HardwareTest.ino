@@ -42,11 +42,11 @@
 #include <GroeiAcademie.h>
 
 #if STURING_RELAIS_AANTAL == 0
-  #error Zet STURING_RELAIS_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_RELAIS_AANTAL in src/Configuratie/Sturingen/ConfigRelais.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_MCP23017_AANTAL != 1
-  #error Deze test vereist EXTENDER_MCP23017_AANTAL 1.
+  #error Deze test vereist EXTENDER_MCP23017_AANTAL 1 in src/Configuratie/Extenders/ConfigMCP23017.h.
 #endif
 
 ExtenderMCP23017* extenderMCP23017 = nullptr;

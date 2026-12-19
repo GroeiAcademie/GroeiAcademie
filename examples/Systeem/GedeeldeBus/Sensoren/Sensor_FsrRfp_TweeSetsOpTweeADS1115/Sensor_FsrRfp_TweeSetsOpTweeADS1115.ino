@@ -20,11 +20,11 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_ADS1115_AANTAL < 2
-  #error Zet EXTENDER_ADS1115_AANTAL op 2: elke FsrRfp-set meet via een eigen ADS1115.
+  #error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op 2: elke FsrRfp-set meet via een eigen ADS1115.
 #endif
 
 #if !defined(FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2)
-  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2 op 2 of 4 in ConfigFsrRfp.h.
+  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2 op 2 of 4 in src/Configuratie/Sensoren/ConfigFsrRfp.h.
 #endif
 
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE

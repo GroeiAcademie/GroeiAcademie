@@ -19,7 +19,7 @@
   #error Deze interactieve test vereist INPUT_KANAAL_CONFIG == INPUT_TYPE_HX1838.
 #endif
 #if EXTENDER_PCF8574_AANTAL < 1
-  #error Deze interactieve test vereist EXTENDER_PCF8574_AANTAL >= 1.
+  #error Deze interactieve test vereist EXTENDER_PCF8574_AANTAL >= 1 in src/Configuratie/Extenders/ConfigPCF8574.h.
 #endif
 #if HX1838_TOETSENINDELING != HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN && HX1838_TOETSENINDELING != HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN
   #error Deze test vereist een HX1838-afstandsbediening met 17 toetsen en een OK-toets.

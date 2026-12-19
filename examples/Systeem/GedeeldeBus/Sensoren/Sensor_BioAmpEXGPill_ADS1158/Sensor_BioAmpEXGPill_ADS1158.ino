@@ -7,7 +7,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_BIOAMPEXGPILL_AANTAL != 1
-  #error Zet SENSOR_BIOAMPEXGPILL_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_BIOAMPEXGPILL_AANTAL in src/Configuratie/Sensoren/ConfigBioAmpEXGPill.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

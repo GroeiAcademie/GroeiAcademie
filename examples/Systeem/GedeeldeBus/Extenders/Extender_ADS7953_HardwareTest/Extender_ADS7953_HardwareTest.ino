@@ -18,7 +18,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_ADS7953_AANTAL == 0
-  #error Zet EXTENDER_ADS7953_AANTAL in de actieve configuratie op minstens 1.
+  #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1.
 #endif
 
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE

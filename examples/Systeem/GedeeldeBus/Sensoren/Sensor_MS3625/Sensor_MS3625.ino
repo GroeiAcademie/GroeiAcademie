@@ -8,7 +8,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_MS3625_AANTAL != 1
-#error Zet SENSOR_MS3625_AANTAL op 1 voor deze test.
+#error Zet SENSOR_MS3625_AANTAL in src/Configuratie/Sensoren/ConfigMS3625.h op 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE of DATA_TYPE_DIRECT zijn voor deze hardwaretest.

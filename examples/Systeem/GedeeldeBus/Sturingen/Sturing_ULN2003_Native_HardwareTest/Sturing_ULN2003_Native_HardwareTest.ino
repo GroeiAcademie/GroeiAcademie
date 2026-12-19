@@ -11,7 +11,7 @@
 
 #include <GroeiAcademie.h>
 #if STURING_ULN2003_AANTAL == 0
-  #error Zet STURING_ULN2003_AANTAL op minstens 1 voor deze test.
+  #error Zet STURING_ULN2003_AANTAL in src/Configuratie/Sturingen/ConfigULN2003.h op minstens 1 voor deze test.
 #endif
 ULN2003* uln2003 = nullptr;
 

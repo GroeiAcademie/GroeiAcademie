@@ -15,7 +15,7 @@
   #error Zet STURING_MAX7219_AANTAL in src/Configuratie/Sturingen/ConfigMAX7219.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0 || !GEDEELDE_BUS_MIXED_PINS
-  #error Deze test vereist EXTENDER_MCP23017_AANTAL > 0 en GEDEELDE_BUS_MIXED_PINS.
+  #error Deze test vereist EXTENDER_MCP23017_AANTAL > 0 in src/Configuratie/Extenders/ConfigMCP23017.h en GEDEELDE_BUS_MIXED_PINS.
 #endif
 
 ExtenderMCP23017* extenderMCP23017 = nullptr;

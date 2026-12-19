@@ -7,7 +7,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_HW201_AANTAL != 1
-#error Zet SENSOR_HW201_AANTAL op 1 voor deze test.
+#error Zet SENSOR_HW201_AANTAL in src/Configuratie/Sensoren/ConfigHW201.h op 1 voor deze test.
 #endif
 HW201* sensorHW201 = nullptr;
 void setup() {

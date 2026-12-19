@@ -16,7 +16,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_LM75A_AANTAL != 1
-#error SENSOR_LM75A_AANTAL moet 1 zijn voor deze hardwaretest.
+#error SENSOR_LM75A_AANTAL in src/Configuratie/Sensoren/ConfigLM75A.h moet 1 zijn voor deze hardwaretest.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE of DATA_TYPE_DIRECT zijn voor deze hardwaretest.

@@ -6,7 +6,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_HX711_AANTAL != 1
-#error SENSOR_HX711_AANTAL moet 1 zijn voor deze hardwaretest.
+#error SENSOR_HX711_AANTAL in src/Configuratie/Sensoren/ConfigHX711.h moet 1 zijn voor deze hardwaretest.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE of DATA_TYPE_DIRECT zijn voor deze test.

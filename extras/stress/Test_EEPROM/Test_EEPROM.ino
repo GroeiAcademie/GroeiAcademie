@@ -5,7 +5,15 @@
 // Controleert schrijven, lezen, inhoud en herhaalde wisselingen; toont resultaten via Serial.
 // De I2C-adressen en aantallen zijn ingesteld in de bestaande constanten hieronder.
 // ============================================================================
-
+// EEPROM I2C: chip uit de 24LC/AT24C-familie met 2 adresbytes (AT24C32 tot AT24C512, bv. AT24C256), library I2C_eeprom.
+// Aansluiten (EEPROM-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x50),
+//   WP           -> GND.
+// ============================================================================
 #include <SystemConfig.h>
 #include <Wire.h>
 #include <I2C_eeprom.h>

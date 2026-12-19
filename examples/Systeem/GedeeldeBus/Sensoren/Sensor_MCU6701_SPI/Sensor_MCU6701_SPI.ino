@@ -12,7 +12,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_MCU6701_AANTAL == 0
-#error Zet SENSOR_MCU6701_AANTAL op 1 voor deze test.
+#error Zet SENSOR_MCU6701_AANTAL in src/Configuratie/Sensoren/ConfigMCU6701.h op 1 voor deze test.
 #endif
 MCU6701* sensorGSR = nullptr;
 void setup() {

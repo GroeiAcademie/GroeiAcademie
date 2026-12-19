@@ -6,7 +6,7 @@
 // - 2 digitale pinnen op een PCF8574:   EP_P0 en EP_P1
 // Zo kan je ook pinnen op een tweede of derde Extender zetten: per exclusieve pin één plaats in ownerClaims[].
 //
-// Vereist: GEDEELDE_BUS_MIXED_PINS 1 en EXTENDER_PCF8574_AANTAL >= 1 (bv. in UserConfig.h).
+// Vereist: GEDEELDE_BUS_MIXED_PINS 1 (UserConfig.h) en EXTENDER_PCF8574_AANTAL >= 1 (src/Configuratie/Extenders/ConfigPCF8574.h).
 // GedeeldeBus controleert per pin in het juiste gebied:
 // - D2 tegen andere claims op het board;
 // - EP_P0 tegen andere claims op dezelfde PCF8574 (en of EP_P0 op een PCF8574 bestaat: anders GB111).
@@ -26,7 +26,7 @@
 #endif
 
 #if EXTENDER_PCF8574_AANTAL < 1
-  #error Zet EXTENDER_PCF8574_AANTAL op minstens 1 voor dit voorbeeld.
+  #error Zet EXTENDER_PCF8574_AANTAL in src/Configuratie/Extenders/ConfigPCF8574.h op minstens 1 voor dit voorbeeld.
 #endif
 
 // De Extender: zoals altijd een gewoon component onder Native.

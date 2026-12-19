@@ -6,7 +6,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_DHT11_AANTAL + SENSOR_DHT22_AANTAL != 1
-#error Zet SENSOR_DHT11_AANTAL of SENSOR_DHT22_AANTAL op 1 (niet beide) voor deze hardwaretest.
+#error Zet SENSOR_DHT11_AANTAL of SENSOR_DHT22_AANTAL in src/Configuratie/Sensoren/ConfigDHTxx.h op 1 (niet beide) voor deze hardwaretest.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE of DATA_TYPE_DIRECT zijn voor deze test.

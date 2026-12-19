@@ -13,7 +13,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_SCD41_AANTAL != 1
-#error SENSOR_SCD41_AANTAL moet 1 zijn voor deze hardwaretest.
+#error SENSOR_SCD41_AANTAL in src/Configuratie/Sensoren/ConfigSCD41.h moet 1 zijn voor deze hardwaretest.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE zijn voor deze hardwaretest.

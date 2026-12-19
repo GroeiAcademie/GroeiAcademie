@@ -5,7 +5,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_PIEZO_AANTAL != 1
-  #error Zet SENSOR_PIEZO_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_PIEZO_AANTAL in src/Configuratie/Sensoren/ConfigPIEZO.h op 1 voor deze test.
 #endif
 #if EXTENDER_ADS7953_AANTAL == 0
   #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.

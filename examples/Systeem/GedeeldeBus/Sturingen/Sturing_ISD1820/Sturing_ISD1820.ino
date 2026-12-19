@@ -45,10 +45,10 @@
 
 #include <GroeiAcademie.h>
 #if STURING_RELAIS_AANTAL < 2
-  #error Zet STURING_RELAIS_AANTAL op minstens 2 voor deze test (REC en PLAYE).
+  #error Zet STURING_RELAIS_AANTAL in src/Configuratie/Sturingen/ConfigRelais.h op minstens 2 voor deze test (REC en PLAYE).
 #endif
 #if EXTENDER_MCP23017_AANTAL == 0
-  #error Schakel de vereiste Extender in voor deze Sturing-test.
+  #error Zet EXTENDER_MCP23017_AANTAL in src/Configuratie/Extenders/ConfigMCP23017.h op minstens 1 voor deze test.
 #endif
 
 ExtenderMCP23017* extenderMCP23017 = nullptr;

@@ -18,10 +18,10 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_MAX9814_AANTAL != 1
-#error Zet SENSOR_MAX9814_AANTAL op 1 voor deze hardwaretest.
+#error Zet SENSOR_MAX9814_AANTAL in src/Configuratie/Sensoren/ConfigMAX9814.h op 1 voor deze hardwaretest.
 #endif
 #if EXTENDER_ADS1115_AANTAL < 1
-#error Zet EXTENDER_ADS1115_AANTAL op minstens 1.
+#error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1.
 #endif
 // De ADS1115 haalt hoogstens zoveel metingen per seconde als EXTENDER_ADS1115_DATARATE toelaat (4 = 128 SPS, 5 = 250, 6 = 475, 7 = 860).
 #if (EXTENDER_ADS1115_DATARATE == 7 && SENSOR_MAX9814_SAMPLE_RATE_HZ > 860) || \

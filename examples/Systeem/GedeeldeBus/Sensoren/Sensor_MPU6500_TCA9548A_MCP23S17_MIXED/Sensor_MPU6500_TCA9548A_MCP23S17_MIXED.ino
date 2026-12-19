@@ -7,13 +7,13 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_MPU6500_AANTAL != 1
-  #error Zet SENSOR_MPU6500_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_MPU6500_AANTAL in src/Configuratie/Sensoren/ConfigMPU6500.h op 1 voor deze test.
 #endif
 #if EXTENDER_TCA9548A_AANTAL == 0
   #error Zet EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 #if EXTENDER_MCP23S17_AANTAL == 0 || !GEDEELDE_BUS_MIXED_PINS
-  #error Deze test vereist EXTENDER_MCP23S17_AANTAL > 0 en GEDEELDE_BUS_MIXED_PINS.
+  #error Deze test vereist EXTENDER_MCP23S17_AANTAL > 0 in src/Configuratie/Extenders/ConfigMCP23S17.h en GEDEELDE_BUS_MIXED_PINS.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

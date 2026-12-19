@@ -26,7 +26,7 @@
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.
 #endif
 #if FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 != 2
-  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 op 2: elk van de twee objecten gebruikt 2 ingangen van dezelfde ADS1115.
+  #error Zet FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 in src/Configuratie/Sensoren/ConfigFsrRfp.h op 2: elk van de twee objecten gebruikt 2 ingangen van dezelfde ADS1115.
 #endif
 
 ExtenderADS1115 extenderADS1115(

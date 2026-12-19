@@ -3,10 +3,10 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_GSRGROVE_AANTAL != 1
-  #error Zet SENSOR_GSRGROVE_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_GSRGROVE_AANTAL in src/Configuratie/Sensoren/ConfigGSRGrove.h op 1 voor deze test.
 #endif
 #if EXTENDER_ADS1115_AANTAL == 0
-  #error Zet EXTENDER_ADS1115_AANTAL op minstens 1 voor deze test.
+  #error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1 voor deze test.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
   #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.

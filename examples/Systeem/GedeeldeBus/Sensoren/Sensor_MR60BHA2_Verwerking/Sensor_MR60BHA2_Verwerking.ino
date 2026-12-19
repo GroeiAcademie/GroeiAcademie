@@ -10,7 +10,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_MR60BHA2_AANTAL != 1
-#error Zet SENSOR_MR60BHA2_AANTAL op 1 voor deze hardwaretest.
+#error Zet SENSOR_MR60BHA2_AANTAL in src/Configuratie/Sensoren/ConfigMR60BHA2.h op 1 voor deze hardwaretest.
 #endif
 #if BOARD_VERSION == BOARD_STM32F4_NUCLEO64_F401RE
 // De STM32-core maakt standaard alleen Serial aan.

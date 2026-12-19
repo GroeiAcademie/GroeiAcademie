@@ -6,7 +6,7 @@
 #include <GroeiAcademie.h>
 
 #if SENSOR_INMP441_AANTAL != 1
-  #error Zet SENSOR_INMP441_AANTAL op 1 voor deze test.
+  #error Zet SENSOR_INMP441_AANTAL in src/Configuratie/Sensoren/ConfigINMP441.h op 1 voor deze test.
 #endif
 #if EXTENDER_CD74HC4067_AANTAL == 0
   #error Zet EXTENDER_CD74HC4067_AANTAL in src/Configuratie/Extenders/ConfigCD74HC4067.h op minstens 1 voor deze test.

@@ -8,7 +8,7 @@
 
 #include <GroeiAcademie.h>
 #if EXTENDER_DS2482_800_AANTAL != 1 || SENSOR_DS18B20_AANTAL == 0
-#error Vereist EXTENDER_DS2482_800_AANTAL=1 en SENSOR_DS18B20_AANTAL=1.
+#error Vereist EXTENDER_DS2482_800_AANTAL=1 in src/Configuratie/Extenders/ConfigDS2482v800.h en SENSOR_DS18B20_AANTAL=1 in src/Configuratie/Sensoren/ConfigDS18B20.h.
 #endif
 ExtenderDS2482v800 bridge(
   &Native, GedeeldeBusComponent::ONE_WIRE_DS2482v800,

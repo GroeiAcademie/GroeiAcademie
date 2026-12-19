@@ -16,7 +16,7 @@
 
 #include <GroeiAcademie.h>
 #if SENSOR_ADXL345_AANTAL != 1
-#error SENSOR_ADXL345_AANTAL moet 1 zijn voor deze hardwaretest.
+#error SENSOR_ADXL345_AANTAL in src/Configuratie/Sensoren/ConfigADXL345.h moet 1 zijn voor deze hardwaretest.
 #endif
 #if DATA_LAYER_CONFIG != DATA_TYPE_NONE
 #error DATA_LAYER_CONFIG moet DATA_TYPE_NONE zijn voor deze hardwaretest.

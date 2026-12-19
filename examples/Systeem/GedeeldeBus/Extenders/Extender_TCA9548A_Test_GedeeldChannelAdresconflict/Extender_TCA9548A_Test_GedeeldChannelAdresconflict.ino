@@ -17,7 +17,7 @@
 #include <GroeiAcademie.h>
 
 #if EXTENDER_TCA9548A_AANTAL == 0
-  #error Stel EXTENDER_TCA9548A_AANTAL in op minstens 1 voor deze test.
+  #error Stel EXTENDER_TCA9548A_AANTAL in src/Configuratie/Extenders/ConfigTCA9548A.h op minstens 1 voor deze test.
 #endif
 
 #if EXTENDER_TCA9548A_AANTAL == 1
