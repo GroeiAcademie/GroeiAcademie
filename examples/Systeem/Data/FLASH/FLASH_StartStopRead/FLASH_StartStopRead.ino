@@ -8,7 +8,28 @@
 // RESULTAAT: OK alleen als de FLASH-chip startte, elke meting lukte, er geen schrijffout was en elke teruglezing de laatste meting teruggaf.
 // Dat bewijst geen duurzame opslag na een herstart.
 // Geeft de sensor in stap 1 en stap 2 dezelfde waarde, dan bewijst stap 3 de opslag, maar niet dat de tweede opname nieuw is.
-// Aansluiting: FLASH op SPI zoals in examples/Systeem/Data/FLASH, FsrRfp via de ADS1115 zoals in Sensor_FsrRfp_FLASH.
+//
+// Aansluiten (FLASH W25QXX-module, UNO R4):
+//   VCC  -> 3,3V,
+//   CS   -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO   -> D12 (MISO),
+//   GND  -> GND,
+//   CLK  -> D13 (SCK),
+//   DI   -> D11 (MOSI).
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> RFP602 sensor 1 (spanningsdeler),
+//   A1   -> RFP602 sensor 2 (spanningsdeler).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_FLASH_SPI
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 // ============================================================================
 
 #include <GroeiAcademie.h>

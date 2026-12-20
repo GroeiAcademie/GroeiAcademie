@@ -4,39 +4,38 @@
 // Begeleide fysieke aan/uit-test van een Relais, met automatische GedeeldeBus-lifecycle.
 // Na START: 1 + Enter schakelt AAN, 0 + Enter schakelt UIT.
 // STOP + Enter schakelt UIT en beëindigt de test; herstart de Arduino voor een nieuwe reeks.
-// Test uitsluitend met een geschikte relaismodule en een geïsoleerd laagspanningscontact.
-// Extender MCP23017: GPA0 naar relais IN; MCP23017 SDA naar SDA, SCL naar SCL en GND naar GND.
-// Voeding en logicaniveaus volgens het concrete MCP23017- en relaisbord.
-// Terugmelding: spanningsvrij NO-contact naar MCP23017 GPA1 en COM naar GND; geen externe spanning op GPA1.
-// I2C-adres, INTA, INTB en RESET: bestaande ConfigMCP23017.h.
-// Fysieke I2C-pinnen volgens de bestaande boardprofielen:
-// UNO R4 Minima/WiFi, UNO Q: de SDA- en SCL-boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// Configuratie: ConfigRelais.h (STURING_RELAIS_AANTAL >= 1) en ConfigMCP23017.h.
-// ConfigMCP23017.h: EXTENDER_MCP23017_AANTAL 1; I2C_ADDRESS_EXTENDER_MCP23017_1 = echt adres; INTA, INTB, RESET volgens werkelijke aansluitingen of NONE.
-// Dit voorbeeld gebruikt een LOW-actieve relaismodule; geen ander niveau veronderstellen.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Gebruik een LOW-actieve relaisMODULE met geschikte stuurspanning en voeding.
-// Relaismodule VCC en GND volgens het bord; signaalbron en relais-GND verbinden.
-// Alleen een SPANNINGSVRIJ laagspanningscontact testen: COM -> GND, NO -> meetpin.
-// Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
-// Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
-// Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-//   STURING_RELAIS_AANTAL >= 1.
-// MCP23017 GPA0 -> relais IN (actief LOW), GPA1 -> NO; COM -> GND.
-// I2C-extender: ConfigMCP23017.h (EXTENDER_MCP23017_AANTAL >= 1).
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   RST  -> 5V,
+//   ITA  blijft los,
+//   ITB  blijft los.
+//
+//   PA0  -> IN van de relaismodule,
+//   PA1  -> NO van het relais.
+//
+// Aansluiten (1-kanaals relaismodule):
+//   IN   -> PA0 van de MCP23017,
+//   +    -> 5V,
+//   -    -> GND.
+//
+// Relaiscontact (alleen spanningsvrij, geen netspanning):
+//   COM  -> GND,
+//   NO   -> PA1 van de MCP23017.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
+//   ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
+//   RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
+//   STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigRelais.h:    #define STURING_RELAIS_AANTAL 1
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -81,7 +80,7 @@ void setup() {
 
   GA_SERIAL.println(F("TEST: Sturing_Relais_MCP23017_HardwareTest"));
   extenderMCP23017 = GedeeldeBusNewComponent<ExtenderMCP23017>(&Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23017, I2C_ADDRESS_EXTENDER_MCP23017_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_MCP23017_1_INTA, EXTENDER_MCP23017_1_INTB, EXTENDER_MCP23017_1_RESET);
-  if (extenderMCP23017 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderMCP23017, 0, LOW);
+  if (extenderMCP23017 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderMCP23017, 0, HIGH);
 
   startGelukt = relais != nullptr;
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK") : F("LEVENSCYCLUS: FOUT"));

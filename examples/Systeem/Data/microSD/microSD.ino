@@ -3,6 +3,8 @@
 // ============================================================================
 // Basis-lifecycletest voor Data microSD SPI.
 // ============================================================================
+// Sluit één van de twee microSD-modules aan (beide gebruiken CS D8).
+//
 // Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):
 //   GND  -> GND,
 //   VCC  -> 5V,
@@ -11,7 +13,7 @@
 //   SCK  -> D13,
 //   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
 //
-// Aansluiten (Adafruit Micro-SD Breakout board+, UNO R4):
+// Of aansluiten (Adafruit Micro-SD Breakout board+, UNO R4):
 //   5V   -> 5V,
 //   3V   blijft los,
 //   GND  -> GND,

@@ -2,10 +2,29 @@
 // Foutinjectie: GB306
 // ============================================================================
 // Foutinjectie GB306: activeren() mislukt: verkeerde chip, teruglezen klopt niet
-// Verwachte build: DEBUG
-// Opstelling: een MCP23017 op TEST_ADRES_MCP23017, en een PCF8574 met hetzelfde adres om te wisselen
+// Opstelling: een MCP23017 op 0x20 (TEST_ADRES_MCP23017), en een PCF8574 met hetzelfde adres om te wisselen
+//
+// Aansluiten (MCP23017-module, UNO R4), fase 1 en fase 3:
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   RST  -> 5V,
+//   ITA  blijft los,
+//   ITB  blijft los.
+//
+// Aansluiten (PCF8574-module, adres 0x20, UNO R4), fase 2 in plaats van de MCP23017:
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SDA  -> SDA,
+//   SCL  -> SCL.
+//
 // Bewezen = de echte FrameWork-melding "_CRITICAL_GB306" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:                #define DEBUG
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -73,9 +92,9 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
   GA_SERIAL.println(F("Opstelling: een MCP23017 op TEST_ADRES_MCP23017, en een PCF8574 met hetzelfde adres om te wisselen"));
-  GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Vervang de MCP23017 door de PCF8574 met hetzelfde adres. Druk dan 3."));
-  GA_SERIAL.println(F("3. FASE 3: Plaats de MCP23017 terug. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: de juiste opstelling (MCP23017 op 0x20). Druk 2."));
+  GA_SERIAL.println(F("FASE 2 STORING: Vervang de MCP23017 door de PCF8574 met hetzelfde adres. Druk 3."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Plaats de MCP23017 terug. Druk 4."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }

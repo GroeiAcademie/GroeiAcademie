@@ -3,8 +3,29 @@
 // ============================================================================
 // Elke meting die naar Data gaat, wordt als GB-record van 15 bytes ook draadloos verstuurd.
 // Meetbron in deze test: een DHT11 of DHT22 op D2. Ontvangen: NRF24L01_Ontvanger op een tweede Arduino.
-// Aansluiten: NRF24L01 op 3,3 V (condensator van 10 µF tot 100 µF over de voeding), SCK/MISO/MOSI op hardware-SPI,
-// CS (CSN) en CE op vrije pinnen, bv. DATA_LAYER_NRF24L01_SPI_1_CS_PIN HardwareResourcePin::NP_D6 en DATA_LAYER_NRF24L01_SPI_1_CE_PIN HardwareResourcePin::NP_D5.
+//
+// Aansluiten (NRF24L01-module, 2 rijen van 4 pinnen, UNO R4):
+//   Bovenste rij:
+//     IRQ  blijft los,
+//     MOSI -> D11,
+//     CSN  -> D6 (DATA_LAYER_NRF24L01_SPI_1_CS_PIN),
+//     VCC  -> 3,3V (condensator van 10 µF tot 100 µF tussen VCC en GND).
+//   Onderste rij:
+//     MISO -> D12,
+//     SCK  -> D13,
+//     CE   -> D5 (DATA_LAYER_NRF24L01_SPI_1_CE_PIN),
+//     GND  -> GND.
+//
+// Aansluiten (DHT11- of DHT22-module, UNO R4):
+//   VCC  -> 5V,
+//   DATA -> D2,
+//   GND  -> GND.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_NRF24L01_SPI
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_NRF24L01_SPI_1_CS_PIN HardwareResourcePin::NP_D6
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_NRF24L01_SPI_1_CE_PIN HardwareResourcePin::NP_D5
+//   src/Configuratie/Sensoren/ConfigDHTxx.h:  #define SENSOR_DHT11_AANTAL 1   (of SENSOR_DHT22_AANTAL 1, niet beide)
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -4,39 +4,36 @@
 // Begeleide fysieke aan/uit-test van een Relais, met automatische GedeeldeBus-lifecycle.
 // Na START: 1 + Enter schakelt AAN, 0 + Enter schakelt UIT.
 // STOP + Enter schakelt UIT en beëindigt de test; herstart de Arduino voor een nieuwe reeks.
-// Test uitsluitend met een geschikte relaismodule en een geïsoleerd laagspanningscontact.
-// Extender PCF8575: P0 naar relais IN; PCF8575 SDA naar SDA, SCL naar SCL, GND naar GND.
-// Voeding van PCF8575 en relaismodule volgens module-specificaties en veilige logicaniveaus.
-// Terugmelding: spanningsvrij NO-contact naar PCF8575 P01 en COM naar GND; geen externe spanning op P01.
-// Adres en optionele interruptpin: bestaande ConfigPCF8575.h.
-// Fysieke I2C-pinnen volgens de bestaande boardprofielen:
-// UNO R4 Minima/WiFi, UNO Q: de SDA- en SCL-boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// Configuratie: ConfigRelais.h (STURING_RELAIS_AANTAL >= 1) en ConfigPCF8575.h.
-// ConfigPCF8575.h: EXTENDER_PCF8575_AANTAL 1; I2C_ADDRESS_EXTENDER_PCF8575_1 = echt adres; EXTENDER_PCF8575_1_INT = werkelijk aangesloten pin of NONE.
-// Dit voorbeeld gebruikt een LOW-actieve relaismodule; geen ander niveau veronderstellen.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Gebruik een LOW-actieve relaisMODULE met geschikte stuurspanning en voeding.
-// Relaismodule VCC en GND volgens het bord; signaalbron en relais-GND verbinden.
-// Alleen een SPANNINGSVRIJ laagspanningscontact testen: COM -> GND, NO -> meetpin.
-// Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
-// Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
-// Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-//   STURING_RELAIS_AANTAL >= 1.
-// PCF8575 P00 -> relais IN (actief LOW), P01 -> NO; COM -> GND.
-// I2C-extender: ConfigPCF8575.h (EXTENDER_PCF8575_AANTAL = 1).
+//
+// Aansluiten (PCF8575-module, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   SDA  -> SDA,
+//   SCL  -> SCL,
+//   INT  blijft los,
+//
+//   P01  -> NO van het relais,
+//   P00  -> IN van de relaismodule.
+//
+// Aansluiten (1-kanaals relaismodule):
+//   IN   -> P00 van de PCF8575,
+//   +    -> 5V,
+//   -    -> GND.
+//
+// Relaiscontact (alleen spanningsvrij, geen netspanning):
+//   COM  -> GND,
+//   NO   -> P01 van de PCF8575.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
+//   ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
+//   RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
+//   STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigRelais.h:   #define STURING_RELAIS_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define I2C_ADDRESS_EXTENDER_PCF8575_1 0x20
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -81,7 +78,7 @@ void setup() {
 
   GA_SERIAL.println(F("TEST: Sturing_Relais_PCF8575_HardwareTest"));
   extenderPCF8575 = GedeeldeBusNewComponent<ExtenderPCF8575>(&Native, GedeeldeBusComponent::DIGITAL_PINS_PCF8575, I2C_ADDRESS_EXTENDER_PCF8575_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_PCF8575_1_INT);
-  if (extenderPCF8575 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderPCF8575, 0, LOW);
+  if (extenderPCF8575 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderPCF8575, 0, HIGH);
 
   startGelukt = relais != nullptr;
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK") : F("LEVENSCYCLUS: FOUT"));

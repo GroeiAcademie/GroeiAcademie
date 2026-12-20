@@ -3,35 +3,35 @@
 // ============================================================================
 // Begeleide fysieke AAN/UIT-test voor Relais, met automatische GedeeldeBus-lifecycle.
 // Na START schakelt 1 het relais AAN en 0 het relais UIT; STOP schakelt UIT en beëindigt de test.
-// NO-contact naar PCF8574 P1, COM naar GND; alleen een spanningsvrij laagspanningscontact.
-// De aansluitpinnen volgen de bestaande constructor en boardmapping.
-// PCF8574 P0 -> relais IN (actief LOW); modulevoeding en gemeenschappelijke GND volgens de module.
-// Terugmelding: spanningsvrij NO -> PCF8574 P1, COM -> GND; geen externe spanning op P1.
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het werkelijke Extender-bord.
-// UNO R4 Minima/WiFi en UNO Q: SDA/SCL op de gelijknamige boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Gebruik een LOW-actieve relaisMODULE met geschikte stuurspanning en voeding.
-// Relaismodule VCC en GND volgens het bord; signaalbron en relais-GND verbinden.
-// Alleen een SPANNINGSVRIJ laagspanningscontact testen: COM -> GND, NO -> meetpin.
-// Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
-// Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
-// Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h,
-//   STURING_RELAIS_AANTAL >= 1.
-// PCF8574 P0 -> relais IN (actief LOW), P1 -> NO; COM -> GND.
-// I2C-extender: ConfigPCF8574.h (EXTENDER_PCF8574_AANTAL >= 1).
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SDA  -> SDA,
+//   SCL  -> SCL,
+//   P0   -> IN1 van de relaismodule,
+//   P1   -> NO van relais 1.
+//
+// Aansluiten (2-kanaals relaismodule, LOW-actief):
+//   GND  -> GND,
+//   IN1  -> P0 van de PCF8574,
+//   IN2  blijft los,
+//   VCC  -> 5V.
+//
+// Relaiscontact relais 1 (alleen spanningsvrij, geen netspanning):
+//   COM  -> GND,
+//   NO   -> P1 van de PCF8574.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
+//   ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
+//   RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
+//   STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigRelais.h:   #define STURING_RELAIS_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -75,8 +75,8 @@ void setup() {
 
   GA_SERIAL.println(F("TEST: Sturing_Relais_PCF8574_HardwareTest"));
   extenderPCF8574 = GedeeldeBusNewComponent<ExtenderPCF8574>(&Native, GedeeldeBusComponent::DIGITAL_PINS_PCF8574, I2C_ADDRESS_EXTENDER_PCF8574_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_PCF8574_1_INT);
-  if (extenderPCF8574 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderPCF8574, 0, LOW);
-
+  if (extenderPCF8574 != nullptr) relais = GedeeldeBusNewComponent<Relais>(extenderPCF8574, 0, HIGH);
+ 
   startGelukt = relais != nullptr;
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK") : F("LEVENSCYCLUS: FOUT"));
 

@@ -7,7 +7,40 @@
 // Stap 3: RecordingStop() en de laatste meting van stap 2 teruglezen met RecordRead().
 // RESULTAAT: OK alleen als elke meting lukte, elke RecordingStop() true gaf en elke teruglezing de laatste meting teruggaf.
 // Geeft de sensor in stap 1 en stap 2 dezelfde waarde, dan bewijst stap 3 de opslag, maar niet dat de tweede opname nieuw is.
-// Aansluiting: microSD op SPI zoals in examples/Systeem/Data/microSD, FsrRfp via de ADS1115 zoals in Sensor_FsrRfp_MICROSD.
+//
+// Sluit één van de twee microSD-modules aan (beide gebruiken CS D8).
+//
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   MISO -> D12,
+//   MOSI -> D11,
+//   SCK  -> D13,
+//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// Of aansluiten (Adafruit Micro-SD Breakout board+, UNO R4):
+//   5V   -> 5V,
+//   3V   blijft los,
+//   GND  -> GND,
+//   CLK  -> D13 (SCK),
+//   DO   -> D12 (MISO),
+//   DI   -> D11 (MOSI),
+//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN),
+//   CD   blijft los.
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> RFP602 sensor 1 (spanningsdeler),
+//   A1   -> RFP602 sensor 2 (spanningsdeler).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_MICROSD_SPI
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================
 
 #include <GroeiAcademie.h>

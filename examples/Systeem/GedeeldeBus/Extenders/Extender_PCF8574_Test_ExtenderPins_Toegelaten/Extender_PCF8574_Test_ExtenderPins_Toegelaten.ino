@@ -1,16 +1,18 @@
 // ============================================================================
 // ExtenderPCF8574: Test ExtenderPins Toegelaten
 // ============================================================================
-// Test alle ExtenderPins die deze extender momenteel aanbiedt.
+// Test alle ExtenderPins die deze extender momenteel aanbiedt: P0-P7 (8 pinnen).
 // De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
-// Configuratie #define EXTENDER_PCF8574_AANTAL 1 of 2 gebeurt via src/Configuratie/Extenders/ConfigPCF8574.h.
-// Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
-// UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; DEV: SDA=GPIO8, SCL=GPIO9 (FrameWork-profiel).
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21 (ook Maker/Grove 6).
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8 (bestaand FrameWork-boardprofiel).
-// Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
+//
+// Aansluiten (PCF8574-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SDA  -> SDA,
+//   SCL  -> SCL.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
 // ============================================================================
 
 #include <GroeiAcademie.h>

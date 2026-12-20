@@ -2,10 +2,17 @@
 // Foutinjectie: GB112
 // ============================================================================
 // Foutinjectie GB112: timinggevoelige DHTxx kan niet achter een GPIO-Extender
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware (alleen GedeeldeBus-controle, geen DHT-meting)
+// Opstelling: een DHT11 die aangemeld wordt achter een PCF8574 (0x20); controleren() moet weigeren.
+// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+//
+// Aansluiten: geen aansluitingen.
+//
 // Bewezen = de echte FrameWork-melding "_FATAL_GB112" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/Sensoren/ConfigDHTxx.h:     #define SENSOR_DHT11_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

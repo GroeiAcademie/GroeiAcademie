@@ -2,15 +2,31 @@
 // Inputkanalen PCF8574 User Defined Direct
 // ============================================================================
 // Testtoepassing voor de Input-laag (InputTypes.h/Input.h/Input.cpp), specifiek voor KEYPAD_TYPE_USER_DEFINED_DIRECT. Enkel bij INPUT_TYPE_PCF8574 beschikbaar.
-
-// INPUT TESTEN:
-// Dit voorbeeld test uitsluitend KEYPAD_TYPE_USER_DEFINED_DIRECT. Zet in UserConfig.h:
-// #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
-// #define KEYPAD_TYPE KEYPAD_TYPE_USER_DEFINED_DIRECT
+// Elke toets hangt rechtstreeks aan een eigen pin van de PCF8574. Een ingedrukte toets maakt die pin LOW.
 //
-// De KEYPAD_GENERIEK_...-instellingen moeten in UserConfig.h staan. Bij
-// KEYPAD_TYPE_USER_DEFINED_DIRECT staat daar een uitgecommentarieerd voorbeeld: haal in UserConfig.h de // voor de benodigde #define-regels weg en pas de waarden aan je keypad aan.
-// Het onderstaande oude configuratiefragment is uitsluitend een referentie en wordt vanuit deze .ino niet meegecompileerd.
+// Aansluiten (PCF8574-module, adres 0x20, UNO R4):
+//   VCC  -> 5V,
+//   GND  -> GND,
+//   SDA  -> SDA,
+//   SCL  -> SCL.
+//
+// Aansluiten (keypad-module met 4 toetsen, PCF8574-module):
+//   GND -> GND,
+//   K4  -> P3,
+//   K3  -> P2,
+//   K2  -> P1,
+//   K1  -> P0.
+//
+// SDA en SCL op andere boards:
+//   UNO R3, UNO R4, UNO Q, ARDI-32, Nucleo: de pinnen SDA en SCL naast AREF.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//   src/Configuratie/UserConfig.h:  #define KEYPAD_TYPE KEYPAD_TYPE_USER_DEFINED_DIRECT
+//   src/Configuratie/UserConfig.h:  #define KEYPAD_GENERIEK_AANTAL_PINNEN 4
+//   src/Configuratie/UserConfig.h:  #define KEYPAD_GENERIEK_PINNEN {PCF8574_PIN_P0, PCF8574_PIN_P1, PCF8574_PIN_P2, PCF8574_PIN_P3}
+//   src/Configuratie/UserConfig.h:  #define KEYPAD_GENERIEK_KEY_LAYOUT { {"1", "Toets 1"}, {"2", "Toets 2"}, {"3", "Toets 3"}, {"4", "Toets 4"} }
+//   src/Configuratie/UserConfig.h:  #define KEYPAD_GENERIEK_OUTPUT_LEVEL_WHEN_KEY_PRESSED KEYPAD_GENERIEK_OUTPUT_LEVEL_WHEN_KEY_PRESSED_LOW
 // ============================================================================
 
 /*

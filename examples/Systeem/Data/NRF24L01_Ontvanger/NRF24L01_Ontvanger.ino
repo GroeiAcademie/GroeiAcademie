@@ -5,6 +5,20 @@
 // Deze sketch gebruikt de RF24-library rechtstreeks: Data hoeft hier niet actief te zijn.
 // Radiokanaal en adres moeten gelijk zijn aan DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL en
 // DATA_LAYER_NRF24L01_SPI_1_ADRES van de zender (standaard 76 en "GROEI").
+//
+// Aansluiten (NRF24L01-module, 2 rijen van 4 pinnen, UNO R4):
+//   Bovenste rij:
+//     IRQ  blijft los,
+//     MOSI -> D11,
+//     CSN  -> D6 (pinCS),
+//     VCC  -> 3,3V (condensator van 10 µF tot 100 µF tussen VCC en GND).
+//   Onderste rij:
+//     MISO -> D12,
+//     SCK  -> D13,
+//     CE   -> D5 (pinCE),
+//     GND  -> GND.
+//
+// Configuratie: geen.
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -53,6 +67,7 @@ void loop() {
   GA_SERIAL.print(F(", channel "));
   GA_SERIAL.print(record[8]);
   GA_SERIAL.print(F(": "));
+
   if (record[9] == 1) {
     float waarde;
     memcpy(&waarde, record + 10, 4);
