@@ -11,6 +11,11 @@
 //   SCL          -> SCL,
 //   A0, A1 en A2 -> GND (adres 0x50),
 //   WP           -> GND (schrijven toegelaten).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_FRAM_I2C
+//                                   #define DATA_LAYER_FRAM_I2C_1_I2C_ADDRESS 0x50
+//                                   #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

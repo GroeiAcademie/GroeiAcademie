@@ -14,6 +14,14 @@
 // Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
 // Bij een analoge sensor is dit de bus van de ADC-Extender, NIET een I2C-aansluiting op de sensor zelf.
 // Sluit de analoge sensoruitgang op het in de code/configuratie gebruikte ADC-kanaal aan.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT
+//                                                #define DEBUG   (alleen voor de keuze Diagnose)
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
+//   src/Configuratie/Sensoren/ConfigFsrRfp.h:    #define FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 2
+//                                                #define FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8
 // ============================================================================
 
 #include <GroeiAcademie.h>

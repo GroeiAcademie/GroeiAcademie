@@ -6,6 +6,9 @@
 // Opstelling: het LCD (I2C) op I2C_ADDRESS_CHARACTER_SCREEN, los te koppelen via een schakelaar of jumper in VCC
 // Bewezen = de echte FrameWork-melding "_CRITICAL_CS301" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -6,6 +6,9 @@
 // D5 en D6 moeten PWM ondersteunen op het gekozen UNO R4 board.
 // Bij STOP worden IN1/IN2 LOW; ENABLE blijft intern actief.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigL298N.h:  #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

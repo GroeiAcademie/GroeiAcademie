@@ -32,6 +32,11 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h,
 //   STURING_RGBLED_AANTAL >= 1.
 // Deze .ino controleert alleen componentaanmaak; geen kleurtest.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//   src/Configuratie/Sturingen/ConfigRGBLED.h:   #define STURING_RGBLED_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

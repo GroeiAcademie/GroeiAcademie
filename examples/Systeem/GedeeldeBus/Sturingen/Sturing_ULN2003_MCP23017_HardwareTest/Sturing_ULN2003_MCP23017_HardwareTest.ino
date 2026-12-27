@@ -42,6 +42,11 @@
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
 // MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
 // Extenderconfig: src/Configuratie/Extenders/ConfigMCP23017.h, echt adres/CS.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
+//   src/Configuratie/Sturingen/ConfigULN2003.h:   #define STURING_ULN2003_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

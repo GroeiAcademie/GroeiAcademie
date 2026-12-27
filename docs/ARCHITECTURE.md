@@ -357,7 +357,8 @@ GroeiAcademie/
 │   │   │   ├── BLUETOOTH/
 │   │   │   │   └── HC05/
 │   │   │   ├── EEPROM/
-│   │   │   │   └── AT24C256/
+│   │   │   │   ├── AT24C256/
+│   │   │   │   └── NATIVE/
 │   │   │   ├── FLASH/
 │   │   │   │   ├── W25QXX/
 │   │   │   │   └── W25QXX_StartStopRead/

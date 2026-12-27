@@ -9,6 +9,11 @@
 // Alleen PCF8574 vereist; ENABLE moet intern actief zijn.
 // Logica- en motorvoeding passend aansluiten; GND gemeenschappelijk.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
+//   src/Configuratie/Sturingen/ConfigL298N.h:    #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -4,6 +4,8 @@
 // Stresstest voor een MB85RC256V FRAM op de I2C-bus.
 // Schrijft en leest herhaaldelijk data en toont foutenaantal en tijden via Serial.
 // Het I2C-adres en het aantal herhalingen staan in de constanten hieronder.
+//
+// Configuratie: geen instellingen nodig.
 // ============================================================================
 
 #include <SystemConfig.h>

@@ -43,7 +43,10 @@
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_MICROSD_SPI
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+//                                   #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/Sensoren/ConfigFsrRfp.h:  #define FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8   (alleen voor keuze 4)
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

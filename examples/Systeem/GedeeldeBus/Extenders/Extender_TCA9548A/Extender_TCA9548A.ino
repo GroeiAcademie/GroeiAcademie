@@ -33,6 +33,7 @@
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigTCA9548A.h:  #define EXTENDER_TCA9548A_AANTAL 1
 //   src/Configuratie/Extenders/ConfigTCA9548A.h:  #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
+//   src/Configuratie/UserConfig.h:                #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -2,8 +2,9 @@
 // Sensor: INMP441 via CD74HC4067
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de INMP441, met een menu.
+// Let op: werkt alleen op de ESP32-boards en de RP2040. De UNO R4, UNO Q en STM32 F401RE hebben geen bruikbare I2S.
 // ============================================================================
-// Aansluiten (INMP441-module, UNO R4):
+// Aansluiten (INMP441-module, board met I2S):
 //   VDD -> 3,3V,
 //   GND -> GND,
 //   SCK -> D3,
@@ -11,7 +12,7 @@
 //   SD  -> C0 van de CD74HC4067,
 //   L/R -> GND (linkerkanaal).
 //
-// Aansluiten (CD74HC4067-module, UNO R4):
+// Aansluiten (CD74HC4067-module, board met I2S):
 //   VCC -> 5V,
 //   GND -> GND,
 //   S0  -> D5,
@@ -22,7 +23,7 @@
 //   SIG -> A0 (Z),
 //   C0  -> SD van de INMP441.
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
+// Aansluiten (FLASH W25-module, board met I2S), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -30,7 +31,7 @@
 //   CLK    -> D13 (SCK),
 //   DI     -> D11 (MOSI).
 //
-// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+// Aansluiten (MicroSD Card Adapter: HW-125, board met I2S), alleen voor keuze 6:
 //   GND    -> GND,
 //   VCC    -> 5V,
 //   MISO   -> D12,
@@ -54,6 +55,7 @@
 //                                                   #define EXTENDER_CD74HC4067_1_Z HardwareResourcePin::NP_A0
 //   src/Configuratie/Sensoren/ConfigINMP441.h:      #define SENSOR_INMP441_AANTAL 1
 //   src/Configuratie/UserConfig.h:                  #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                   #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

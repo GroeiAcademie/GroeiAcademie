@@ -7,6 +7,11 @@
 // PCF8575 P0 -> L293D IN1, P1 -> IN2; EN intern actief.
 // L293D motoruitgangen en motorvoeding extern; GND gemeenschappelijk.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8575_1 0x20
+//   src/Configuratie/Sturingen/ConfigL293D.h:    #define STURING_L293D_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

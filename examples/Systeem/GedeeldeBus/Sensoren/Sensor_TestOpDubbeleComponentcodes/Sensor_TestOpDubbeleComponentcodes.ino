@@ -3,6 +3,8 @@
 // ============================================================================
 // Compileertest: een dubbele X-macro-componentcode moet een compileerfout veroorzaken.
 // De sketch controleert dit via de bestaande componentcodes en een switch-statement.
+//
+// Configuratie: geen instellingen nodig.
 // ============================================================================
 
 #include <GroeiAcademie.h>

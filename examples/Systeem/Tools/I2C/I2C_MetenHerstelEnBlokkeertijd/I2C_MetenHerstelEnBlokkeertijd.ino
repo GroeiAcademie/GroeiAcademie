@@ -14,6 +14,12 @@
 // Runtime-meldingen (GB400 tot GB410) staan tussen de rapportregels op Serial.
 // Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115, zoals in Tik_Enkele_Samen_Instortend_Cocktail.
 // Voor de meldingen van het tweetrapsherstel: bouwen met DEBUG (TRACE geeft te veel uitvoer om ze te zien).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                                #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

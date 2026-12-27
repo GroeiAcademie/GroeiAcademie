@@ -36,6 +36,9 @@
 // Bij een fout in laag 1 gebruikt de test printSdError().
 // Bij een fout in laag 2 gebruikt de test errorPrint().
 // Na een mislukte cardBegin() of volumeBegin() wordt end() aangeroepen voordat de volgende kaart wordt getest.
+//
+// Configuratie:
+//   SdFatConfig.h (library SdFat - Adafruit Fork):  #define SD_CHIP_SELECT_MODE 1
 // ============================================================================
 
 #include <SystemConfig.h>

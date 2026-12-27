@@ -24,6 +24,7 @@
 //   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
 //   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                #define DEBUG   (alleen voor de keuze Diagnose)
 //   GEDEELDE_BUS_MIXED_PINS is alleen nodig voor de test van de digitale pinnen.
 // ============================================================================
 

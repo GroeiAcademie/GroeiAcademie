@@ -6,6 +6,9 @@
 // De gekozen EN-pin moet PWM ondersteunen op het gebruikte board.
 // Externe motorvoeding en GND aansluiten, ENA/ENB-jumpers waar van toepassing verwijderen.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigL298N.h:  #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

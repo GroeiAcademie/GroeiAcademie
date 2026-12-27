@@ -6,6 +6,10 @@
 // Opstelling: in UserConfig.h tijdelijk #define HX1838_ONTVANGER_PIN 99
 // Bewezen = de echte FrameWork-melding "_CRITICAL_IN202" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                   #define HX1838_ONTVANGER_PIN 99
 // ============================================================================
 
 #include <GroeiAcademie.h>

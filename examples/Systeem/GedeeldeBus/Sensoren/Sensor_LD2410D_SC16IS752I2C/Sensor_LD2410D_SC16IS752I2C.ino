@@ -57,6 +57,7 @@
 //                                                     #define EXTENDER_SC16IS752_I2C_AANTAL 1
 //                                                     #define I2C_ADDRESS_EXTENDER_SC16IS752_I2C_1 0x4D
 //   src/Configuratie/Sensoren/ConfigLD2410D.h:        #define SENSOR_LD2410D_AANTAL 1
+//   src/Configuratie/UserConfig.h:                    #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

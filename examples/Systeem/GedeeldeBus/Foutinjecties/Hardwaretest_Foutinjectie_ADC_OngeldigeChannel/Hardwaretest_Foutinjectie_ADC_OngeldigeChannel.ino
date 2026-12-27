@@ -9,6 +9,7 @@
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigADS7828.h:  #define EXTENDER_ADS7828_AANTAL 1
+//   src/Configuratie/Extenders/ConfigADS7828.h:  #define I2C_ADDRESS_EXTENDER_ADS7828_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -41,6 +41,11 @@
 //   src/Configuratie/Sturingen/ConfigRelais.h.
 // Deze .ino neemt direct na setup 5 s op en geeft PLAYE-puls; luister.
 // RESULTAAT: OK bevestigt de fysieke luidsprekerweergave NIET.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
+//   src/Configuratie/Sturingen/ConfigRelais.h:    #define STURING_RELAIS_AANTAL 2
 // ============================================================================
 
 #include <GroeiAcademie.h>

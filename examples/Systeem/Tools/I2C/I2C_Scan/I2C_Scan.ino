@@ -3,6 +3,8 @@
 // ============================================================================
 // Scant de fysieke I2C-bus van adres 0x08 tot en met 0x77.
 // Toont alle gevonden adressen en het totaal aantal gevonden devices.
+//
+// Configuratie: geen instellingen nodig.
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -28,6 +28,9 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigA4988.h,
 //   STURING_A4988_AANTAL >= 1.
 // Deze .ino controleert alleen aanmaak; er worden geen motorstappen verzonden.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigA4988.h:  #define STURING_A4988_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -7,6 +7,9 @@
 // 28BYJ-48 via het driverbord; EXTERNE geschikte motorvoeding gebruiken.
 // Fysieke beweging uitsluitend na 1 + Enter; STOP schakelt alle vier uitgangen LOW.
 // Controleer 3,3V-logische stuurstroom bij de concrete motorbelasting.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigULN2003.h:  #define STURING_ULN2003_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

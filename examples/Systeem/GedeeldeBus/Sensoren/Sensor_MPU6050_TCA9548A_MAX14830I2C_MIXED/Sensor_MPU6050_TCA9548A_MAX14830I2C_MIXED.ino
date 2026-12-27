@@ -73,6 +73,7 @@
 //   src/Configuratie/Sensoren/ConfigMPU6050.h:       #define SENSOR_MPU6050_AANTAL 1
 //                                                    #define I2C_ADDRESS_SENSOR_MPU6050_1 0x68
 //   src/Configuratie/UserConfig.h:                   #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                    #define DEBUG   (alleen voor de keuze Diagnose)
 //   3686400 is een voorbeeld: zet hier de frequentie van het kristal op jouw module.
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI

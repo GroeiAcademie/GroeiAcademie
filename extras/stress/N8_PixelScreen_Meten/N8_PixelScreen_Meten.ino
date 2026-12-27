@@ -9,6 +9,9 @@
 // Gebaseerd op de publieke Screen/Pixel-interface en de bestaande
 // Default_PixelScreen-example van GROEI ACADEMIE FrameWork.
 // Wijzigt geen librarycode.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_PIXELS
 // ============================================================================
 
 #include <Screen.h>

@@ -47,6 +47,7 @@
 //   src/Configuratie/Extenders/ConfigSC16IS752SPI.h:  #define EXTENDER_SC16IS752_SPI_AANTAL 1
 //   src/Configuratie/Extenders/ConfigSC16IS752SPI.h:  #define EXTENDER_SC16IS752_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //   src/Configuratie/UserConfig.h:                    #define GEDEELDE_BUS_MIXED_PINS 1   (alleen voor de test van de digitale pinnen)
+//                                                     #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

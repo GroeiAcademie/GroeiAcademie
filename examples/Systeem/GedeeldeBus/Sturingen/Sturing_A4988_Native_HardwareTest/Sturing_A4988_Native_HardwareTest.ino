@@ -28,6 +28,9 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigA4988.h,
 //   STURING_A4988_AANTAL >= 1.
 // Met 1 + Enter per test: een stap, vier stappen, 80 omgekeerde, pauze/hervat.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigA4988.h:  #define STURING_A4988_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

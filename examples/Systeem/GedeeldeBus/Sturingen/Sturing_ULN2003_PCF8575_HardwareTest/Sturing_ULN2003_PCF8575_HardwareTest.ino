@@ -65,6 +65,11 @@
 //   betrouwbaar activeert. De reeds beschreven SN74AHCT125N-buffer is optioneel.
 //   Bij gebruik van buffer: /OE eerst HIGH en motorinputs veilig LOW houden.
 // Extenderconfig: src/Configuratie/Extenders/ConfigPCF8575.h, echt adres/CS.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8575_1 0x20
+//   src/Configuratie/Sturingen/ConfigULN2003.h:  #define STURING_ULN2003_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

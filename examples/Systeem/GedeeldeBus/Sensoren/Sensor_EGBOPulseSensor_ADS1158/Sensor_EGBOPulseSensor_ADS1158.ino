@@ -2,6 +2,7 @@
 // Sensor: EGBO Pulse Sensor via ADS1158
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de EGBO Pulse Sensor, met een menu.
+// Biosignalen: nooit op een persoon testen zonder geschikte elektrische isolatie/veiligheidscontrole.
 // Let op: de digitale kant van de ADS1158 werkt op 3,3V. Gebruik bij een board van 5V een niveauomzetter op CS, SCLK, DIN en DOUT.
 // ============================================================================
 // Aansluiten (EGBO Pulse Sensor-module, UNO R4):
@@ -52,6 +53,7 @@
 //                                                       #define EXTENDER_ADS1158_AANTAL 1
 //                                                       #define EXTENDER_ADS1158_1_CS_PIN HardwareResourcePin::NP_D7
 //   src/Configuratie/Sensoren/ConfigEGBOPulseSensor.h:  #define SENSOR_EGBOPULSESENSOR_AANTAL 1
+//   src/Configuratie/UserConfig.h:                      #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

@@ -16,6 +16,11 @@
 // de volledige set opschriften die die indeling kan opleveren, elk gekoppeld aan zijn eigen, herkenbare functie. 
 // Zo toont het display precies welke fysieke toets herkend werd, niet enkel dat er "een" toets herkend werd.
 // Voor INPUT_TYPE_PCF8574, zie InputkanalenPCF8574.ino.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                   #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN   (of een andere indeling uit de lijst hierboven)
+//                                   #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_SERIAL   (of een ander schermtype)
 // ============================================================================
 
 #include <GroeiAcademie.h>

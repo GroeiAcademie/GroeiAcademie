@@ -26,6 +26,7 @@
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
 //   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1   (alleen voor de test van de digitale pinnen)
+//                                                 #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

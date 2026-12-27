@@ -56,6 +56,7 @@
 //                                                #define EXTENDER_ADS1158_1_CS_PIN HardwareResourcePin::NP_D7
 //   src/Configuratie/Sensoren/ConfigMAX9814.h:   #define SENSOR_MAX9814_AANTAL 1
 //   Bij een MAX9814: SENSOR_MAX9814_AANTAL 1 in src/Configuratie/Sensoren/ConfigMAX9814.h, en SENSOR_MAX4466_AANTAL 0.
+//   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

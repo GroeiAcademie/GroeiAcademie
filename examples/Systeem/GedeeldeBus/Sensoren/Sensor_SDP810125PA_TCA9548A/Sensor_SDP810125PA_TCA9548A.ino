@@ -52,7 +52,7 @@
 //   src/Configuratie/Extenders/ConfigTCA9548A.h:    #define EXTENDER_TCA9548A_AANTAL 1
 //                                                   #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
 //   src/Configuratie/Sensoren/ConfigSDP810125PA.h:  #define SENSOR_SDP810125PA_AANTAL 1
-//                                                   #define I2C_ADDRESS_SENSOR_SDP810125PA_1 0x25
+//   src/Configuratie/UserConfig.h:                  #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

@@ -12,6 +12,10 @@
 // STM32 F401RE Nucleo: MOSI=PA7, MISO=PA6, SCK=PA5 (FrameWork-profiel).
 // Module-VCC en GND volgens het gebruikte bord; SPI-niveaus en eventuele levelshifting controleren.
 // CS-keuze in deze sketch: EXTENDER_ADS7953_1_CS_PIN.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigADS7953.h:  #define EXTENDER_ADS7953_AANTAL 1
+//                                                #define EXTENDER_ADS7953_1_CS_PIN HardwareResourcePin::NP_D7
 // ============================================================================
 
 #include <GroeiAcademie.h>

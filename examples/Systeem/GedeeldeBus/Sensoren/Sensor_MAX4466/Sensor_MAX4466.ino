@@ -3,7 +3,6 @@
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de MAX4466, met een menu.
 // Bron: https://learn.adafruit.com/adafruit-microphone-amplifier-breakout/overview
-// Biosignalen: nooit op een persoon testen zonder geschikte elektrische isolatie/veiligheidscontrole.
 // ============================================================================
 // Aansluiten (MAX4466-module, UNO R4):
 //   VCC -> 5V,
@@ -53,6 +52,7 @@
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 //                                                #define EXTENDER_ADS1115_DATARATE 7
 //   src/Configuratie/Sensoren/ConfigMAX4466.h:   #define SENSOR_MAX4466_AANTAL 1
+//   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

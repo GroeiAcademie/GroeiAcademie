@@ -6,6 +6,11 @@
 // Opstelling: FsrRfp op een ADS1115, los te koppelen via een schakelaar of jumper in VCC
 // Bewezen = de echte FrameWork-melding "<foutniveau>: GB408" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
+//   src/Configuratie/Sensoren/ConfigFsrRfp.h:    #define FSR_RFP_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1 { {1, 3, 5, 10, 20}, {0UL, 100UL, 500UL, 2000UL, 10000UL}, ScreenData::TYPE_FATAL, ScreenData::TYPE_CRITICAL }
 // ============================================================================
 
 #include <GroeiAcademie.h>

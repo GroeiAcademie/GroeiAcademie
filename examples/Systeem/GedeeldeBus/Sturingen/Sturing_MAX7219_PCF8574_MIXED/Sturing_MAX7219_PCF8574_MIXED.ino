@@ -45,6 +45,12 @@
 //   GEDEELDE_BUS_MIXED_PINS=1 is vereist door de bestaande #error.
 // Serietest: pixels, hoeken, spiraal, helderheid en RESET/STOP zien.
 // Dit is een fysieke lichttest, niet slechts succesvolle Serial-functieaanroepen.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_MIXED_PINS 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
+//   src/Configuratie/Sturingen/ConfigMAX7219.h:  #define STURING_MAX7219_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

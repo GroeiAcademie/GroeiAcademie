@@ -1,9 +1,23 @@
 // ============================================================================
 // Scenario 3: Ineenstortend
 // ============================================================================
+// Test drie stappen na elkaar op druksensor 1 en 2, zonder pauze ertussen.
+// Kies eerst een level met toets 1 tot 4: 5, 10, 15 of 20 herhalingen, met een steeds kleinere toegelaten afwijking.
+// Geef een starttik op druksensor 1.
+// Stap 1: druk op sensor 1 en hou ingedrukt tot je ook sensor 2 indrukt.
+// Stap 2: hou beide ingedrukt en laat dan sensor 1 los.
+// Stap 3: hou sensor 2 ingedrukt en laat dan los.
+// Het scherm toont op het einde het percentage voor tijd, kracht, synchroon en ineenstortend.
+//
 // Dit example dwingt SCREEN_OUTPUT_CONFIG NIET zelf af, dat kan een .ino structureel niet: Stimulus.cpp/Screen.cpp worden als aparte bestanden gecompileerd en zien een #define hier nooit. 
 // Deze sketch werkt met welk schermtype dan ook actief is via UserConfig.h (kopieer van UserConfig_template.h) of SystemConfig.h, 
 // en past haar gedrag aan via de #if-controles hieronder — vandaar geen #error voor het schermtype.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574   (of INPUT_TYPE_HX1838)
+//                                                #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER   (of een ander schermtype)
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 // ============================================================================
 
 #include <Wire.h>
@@ -14,7 +28,7 @@
 // Kies in UserConfig.h het te testen invoerkanaal via INPUT_KANAAL_CONFIG:
 // #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
 // #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
-// #define INPUT_KANAAL_CONFIG (INPUT_TYPE_PCF8574 | INPUT_TYPE_HX1838)
+// #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574 | INPUT_TYPE_HX1838
 //
 // Alleen de toetsen met opschrift 1 t.e.m. 4, of S1 t.e.m. S4, worden in deze test gebruikt.
 // Dit geldt ook wanneer het gekozen keypad of de HX1838-remote meer toetsen heeft.

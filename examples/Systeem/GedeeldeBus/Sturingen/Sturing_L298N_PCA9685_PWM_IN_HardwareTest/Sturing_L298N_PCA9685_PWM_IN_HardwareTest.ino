@@ -6,6 +6,11 @@
 // Beide kanalen van PCA9685 leveren PWM op IN1/IN2.
 // Bij STOP worden beide PWM-kanalen op 0 gezet; ENABLE blijft intern actief.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//   src/Configuratie/Sturingen/ConfigL298N.h:    #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

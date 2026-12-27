@@ -37,6 +37,11 @@
 // Actieve configs: ConfigL298N.h (STURING_L298N_AANTAL >= 1)
 //   en ConfigPCF8574.h (EXTENDER_PCF8574_AANTAL >= 1).
 // Deze .ino compileert/maakt componenten aan; motor draait niet automatisch.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
+//   src/Configuratie/Sturingen/ConfigL298N.h:    #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

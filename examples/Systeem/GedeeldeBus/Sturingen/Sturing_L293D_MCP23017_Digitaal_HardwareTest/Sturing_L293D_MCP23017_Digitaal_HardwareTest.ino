@@ -7,6 +7,11 @@
 // MCP23017 P0 -> L293D IN1, P1 -> IN2; EN intern actief.
 // L293D motoruitgangen en motorvoeding extern; GND gemeenschappelijk.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
+//   src/Configuratie/Sturingen/ConfigL293D.h:     #define STURING_L293D_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -6,6 +6,9 @@
 // D5 moet een geldige PWM-pin zijn op het gekozen UNO-vormfactorboard.
 // Bij STOP gaat EN naar 0 en worden IN1/IN2 LOW.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigL293D.h:  #define STURING_L293D_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

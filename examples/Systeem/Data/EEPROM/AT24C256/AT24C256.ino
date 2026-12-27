@@ -1,10 +1,10 @@
 // ============================================================================
 // Data: EEPROM, met de module AT24C256
 // ============================================================================
-// Basis-lifecycletest voor Data EEPROM: EEPROM I2C en/of EEPROM NATIVE (native EEPROM van het board).
-// Test alle fases, schrijven en lezen van Data EEPROM: EEPROM I2C en/of EEPROM NATIVE (native EEPROM van het board), met een menu.
+// Test alle fases, schrijven en lezen van Data EEPROM via I2C, met een menu.
+// Voor chips uit de 24LC/AT24C-familie met 2 adresbytes (AT24C32 tot AT24C512, bv. AT24C256), library I2C_eeprom.
+// De native EEPROM van het board: NATIVE.ino.
 // ============================================================================
-// EEPROM I2C: chip uit de 24LC/AT24C-familie met 2 adresbytes (AT24C32 tot AT24C512, bv. AT24C256), library I2C_eeprom.
 // Aansluiten (EEPROM-module, UNO R4):
 //   VCC          -> 5V,
 //   GND          -> GND,
@@ -12,12 +12,17 @@
 //   SCL          -> SCL,
 //   A0, A1 en A2 -> GND (adres 0x50),
 //   WP           -> GND.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_EEPROM_I2C
+//                                   #define DATA_LAYER_EEPROM_I2C_1_I2C_ADDRESS 0x50
+//                                   #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>
 
-#if !((DATA_LAYER_CONFIG) & (DATA_TYPE_EEPROM_I2C | DATA_TYPE_EEPROM_NATIVE))
-  #error Voeg DATA_TYPE_EEPROM_I2C en/of DATA_TYPE_EEPROM_NATIVE toe aan DATA_LAYER_CONFIG voor deze test.
+#if !((DATA_LAYER_CONFIG) & DATA_TYPE_EEPROM_I2C)
+  #error Voeg DATA_TYPE_EEPROM_I2C toe aan DATA_LAYER_CONFIG voor deze test.
 #endif
 
 void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
@@ -38,7 +43,6 @@ void ShowHelp() {
 void TestEEPROM() {
   const uint8_t geschrevenWaarde = 123;
 
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_EEPROM_I2C)
   if (Data->EEPROMviaI2C[0] == nullptr) {
     GA_SERIAL.println(F("EEPROM I2C: FOUT"));
     return;
@@ -65,18 +69,6 @@ void TestEEPROM() {
   const bool accessSucceeded = Data->EEPROMviaI2C[0]->ResultaatComponentToegangTijdensRuntimeVerwerken(gelezenWaarde == geschrevenWaarde);
   ToonResultaat(F("ResultaatComponentToegangTijdensRuntimeVerwerken"), accessSucceeded);
   GA_SERIAL.println(available && accessSucceeded && gelezenWaarde == geschrevenWaarde ? F("RESULTAAT EEPROM I2C: OK") : F("RESULTAAT EEPROM I2C: FOUT"));
-#endif
-
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_EEPROM_NATIVE)
-  Data->WriteNativeEEPROM(0, geschrevenWaarde);
-  const uint8_t readNative = Data->ReadNativeEEPROM(0);   // gelezen waarde uit de native EEPROM
-
-  GA_SERIAL.print(F("EEPROM NATIVE geschreven: "));
-  GA_SERIAL.println(geschrevenWaarde);
-  GA_SERIAL.print(F("EEPROM NATIVE gelezen: "));
-  GA_SERIAL.println(readNative);
-  GA_SERIAL.println(readNative == geschrevenWaarde ? F("RESULTAAT EEPROM NATIVE: OK") : F("RESULTAAT EEPROM NATIVE: FOUT"));
-#endif
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.

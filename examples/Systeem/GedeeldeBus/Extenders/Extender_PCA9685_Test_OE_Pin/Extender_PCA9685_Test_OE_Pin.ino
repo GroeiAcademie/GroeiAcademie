@@ -28,6 +28,7 @@
 //   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
 //   src/Configuratie/Extenders/ConfigPCA9685.h:  #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
 //   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_1_OE_PIN 7
+//   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

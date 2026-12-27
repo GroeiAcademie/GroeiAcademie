@@ -7,6 +7,10 @@
 // Bewezen = de echte FrameWork-melding "_CRITICAL_IN304" verschijnt. Geen melding = NIET BEWEZEN.
 // Aanname: alleen op boards waar USE_ATTACH_INTERRUPT en NOT_AN_INTERRUPT bestaan (TODO in Input.cpp).
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                   #define HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

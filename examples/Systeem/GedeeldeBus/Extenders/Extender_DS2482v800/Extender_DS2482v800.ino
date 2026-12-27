@@ -27,6 +27,7 @@
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigDS2482v800.h:  #define EXTENDER_DS2482_800_AANTAL 1
 //                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
+//   src/Configuratie/UserConfig.h:                  #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

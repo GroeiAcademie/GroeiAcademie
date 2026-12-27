@@ -33,6 +33,7 @@
 //                                                #define EXTENDER_ADS1158_AANTAL 1
 //                                                #define EXTENDER_ADS1158_1_CS_PIN HardwareResourcePin::NP_D7
 //   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                #define DEBUG   (alleen voor de keuze Diagnose)
 //   GEDEELDE_BUS_MIXED_PINS is alleen nodig voor de test van de digitale pinnen.
 // ============================================================================
 

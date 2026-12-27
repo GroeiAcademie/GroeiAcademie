@@ -358,7 +358,8 @@ Sensor_FsrRfp_MICROSD.ino
 De gewone media-validatietests maken `Data` aan en gebruiken daarna het door `Data` aangemaakte concrete child-object. Ze maken hetzelfde medium niet nogmaals aan.
 
 ```text
-examples/Systeem/Data/EEPROM/AT24C256/AT24C256.ino      (EEPROM I2C en/of EEPROM NATIVE)
+examples/Systeem/Data/EEPROM/AT24C256/AT24C256.ino
+examples/Systeem/Data/EEPROM/NATIVE/NATIVE.ino
 examples/Systeem/Data/FLASH/W25QXX/W25QXX.ino
 examples/Systeem/Data/FRAM/MB85RC256V/MB85RC256V.ino
 examples/Systeem/Data/microSD/microSD.ino

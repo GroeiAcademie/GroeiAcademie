@@ -12,7 +12,7 @@
 //
 // Configuratie:
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:     #define SENSOR_DHT11_AANTAL 1
-//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1   (niet nodig met INPUT_TYPE_PCF8574 in INPUT_KANAAL_CONFIG)
 // ============================================================================
 
 #include <GroeiAcademie.h>

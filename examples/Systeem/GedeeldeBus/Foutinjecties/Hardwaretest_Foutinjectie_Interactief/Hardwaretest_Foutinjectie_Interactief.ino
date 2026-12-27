@@ -9,6 +9,12 @@
 // Een ontbrekende foutcode is GEEN geslaagde foutcodetest.
 // LET OP: geen draden onder spanning lostrekken. Gebruik een vooraf veilige,
 //        gecontroleerde testvoorziening die de HX1838 bereikbaar houdt.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                                #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN   (of HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN)
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
 // ============================================================================
 
 #include <GroeiAcademie.h>

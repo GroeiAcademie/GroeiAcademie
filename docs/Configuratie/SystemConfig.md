@@ -73,7 +73,7 @@ Wanneer `DEBUG` actief is, voegt de library automatisch `SCREEN_TYPE_SERIAL` toe
 Meerdere typen worden gecombineerd met `|`, bijvoorbeeld:
 
 ```cpp
-#define SCREEN_OUTPUT_CONFIG (SCREEN_TYPE_CHARACTER | SCREEN_TYPE_PIXELS)
+#define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_PIXELS
 ```
 
 De officiële veilige standaard is:

@@ -5,6 +5,9 @@
 // Screen.cpp wordt als apart bestand gecompileerd en ziet een #define hier nooit. 
 // Zet SCREEN_TYPE_CHARACTER én SCREEN_TYPE_PIXELS daarom in UserConfig.h (kopieer van UserConfig_template.h) of rechtstreeks in SystemConfig.h. 
 // Onderstaande controle geeft een duidelijke foutmelding als dat nog niet gebeurd is, in plaats van de sketch stil te laten falen.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_PIXELS
 // ============================================================================
 
 #include <Screen.h>

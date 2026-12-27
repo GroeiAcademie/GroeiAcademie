@@ -10,7 +10,6 @@
 // Voeding, GND en logicaniveaus volgens het concrete MCP23S17- en relaisbord.
 // Terugmelding: spanningsvrij NO-contact naar MCP23S17 GPA1 en COM naar GND; geen externe spanning op GPA1.
 // De fysieke boardmapping van SPI en CS komt uit SystemConfig.h en het gekozen boardprofiel.
-// Configuratie: ConfigRelais.h (STURING_RELAIS_AANTAL >= 1) en ConfigMCP23S17.h.
 // ConfigMCP23S17.h: EXTENDER_MCP23S17_AANTAL 1; EXTENDER_MCP23S17_1_CS_PIN = aangesloten Native CS-resource (bv. NP_D10).
 // SPI-pinnen van de ondersteunde boards volgens UserConfig.h:
 // UNO R4 Minima/WiFi: MOSI D11, MISO D12, SCK D13; CS volgens configuratie, bijvoorbeeld D10.
@@ -38,6 +37,11 @@
 //   CS -> EXTENDER_MCP23S17_1_CS_PIN uit ConfigMCP23S17.h.
 // VDD, VSS, RESET, adresselectie A0/A1/A2 volgens de echte MCP23S17-print.
 // ConfigMCP23S17.h: EXTENDER_MCP23S17_AANTAL >= 1.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1
+//                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Sturingen/ConfigRelais.h:    #define STURING_RELAIS_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

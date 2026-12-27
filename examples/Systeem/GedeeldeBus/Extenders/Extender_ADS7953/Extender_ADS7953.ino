@@ -25,6 +25,7 @@
 //   src/Configuratie/Extenders/ConfigADS7953.h:  #define EXTENDER_ADS7953_REFERENTIE_MILLIVOLT 2500
 //                                                #define EXTENDER_ADS7953_AANTAL 1
 //                                                #define EXTENDER_ADS7953_1_CS_PIN HardwareResourcePin::NP_D7
+//   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

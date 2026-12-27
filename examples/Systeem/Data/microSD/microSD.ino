@@ -23,6 +23,11 @@
 //   DI   -> D11 (MOSI),
 //   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN),
 //   CD   blijft los.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_MICROSD_SPI
+//                                   #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+//                                   #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -65,11 +70,17 @@ void TestMicroSD() {
     return;
   }
 
+  const char* const geschrevenTekst = "testing 1, 2, 3.";
+  bool geschreven = false;
+  String gelezenTekst;   // na het lezen: de laatste regel van het bestand
+
   File32 myFile = microSD->open("test.txt", O_RDWR | O_CREAT | O_AT_END);
   if (myFile) {
-    myFile.println("testing 1, 2, 3.");
-    myFile.close();
-  } else {
+    geschreven = myFile.println(geschrevenTekst) > 0;
+    geschreven = myFile.close() && geschreven;
+  }
+
+  if (!geschreven) {
     GA_SERIAL.println(F("Schrijven: FOUT"));
     return;
   }
@@ -77,12 +88,17 @@ void TestMicroSD() {
   myFile = microSD->open("test.txt", O_RDONLY);
   if (myFile) {
     while (myFile.available()) {
-      GA_SERIAL.write(myFile.read());
+      gelezenTekst = myFile.readStringUntil('\n');
+      gelezenTekst.trim();
+      GA_SERIAL.println(gelezenTekst);
     }
     myFile.close();
   } else {
     GA_SERIAL.println(F("Lezen: FOUT"));
+    return;
   }
+
+  GA_SERIAL.println(gelezenTekst == geschrevenTekst ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
 }
 
 // Keuze 5: de opslag reserveren, zodat geen andere node ze tegelijk gebruikt.

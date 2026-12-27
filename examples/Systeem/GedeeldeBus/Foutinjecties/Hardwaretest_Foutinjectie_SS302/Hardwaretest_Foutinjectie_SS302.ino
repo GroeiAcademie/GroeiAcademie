@@ -7,6 +7,9 @@
 // Bewezen = de echte FrameWork-melding "_CRITICAL_SS302" verschijnt. Geen melding = NIET BEWEZEN.
 // SIMULATIE: de sketch zet Screen->actief tijdelijk op false; een echte weg naar SS302 bestaat bijna niet.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 // ============================================================================
 
 #include <GroeiAcademie.h>

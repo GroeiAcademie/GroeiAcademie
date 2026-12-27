@@ -55,6 +55,7 @@
 //                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
 //                                                 #define EXTENDER_MCP23017_1_INTA HardwareResourcePin::NP_D2
 //   src/Configuratie/Sensoren/ConfigHCSR04.h:     #define SENSOR_HCSR04_AANTAL 1
+//   src/Configuratie/UserConfig.h:                #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

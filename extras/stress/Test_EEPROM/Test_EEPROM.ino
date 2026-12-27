@@ -13,6 +13,8 @@
 //   SCL          -> SCL,
 //   A0, A1 en A2 -> GND (adres 0x50),
 //   WP           -> GND.
+//
+// Configuratie: geen instellingen nodig.
 // ============================================================================
 #include <SystemConfig.h>
 #include <Wire.h>

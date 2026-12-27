@@ -25,6 +25,7 @@
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
+//   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

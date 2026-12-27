@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-27: uitleg en configuratie van de sketches nagekeken
+
+- `AT24C256.ino` test alleen nog de EEPROM-module. De native EEPROM van het board heeft een eigen sketch: `EEPROM/NATIVE/NATIVE.ino`.
+- `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont `RESULTAAT: OK` of `RESULTAAT: FOUT`.
+- Sketches met de keuze Diagnose vermelden dat `DEBUG` daarvoor aan moet staan.
+- Instellingen die een sketch niet gebruikt, zijn uit het blok `Configuratie:` gehaald.
+- INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
+- De Stimulus-sketches leggen uit wat ze testen. Verkeerde titels en waarschuwingen zijn verbeterd.
+- Testregister: `NATIVE.ino` toegevoegd, de uitleg van `AT24C256.ino` en `microSD.ino` aangepast.
+- `TestLibraryData-v2.0.0.cmd` compileert de test van de native EEPROM met `NATIVE.ino`.
+- Niet gecompileerd en niet op hardware getest.
+
+## 2026-12-27: configuratie bovenaan elke sketch
+
+- Elke sketch noemt bovenaan bij `Configuratie:` alle instellingen die ze nodig heeft, met het bestand waarin ze staan. 185 sketches zijn aangevuld. Heeft een sketch niets nodig, dan staat dat er ook.
+- `INPUT_KANAAL_CONFIG` en `SCREEN_OUTPUT_CONFIG` staan in de voorbeelden zonder haakjes, zoals in `UserConfig.h`.
+- Enkel commentaar, de werking blijft gelijk.
+
 ## 2026-12-27: menu van de sensorsketches
 
 - 205 sketches met een sensor: keuze 3 is nu `Meting (10 seconden)`, keuze 4 `FLASH`, keuze 5 `Geheugen`. De andere keuzes blijven gelijk.

@@ -37,6 +37,12 @@
 // Actieve config: ConfigSG90.h (STURING_SG90_AANTAL >= 1).
 // Serietests 45, 105, 90, 135 graden + start/pauze/hervat/stop.
 // Controleer fysieke hoek, trillingen, stroom en vrije mechanische uitslag.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//                                                #define EXTENDER_PCA9685_1_PWM_FREQUENTIE 50
+//   src/Configuratie/Sturingen/ConfigSG90.h:     #define STURING_SG90_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

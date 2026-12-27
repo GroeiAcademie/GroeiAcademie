@@ -9,6 +9,11 @@
 // Alleen MCP23S17 vereist; ENABLE moet intern actief zijn.
 // Logica- en motorvoeding passend aansluiten; GND gemeenschappelijk.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1
+//                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Sturingen/ConfigL298N.h:     #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

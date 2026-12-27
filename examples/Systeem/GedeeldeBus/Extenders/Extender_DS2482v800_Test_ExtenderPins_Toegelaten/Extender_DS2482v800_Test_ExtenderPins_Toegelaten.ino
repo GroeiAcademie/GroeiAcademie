@@ -11,6 +11,10 @@
 // RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21 (ook Maker/Grove 6).
 // STM32 F401RE Nucleo: SDA=PB9, SCL=PB8 (bestaand FrameWork-boardprofiel).
 // Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigDS2482v800.h:  #define EXTENDER_DS2482_800_AANTAL 1
+//                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
 // ============================================================================
 
 #include <GroeiAcademie.h>

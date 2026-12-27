@@ -6,6 +6,9 @@
 // D5 en D6 moeten op het gekozen board PWM ondersteunen.
 // Bij STOP worden IN1/IN2 LOW; de motorremwerking is anders dan PWM via EN.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigL293D.h:  #define STURING_L293D_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

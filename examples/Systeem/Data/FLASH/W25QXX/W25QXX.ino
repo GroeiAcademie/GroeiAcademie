@@ -11,6 +11,11 @@
 //   GND  -> GND,
 //   CLK  -> D13 (SCK),
 //   DI   -> D11 (MOSI).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_FLASH_SPI
+//                                   #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//                                   #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
 
 #include <GroeiAcademie.h>

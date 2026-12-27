@@ -1,10 +1,16 @@
 // ============================================================================
-// Tool: 
+// Tool: I2C_TotaleDiagnoseAlleDevices
 // ============================================================================
 // Combineert GedeeldeBus-status met een fysieke scan van de I2C-bus.
 // Toont aangemelde, ontbrekende, niet aangemelde en conflicterende devices.
 // Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115.
 // De shieldcomponenten worden voor de diagnose aangemeld via Screen, FsrRfp en Input, op dezelfde manier als in Tik_Enkele_Samen_Instortend_Cocktail.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                                #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
+//   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

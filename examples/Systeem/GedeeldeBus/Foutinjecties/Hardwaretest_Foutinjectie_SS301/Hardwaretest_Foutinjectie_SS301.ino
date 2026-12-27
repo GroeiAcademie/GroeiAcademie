@@ -8,6 +8,12 @@
 // Afzonderlijk opstartscenario: de test loopt bij elke reset. Resultaatsoort: HANDMATIG CONTROLEREN (op het LCD).
 // Bediening: HX1838, toets 1 = uitleg op het LCD.
 // Werkwijze: upload de sketch, trek de USB-kabel uit de pc en voed het board rechtstreeks (USB-lader of eigen voeding); wacht SERIAL_CONNECT_TIMEOUT_MS en lees het LCD. Een reset met de kabel in de pc volstaat niet: de pc houdt de poort open, ook met de Arduino IDE gesloten.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define REDIRECT_SERIAL_CONNECT_TIMEOUT_MS
+//                                   #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                   #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN   (of HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN)
+//                                   #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 // ============================================================================
 
 #include <GroeiAcademie.h>

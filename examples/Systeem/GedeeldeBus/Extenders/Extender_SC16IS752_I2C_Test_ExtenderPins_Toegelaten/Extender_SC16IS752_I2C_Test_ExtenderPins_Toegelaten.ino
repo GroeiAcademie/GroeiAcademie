@@ -36,6 +36,7 @@
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigSC16IS752I2C.h:  #define EXTENDER_SC16IS752_I2C_AANTAL 1
+//                                                     #define I2C_ADDRESS_EXTENDER_SC16IS752_I2C_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

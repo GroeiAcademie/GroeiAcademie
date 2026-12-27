@@ -34,6 +34,7 @@
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_BLUETOOTH_UART
+//                                             #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:  #define SENSOR_DHT11_AANTAL 1   (of SENSOR_DHT22_AANTAL 1, niet beide)
 // ============================================================================
 

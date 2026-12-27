@@ -2,8 +2,9 @@
 // Sensor: MS3625
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de MS3625, met een menu.
+// Let op: werkt alleen op de ESP32-boards en de RP2040. De UNO R4, UNO Q en STM32 F401RE hebben geen bruikbare I2S.
 // ============================================================================
-// Aansluiten (MS3625-module, UNO R4):
+// Aansluiten (MS3625-module, board met I2S):
 //   VDD -> 3,3V,
 //   GND -> GND,
 //   SCK -> D3,
@@ -11,7 +12,7 @@
 //   SD  -> D5,
 //   L/R -> GND (linkerkanaal).
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
+// Aansluiten (FLASH W25-module, board met I2S), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -19,7 +20,7 @@
 //   CLK    -> D13 (SCK),
 //   DI     -> D11 (MOSI).
 //
-// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+// Aansluiten (MicroSD Card Adapter: HW-125, board met I2S), alleen voor keuze 6:
 //   GND    -> GND,
 //   VCC    -> 5V,
 //   MISO   -> D12,
@@ -35,6 +36,7 @@
 // ============================================================================
 // Configuratie:
 //   src/Configuratie/Sensoren/ConfigMS3625.h:  #define SENSOR_MS3625_AANTAL 1
+//   src/Configuratie/UserConfig.h:             #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

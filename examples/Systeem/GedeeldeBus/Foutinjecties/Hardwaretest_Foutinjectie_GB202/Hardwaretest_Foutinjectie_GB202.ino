@@ -6,6 +6,11 @@
 // Opstelling: geen extra hardware
 // Bewezen = de echte FrameWork-melding "_CRITICAL_GB202" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_FOUTINJECTIE 1
+//                                                #define DEBUG
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

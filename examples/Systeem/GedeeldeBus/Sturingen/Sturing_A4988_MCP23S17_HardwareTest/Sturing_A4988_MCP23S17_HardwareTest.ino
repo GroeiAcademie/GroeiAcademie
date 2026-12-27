@@ -8,6 +8,11 @@
 // Fysieke test pas na 1 + Enter; STOP voorkomt nieuwe stappen en zet ENABLE HIGH.
 // STEP-pulsen via een Extender zijn beperkt door de werkelijke I2C/SPI-buslatentie.
 // Stel STURING_A4988_AANTAL en EXTENDER_MCP23S17_AANTAL minstens op 1.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1
+//                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Sturingen/ConfigA4988.h:     #define STURING_A4988_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

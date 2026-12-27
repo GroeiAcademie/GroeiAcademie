@@ -69,6 +69,7 @@
 //                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D9
 //   src/Configuratie/Sensoren/ConfigPIEZO.h:      #define SENSOR_PIEZO_AANTAL 1
 //   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                 #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

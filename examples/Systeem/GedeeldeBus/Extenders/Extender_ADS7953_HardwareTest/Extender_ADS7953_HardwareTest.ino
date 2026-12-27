@@ -2,7 +2,6 @@
 // Extender: ADS7953, begeleide hardwaretest (SPI)
 // ============================================================================
 // Doel: echte activering (CH0/CH1-kanaaltags) en analoge metingen controleren.
-// Configuratie: EXTENDER_ADS7953_AANTAL=1 en EXTENDER_ADS7953_1_CS_PIN
 // in de bestaande actieve configuratie. DATA_LAYER_CONFIG=DATA_TYPE_NONE.
 // SPI: DIN/SDI -> MOSI; DOUT/SDO -> MISO; SCLK -> SCK; CS volgens ConfigADS7953.h.
 // Verbind de correcte +VA, +VBD, REF en GND volgens het werkelijke modulebord.
@@ -13,6 +12,11 @@
 // Negatieve proef: voeding UIT, MISO losmaken, inschakelen en START herhalen.
 // Verwacht: activeren FOUT. Ook CS-verkeerd kan afzonderlijk worden beproefd.
 // Nooit bedrading veranderen terwijl de voeding aan staat.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define DATA_LAYER_CONFIG DATA_TYPE_NONE
+//   src/Configuratie/Extenders/ConfigADS7953.h:  #define EXTENDER_ADS7953_AANTAL 1
+//                                                #define EXTENDER_ADS7953_1_CS_PIN HardwareResourcePin::NP_D7
 // ============================================================================
 
 #include <GroeiAcademie.h>

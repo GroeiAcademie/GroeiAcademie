@@ -12,6 +12,8 @@
 //   GND  -> GND,
 //   CLK  -> D13 (SCK),
 //   DI   -> D11 (MOSI).
+//
+// Configuratie: geen instellingen nodig.
 // ============================================================================
 
 #include <SystemConfig.h>

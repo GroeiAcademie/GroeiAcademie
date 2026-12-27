@@ -56,6 +56,7 @@
 //                                                     #define EXTENDER_ADS1115_DATARATE 4
 //   src/Configuratie/Sensoren/ConfigBioAmpEXGPill.h:  #define SENSOR_BIOAMPEXGPILL_AANTAL 1
 //                                                     #define SENSOR_BIOAMPEXGPILL_MEETMETHODE BIOAMPEXGPILL_MEETMETHODE_ECG
+//   src/Configuratie/UserConfig.h:                    #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

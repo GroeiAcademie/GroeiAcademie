@@ -30,6 +30,11 @@
 // I2C: SDA, SCL, VCC op correcte Extender-logica, GND gemeenschappelijk.
 // ConfigPCF8574.h: EXTENDER_PCF8574_AANTAL >= 1.
 // Deze .ino doet enkel componentaanmaak: geen motorbeweging.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8574_1 0x20
+//   src/Configuratie/Sturingen/ConfigULN2003.h:  #define STURING_ULN2003_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

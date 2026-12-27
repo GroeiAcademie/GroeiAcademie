@@ -34,6 +34,7 @@
 //                                                    #define EXTENDER_MAX14830_I2C_AANTAL 1
 //                                                    #define I2C_ADDRESS_EXTENDER_MAX14830_I2C_1 0x6C
 //   src/Configuratie/UserConfig.h:                   #define GEDEELDE_BUS_MIXED_PINS 1
+//                                                    #define DEBUG   (alleen voor de keuze Diagnose)
 //   GEDEELDE_BUS_MIXED_PINS is alleen nodig voor de test van de digitale pinnen.
 // ============================================================================
 

@@ -30,6 +30,11 @@
 // mappingTestMenu[] hieronder bevat, per KEYPAD_TYPE, de volledige set opschriften die dat type kan opleveren, elk gekoppeld aan zijn eigen, herkenbare functie. 
 // Zo toont het display precies welke fysieke toets herkend werd, niet enkel dat er "een" toets herkend werd.
 // Voor INPUT_TYPE_HX1838, zie InputkanalenHX1838.ino.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                   #define KEYPAD_TYPE KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4   (of een ander type uit de lijst hierboven)
+//                                   #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_SERIAL   (of een ander schermtype)
 // ============================================================================
 
 #include <GroeiAcademie.h>

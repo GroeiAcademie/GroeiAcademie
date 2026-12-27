@@ -34,6 +34,11 @@
 // Hardwaretest: REC, PLAYE, PLAYL en FT in Serial handmatig doorlopen.
 // Hoorbare opname/afspelen en directe microfoon-doorvoer fysiek beoordelen.
 // STOP kan een al gestarte synchrone opname van 5 s niet onderbreken.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
+//   src/Configuratie/Sturingen/ConfigRelais.h:    #define STURING_RELAIS_AANTAL 4
 // ============================================================================
 
 #include <GroeiAcademie.h>

@@ -32,6 +32,11 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigRGBLED.h,
 //   STURING_RGBLED_AANTAL >= 1.
 // Na START R/G/B met waarden 0..4095 instellen; controleer kleur en UIT.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//   src/Configuratie/Sturingen/ConfigRGBLED.h:   #define STURING_RGBLED_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

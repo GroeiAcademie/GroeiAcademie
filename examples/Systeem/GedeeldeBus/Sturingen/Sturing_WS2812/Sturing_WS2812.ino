@@ -29,6 +29,9 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigWS2812.h,
 //   STURING_WS2812_AANTAL >= 1.
 // Gebruik de bestaande interactieve sketch voor spiraalcommando's.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigWS2812.h:  #define STURING_WS2812_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

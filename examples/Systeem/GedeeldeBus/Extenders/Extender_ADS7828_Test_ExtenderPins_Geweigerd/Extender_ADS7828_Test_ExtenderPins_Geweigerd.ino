@@ -14,6 +14,10 @@
 // Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
 // Bij een analoge sensor is dit de bus van de ADC-Extender, NIET een I2C-aansluiting op de sensor zelf.
 // Sluit de analoge sensoruitgang op het in de code/configuratie gebruikte ADC-kanaal aan.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigADS7828.h:  #define EXTENDER_ADS7828_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_ADS7828_1 0x48
 // ============================================================================
 
 #include <GroeiAcademie.h>

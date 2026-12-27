@@ -44,6 +44,11 @@
 // MCP23S17 VDD/GND, RESET en adresselectie volgens de print.
 // MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
 // Extenderconfig: src/Configuratie/Extenders/ConfigMCP23S17.h, echt adres/CS.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1
+//                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Sturingen/ConfigULN2003.h:   #define STURING_ULN2003_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

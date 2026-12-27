@@ -13,6 +13,12 @@
 // STM32 F401RE Nucleo: MOSI=PA7, MISO=PA6, SCK=PA5 (FrameWork-profiel).
 // Module-VCC en GND volgens het gebruikte bord; SPI-niveaus en eventuele levelshifting controleren.
 // CS-keuze in deze sketch: EXTENDER_MAX14830_SPI_1_CS_PIN.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMAX14830SPI.h:  #define EXTENDER_MAX14830_SPI_AANTAL 1
+//                                                    #define EXTENDER_MAX14830_BRONKLOK_HZ 3686400
+//                                                    #define EXTENDER_MAX14830_BRONKLOK_KRISTAL 1
+//                                                    #define EXTENDER_MAX14830_SPI_1_CS_PIN HardwareResourcePin::NP_D9
 // ============================================================================
 
 #include <GroeiAcademie.h>

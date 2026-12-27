@@ -48,6 +48,7 @@
 //                                                    #define EXTENDER_MAX14830_SPI_1_CS_PIN HardwareResourcePin::NP_D9
 //   src/Configuratie/Sensoren/ConfigOT3686.h:        #define SENSOR_OT3686_AANTAL 1
 //   3686400 is een voorbeeld: zet hier de frequentie van het kristal op jouw module.
+//   src/Configuratie/UserConfig.h:                   #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

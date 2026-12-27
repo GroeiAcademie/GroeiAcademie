@@ -26,6 +26,9 @@
 // Actieve configuratie: src/Configuratie/Sturingen/ConfigWS2812.h,
 //   STURING_WS2812_AANTAL >= 1.
 // Na START: PX x y r g b, H, R, K, D en X via Serial invoeren.
+//
+// Configuratie:
+//   src/Configuratie/Sturingen/ConfigWS2812.h:  #define STURING_WS2812_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

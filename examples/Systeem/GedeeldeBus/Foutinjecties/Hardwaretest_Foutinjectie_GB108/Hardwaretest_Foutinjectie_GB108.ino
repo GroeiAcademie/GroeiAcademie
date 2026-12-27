@@ -6,6 +6,9 @@
 // Opstelling: geen extra hardware
 // Bewezen = de echte FrameWork-melding "_FATAL_GB108" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren, toets 3 = PixelScreen zonder DC.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_PIXELS   (alleen voor toets 3)
 // ============================================================================
 
 #include <GroeiAcademie.h>

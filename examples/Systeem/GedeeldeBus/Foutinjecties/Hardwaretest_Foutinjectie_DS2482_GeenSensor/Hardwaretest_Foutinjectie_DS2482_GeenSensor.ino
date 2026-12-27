@@ -4,6 +4,11 @@
 // Negatieve One-Wire-contracttest: DS2482-800 is aangesloten, maar het
 // opgegeven 1-Wire-channel heeft GEEN DS18B20. Verwijder de DS18B20 voor setup.
 // Verwacht: bridge actief, DS18B20::Activeren() geeft false.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigDS2482v800.h:  #define EXTENDER_DS2482_800_AANTAL 1
+//                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
+//   src/Configuratie/Sensoren/ConfigDS18B20.h:      #define SENSOR_DS18B20_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

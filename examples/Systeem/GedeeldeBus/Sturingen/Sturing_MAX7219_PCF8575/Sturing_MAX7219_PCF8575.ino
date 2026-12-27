@@ -7,6 +7,11 @@
 // MAX7219 module VCC volgens datasheet; logica-HIGH van Extender controleren.
 // FC16_HW blijft voorlopig: definitief hardwaretype met MD_MAX72xx_HW_Mapper vaststellen.
 // Fysieke LED-matrix tests via Serial, inclusief spiraal en intensiteit.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8575_1 0x20
+//   src/Configuratie/Sturingen/ConfigMAX7219.h:  #define STURING_MAX7219_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

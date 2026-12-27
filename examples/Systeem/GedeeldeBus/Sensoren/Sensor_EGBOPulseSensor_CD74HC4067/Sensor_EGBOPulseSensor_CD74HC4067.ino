@@ -2,6 +2,7 @@
 // Sensor: EGBO Pulse Sensor via CD74HC4067
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de EGBO Pulse Sensor, met een menu.
+// Biosignalen: nooit op een persoon testen zonder geschikte elektrische isolatie/veiligheidscontrole.
 // ============================================================================
 // Aansluiten (EGBO Pulse Sensor-module, UNO R4):
 //   + -> 5V,
@@ -50,6 +51,7 @@
 //                                                       #define EXTENDER_CD74HC4067_1_S3 HardwareResourcePin::NP_D9
 //                                                       #define EXTENDER_CD74HC4067_1_Z HardwareResourcePin::NP_A0
 //   src/Configuratie/Sensoren/ConfigEGBOPulseSensor.h:  #define SENSOR_EGBOPULSESENSOR_AANTAL 1
+//   src/Configuratie/UserConfig.h:                      #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10

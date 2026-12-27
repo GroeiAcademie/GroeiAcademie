@@ -6,6 +6,10 @@
 // Opstelling: de gewone invoeropstelling
 // Bewezen = de echte FrameWork-melding "_CRITICAL_IN201" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define GEDEELDE_BUS_FOUTINJECTIE 1
+//                                   #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838   (of INPUT_TYPE_PCF8574)
 // ============================================================================
 
 #include <GroeiAcademie.h>

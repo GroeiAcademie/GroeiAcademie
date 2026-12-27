@@ -38,6 +38,11 @@
 //   en ConfigPCA9685.h (EXTENDER_PCA9685_AANTAL >= 1).
 // Na Serial-bevestiging telkens vooruit, achteruit, pauze/hervat en
 //   verandering van draairichting/snelheid fysiek beoordelen.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//   src/Configuratie/Sturingen/ConfigL298N.h:    #define STURING_L298N_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

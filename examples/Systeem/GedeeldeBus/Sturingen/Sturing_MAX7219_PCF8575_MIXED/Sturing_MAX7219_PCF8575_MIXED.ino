@@ -7,6 +7,12 @@
 // GND gemeenschappelijk; logica-HIGH van de Extender controleren.
 // FC16_HW is voorlopig en moet fysiek met officiële Mapper bevestigd worden.
 // MCP23S17 als CS op dezelfde hardware-SPI-bus is hier UITGESLOTEN.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_MIXED_PINS 1
+//   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1
+//                                                #define I2C_ADDRESS_EXTENDER_PCF8575_1 0x20
+//   src/Configuratie/Sturingen/ConfigMAX7219.h:  #define STURING_MAX7219_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>

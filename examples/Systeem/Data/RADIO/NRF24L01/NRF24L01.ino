@@ -27,6 +27,7 @@
 //   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_RADIO_SPI
 //   src/Configuratie/UserConfig.h:            #define DATA_LAYER_RADIO_SPI_1_CS_PIN HardwareResourcePin::NP_D6
 //   src/Configuratie/UserConfig.h:            #define DATA_LAYER_RADIO_SPI_1_CE_PIN HardwareResourcePin::NP_D5
+//                                             #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:  #define SENSOR_DHT11_AANTAL 1   (of SENSOR_DHT22_AANTAL 1, niet beide)
 // ============================================================================
 

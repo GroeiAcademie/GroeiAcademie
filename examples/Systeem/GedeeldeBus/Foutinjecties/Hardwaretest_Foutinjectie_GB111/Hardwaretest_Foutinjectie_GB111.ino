@@ -6,6 +6,9 @@
 // Opstelling: geen extra hardware
 // Bewezen = de echte FrameWork-melding "_FATAL_GB111" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+//
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1   (niet nodig met INPUT_TYPE_PCF8574 in INPUT_KANAAL_CONFIG)
 // ============================================================================
 
 #include <GroeiAcademie.h>

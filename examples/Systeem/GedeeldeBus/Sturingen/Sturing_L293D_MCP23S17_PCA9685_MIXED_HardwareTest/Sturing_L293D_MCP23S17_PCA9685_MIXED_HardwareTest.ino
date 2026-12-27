@@ -7,6 +7,14 @@
 // GEDEELDE_BUS_MIXED_PINS 1 instellen in UserConfig.h.
 // L293D motoruitgangen en motorvoeding extern; GND gemeenschappelijk.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1
+//   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1
+//                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Extenders/ConfigPCA9685.h:   #define EXTENDER_PCA9685_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_PCA9685_1 0x40
+//   src/Configuratie/Sturingen/ConfigL293D.h:     #define STURING_L293D_AANTAL 1
 // ============================================================================
 
 #include <GroeiAcademie.h>
