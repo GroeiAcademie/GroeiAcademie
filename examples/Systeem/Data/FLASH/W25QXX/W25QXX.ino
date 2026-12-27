@@ -1,5 +1,5 @@
 // ============================================================================
-// Data: FLASH
+// Data: FLASH, met de module W25QXX
 // ============================================================================
 // Basis-lifecycletest voor Data FLASH SPI.
 // Test alle fases, wissen, schrijven, lezen, reserveren en de opname van Data FLASH SPI, met een menu.
@@ -100,7 +100,7 @@ void TestReservation() {
   ToonResultaat(F("RESULTAAT reserveren"), reserved && owner && access && released);
 }
 
-// Keuze 4: de opname starten en stoppen. Metingen opnemen en teruglezen: FLASH_StartStopRead.ino.
+// Keuze 4: de opname starten en stoppen. Metingen opnemen en teruglezen: W25QXX_StartStopRead.ino.
 void TestStreaming() {
   // StreamingStart() zoekt de eerste vrije plaats op de hele chip: dat kan lang duren.
   GA_SERIAL.println(F("FLASH: vrije plaats zoeken, even wachten..."));
@@ -167,7 +167,7 @@ void setup() {
   while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
   #endif
 
-  GA_SERIAL.println(F("TEST: FLASH"));
+  GA_SERIAL.println(F("TEST: W25QXX"));
 
 #ifdef DATA_LAYER_FLASH_SPI_1_CS_EXTENDER
 #if EXTENDER_PCF8574_AANTAL > 0

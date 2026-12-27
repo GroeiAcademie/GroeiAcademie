@@ -1,5 +1,5 @@
 // ============================================================================
-// Data: FLASH, starten, stoppen, opnieuw starten en teruglezen
+// Data: FLASH, met de module W25QXX: starten, stoppen, opnieuw starten en teruglezen
 // ============================================================================
 // Test de volledige opnameketen van de FLASH in één sketch.
 // Stap 1: StreamingStart(), metingen, StreamingStop(), de laatste meting teruglezen met StreamingRead().
@@ -223,7 +223,7 @@ void setup() {
   while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
   #endif
 
-  GA_SERIAL.println(F("TEST: FLASH_StartStopRead"));
+  GA_SERIAL.println(F("TEST: W25QXX_StartStopRead"));
 
   if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_TYPE_FLASH_SPI);
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);

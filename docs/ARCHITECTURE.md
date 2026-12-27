@@ -354,12 +354,19 @@ GroeiAcademie/
 ├── examples/
 │   ├── Systeem/
 │   │   ├── Data/
+│   │   │   ├── BLUETOOTH/
+│   │   │   │   └── HC05/
 │   │   │   ├── EEPROM/
+│   │   │   │   └── AT24C256/
 │   │   │   ├── FLASH/
+│   │   │   │   ├── W25QXX/
+│   │   │   │   └── W25QXX_StartStopRead/
 │   │   │   ├── FRAM/
-│   │   │   ├── HC05/
+│   │   │   │   └── MB85RC256V/
 │   │   │   ├── microSD/
-│   │   │   └── NRF24L01/
+│   │   │   │   └── microSD_StartStopRead/
+│   │   │   └── RADIO/
+│   │   │       └── NRF24L01/
 │   │   ├── GedeeldeBus/
 │   │   │   ├── Extenders/
 │   │   │   │   ├── Extender_ADS1115/

@@ -358,9 +358,9 @@ Sensor_FsrRfp_MICROSD.ino
 De gewone media-validatietests maken `Data` aan en gebruiken daarna het door `Data` aangemaakte concrete child-object. Ze maken hetzelfde medium niet nogmaals aan.
 
 ```text
-examples/Systeem/Data/EEPROM/EEPROM.ino      (EEPROM I2C en/of EEPROM NATIVE)
-examples/Systeem/Data/FLASH/FLASH.ino
-examples/Systeem/Data/FRAM/FRAM.ino
+examples/Systeem/Data/EEPROM/AT24C256/AT24C256.ino      (EEPROM I2C en/of EEPROM NATIVE)
+examples/Systeem/Data/FLASH/W25QXX/W25QXX.ino
+examples/Systeem/Data/FRAM/MB85RC256V/MB85RC256V.ino
 examples/Systeem/Data/microSD/microSD.ino
 ```
 
@@ -419,11 +419,11 @@ Voor opslag die geen gegevensverlies mag tolereren: CS via een directe geschikte
 - **Uitgeschakelde microSD bij `RecordingStop()`:** geen `sync()` of `close()`, want die schrijven naar de kaart. Het bestandsobject wordt alleen in het geheugen losgelaten, en `RecordingStop()` geeft false. In "SdFat - Adafruit Fork" 2.3.103 doet die toewijzing geen kaarttoegang.
 - **Opnieuw starten na `RecordingStop()`:** `StreamingStart()` start de microSD-opname opnieuw als de streaming via een ander medium nog actief is. `StreamingStop()` beëindigt ook een lopende microSD-opname.
 - **microSD met CS via een Extender:** mislukt het schakelen van de CS twee keer na elkaar, dan zet de library de kaart uit (`actief` false). Data schrijft er dan niet meer naar. Een SPI-component heeft geen herstelpad: de kaart blijft uit tot een herstart. De SPI-overdracht die al liep, kan niemand stoppen.
-- **Testvoorbeelden:** `examples/Systeem/Data/FLASH/FLASH_StartStopRead` en `examples/Systeem/Data/microSD/microSD_StartStopRead` doen starten, stoppen, opnieuw starten en teruglezen na elkaar.
+- **Testvoorbeelden:** `examples/Systeem/Data/FLASH/W25QXX_StartStopRead` en `examples/Systeem/Data/microSD/microSD_StartStopRead` doen starten, stoppen, opnieuw starten en teruglezen na elkaar.
 
 ### HC-05-aansluitingen
 
-- Het voorbeeld `examples/Systeem/Data/HC05/` gebruikt `GA_SENSOR_SERIAL` en zijn pinnen, dezelfde UART als de sensoren met een seriële poort. Het voorbeeld heeft boardafhankelijke UART-instellingen.
+- Het voorbeeld `examples/Systeem/Data/BLUETOOTH/HC05/` gebruikt `GA_SENSOR_SERIAL` en zijn pinnen, dezelfde UART als de sensoren met een seriële poort. Het voorbeeld heeft boardafhankelijke UART-instellingen.
 - HC-05 TXD gaat naar `GA_SENSOR_SERIAL_PIN_RX`, HC-05 RXD naar `GA_SENSOR_SERIAL_PIN_TX`:
   - UNO R4, UNO Q, ESP32-S3 Ardi-32 en RP2040: D0 (RX) en D1 (TX);
   - ESP32 D1 R32 en ESP32-S3 DEV: D2 (RX) en D3 (TX), want D0 en D1 dragen `GA_SERIAL`;
@@ -443,7 +443,7 @@ Voor opslag die geen gegevensverlies mag tolereren: CS via een directe geschikte
 - **Wat true nu betekent:** true betekent dat elke write van deze opname lukte, en dat alle open opnamebestanden met `sync()` weggeschreven en daarna gesloten zijn. Wat de kaart fysiek bewaard heeft, bewijst alleen een hardwaretest.
 - **`RecordingStop()` en `close()`:** valt de CS uit tijdens `sync()`, dan volgt geen `close()` meer. Bestaat het kaartobject niet meer, dan volgen geen `sync()` en geen `close()`. In beide gevallen wordt het bestandsobject alleen in het geheugen losgelaten, en `RecordingStop()` geeft false.
 - **microSD met CS via een Extender, fout tijdens de start:** mislukt de CS twee keer na elkaar tijdens `SdFat32::begin()`, dan mislukt de activering, ook als `begin()` true gaf (`chipSelectWriteFailed`). Een CS-lijn die fysiek vastzit, herstelt geen software; dat blijft een hardwaretest.
-- **De voorbeelden `FLASH_StartStopRead` en `microSD_StartStopRead`:**
+- **De voorbeelden `W25QXX_StartStopRead` en `microSD_StartStopRead`:**
   - "RESULTAAT: OK" verschijnt alleen als elke meting lukte en elke teruglezing via Data de laatste meting teruggaf.
   - Bij de FLASH kan een teruggelezen record na een mislukte flush ook uit de buffer in RAM komen.
   - Geeft de sensor in de twee opnames dezelfde waarde, dan bewijst de laatste teruglezing niet dat de tweede opname nieuw is.
@@ -467,7 +467,7 @@ Voor opslag die geen gegevensverlies mag tolereren: CS via een directe geschikte
   - een gestarte chip uitvalt, gezien bij een nieuw record of bij `StreamingStop()`. Een tijdelijke uitval die herstelt zonder dat de software ze waarneemt, valt hier niet onder; de vlag garandeert dus geen detectie van iedere fysieke uitval.
 - **Wanneer de vlag terug false wordt:** bij `StreamingStart()` die een nieuwe streaming begint vanuit `streamingActief == false`. Een nieuwe poging terwijl de streaming via een ander medium al actief is, wist de eerdere fout niet: er kunnen records ontbreken.
 - **Wat false betekent:** er werd geen schrijffout en geen mislukte start vastgesteld. Dat bewijst geen duurzame opslag na een herstart.
-- **`FLASH_StartStopRead`** meldt "OK" alleen als:
+- **`W25QXX_StartStopRead`** meldt "OK" alleen als:
   - de chip startte (`flashStreamingStarted[0]`);
   - er na elke stop geen schrijffout was;
   - elke teruglezing de laatste meting gaf.

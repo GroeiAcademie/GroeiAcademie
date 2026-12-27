@@ -318,7 +318,7 @@ De definitieve releaseresultaten worden bijgehouden in `extras/TESTRESULTATEN.md
 
 ### Testregistraties
 
-- `TestLibraryData-v2.0.0.cmd`: `FLASH_StartStopRead` en `microSD_StartStopRead` (starten, stoppen, opnieuw starten en teruglezen), en HC-05 nu op alle boards via `GA_SENSOR_SERIAL`.
+- `TestLibraryData-v2.0.0.cmd`: `W25QXX_StartStopRead` en `microSD_StartStopRead` (starten, stoppen, opnieuw starten en teruglezen), en HC-05 nu op alle boards via `GA_SENSOR_SERIAL`.
 - `TestLibraryGedeeldeBus-v2.0.0.cmd`: `Scenario2_Simultaan`, `Scenario3_Ineenstortend` en `Scenario4_Cocktail` (Stimulus), elk met `INPUT_TYPE_NONE`, zoals `Scenario1_EnkelTik`.
 - `TestLibraryDependency.cmd` vermeldt nu PCF8574 0.4.5 als minimumversie; de versie zelf nakijken blijft handwerk.
 

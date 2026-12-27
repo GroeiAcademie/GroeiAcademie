@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27: voorbeelden van Data per medium en chip
+
+- `examples/Systeem/Data`: een map per medium, met daarin de sketch met de naam van de chip.
+- `EEPROM.ino` heet nu `EEPROM/AT24C256/AT24C256.ino`, `FLASH.ino` nu `FLASH/W25QXX/W25QXX.ino`, `FLASH_StartStopRead.ino` nu `FLASH/W25QXX_StartStopRead/W25QXX_StartStopRead.ino` en `FRAM.ino` nu `FRAM/MB85RC256V/MB85RC256V.ino`.
+- `HC05.ino` staat nu in `BLUETOOTH/HC05/` en `NRF24L01.ino` in `RADIO/NRF24L01/`. `microSD.ino` en `microSD_StartStopRead.ino` blijven gelijk.
+- De werking van de sketches blijft gelijk. Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-27: RADIO en BLUETOOTH
 
 - NRF24L01 heet als medium voortaan RADIO: `DATA_TYPE_RADIO_SPI`, `DATA_LAYER_RADIO_SPI_...`, `DataRADIOviaSPI`, `RADIOviaSPI`, `DATA_RADIO`, `RADIO.h/.cpp`. De werking blijft gelijk. Pas eigen instellingen in `UserConfig.h` aan.

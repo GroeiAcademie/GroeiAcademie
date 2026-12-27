@@ -41,7 +41,7 @@ Waarschuwing microSD-modules: sommige modules laten de MISO-lijn nooit los, ook 
 
 ### Data FRAM I2C
 
-De Data-laag ondersteunt `DATA_TYPE_FRAM_I2C` via Rob Tillaart `FRAM_I2C`. De eerste concrete ondersteunde chip is Fujitsu `MB85RC256V` (32 KB), standaard I2C-adres `0x50`. `examples/Systeem/Data/FRAM/FRAM.ino` controleert de Data/GedeeldeBus-lifecycle, capaciteit en byte-toegang. `extras/stress/Test_FRAM/Test_FRAM.ino` voert de 1000 write/read/verify-cycli uit. Dit is een beschikbare hardwaretest; een bord/chipcombinatie wordt pas als hardwarematig bevestigd beschouwd nadat deze test op echte hardware is uitgevoerd.
+De Data-laag ondersteunt `DATA_TYPE_FRAM_I2C` via Rob Tillaart `FRAM_I2C`. De eerste concrete ondersteunde chip is Fujitsu `MB85RC256V` (32 KB), standaard I2C-adres `0x50`. `examples/Systeem/Data/FRAM/MB85RC256V/MB85RC256V.ino` controleert de Data/GedeeldeBus-lifecycle, capaciteit en byte-toegang. `extras/stress/Test_FRAM/Test_FRAM.ino` voert de 1000 write/read/verify-cycli uit. Dit is een beschikbare hardwaretest; een bord/chipcombinatie wordt pas als hardwarematig bevestigd beschouwd nadat deze test op echte hardware is uitgevoerd.
 
 ### HX1838-validatie
 
@@ -279,7 +279,7 @@ Controleer het werkelijke I2C-adres van de module. Veelvoorkomende adressen zijn
 
 De Data-laag bevat een I2C-FRAM-route via Rob Tillaart `FRAM_I2C`. De huidige referentie is de Fujitsu MB85RC256V van 32 KB met standaardadres `0x50`. De libraryclass is `FRAM`.
 
-De compiletest staat in `examples/Systeem/Data/FRAM/FRAM.ino`. De hardware-stresstest staat in `extras/stress/Test_FRAM/Test_FRAM.ino`. Hardwareondersteuning wordt pas bevestigd nadat deze route op de betrokken Arduino Uno R3-vormfactorborden met echte FRAM-hardware is uitgevoerd en vastgelegd.
+De compiletest staat in `examples/Systeem/Data/FRAM/MB85RC256V/MB85RC256V.ino`. De hardware-stresstest staat in `extras/stress/Test_FRAM/Test_FRAM.ino`. Hardwareondersteuning wordt pas bevestigd nadat deze route op de betrokken Arduino Uno R3-vormfactorborden met echte FRAM-hardware is uitgevoerd en vastgelegd.
 
 ### PixelScreen
 
