@@ -30,6 +30,7 @@
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_FLASH_SPI
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//   src/Configuratie/Sensoren/ConfigFsrRfp.h:  #define FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8   (alleen voor keuze 4)
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -136,7 +137,7 @@ void TestDataFLASH() {
 
 // Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
-#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE && FSR_RFP_CHANNEL_1_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 > 0
   if (Data == nullptr) {
     GA_SERIAL.println(F("Data: niet actief"));
     return;
@@ -166,6 +167,8 @@ void TestDataDirect() {
   }
 
   ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#elif (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  GA_SERIAL.println(F("RESULTAAT Geheugen: NIET GETEST, zet FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 op 8 in src/Configuratie/Sensoren/ConfigFsrRfp.h"));
 #else
   GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
 #endif

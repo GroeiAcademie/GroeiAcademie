@@ -39,7 +39,7 @@
 //   INTB         blijft los,
 //   GPA0         -> DO van de PIEZO.
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -69,7 +69,7 @@
 //                                                 #define EXTENDER_MCP23S17_1_CS_PIN HardwareResourcePin::NP_D9
 //   src/Configuratie/Sensoren/ConfigPIEZO.h:      #define SENSOR_PIEZO_AANTAL 1
 //   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1
-//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
@@ -131,14 +131,14 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
-  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
-  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("3 = Meting (10 seconden)"));
+  GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
   GA_SERIAL.println(F("7 = Afmelden"));
 }
 
-// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+// De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
 void ShowMeasurements() {
   // Hulppin(nen) via de tweede Extender.
   {
@@ -170,7 +170,7 @@ bool ReadOneMeasurement() {
   return sensor->RawAnalogRead(waarde);
 }
 
-// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+// Keuze 3: 10 seconden meten, daarna alle meetfuncties.
 void TestMeasurement() {
   GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
   const unsigned long showStartMS = millis();
@@ -227,7 +227,7 @@ void TestMeasurement() {
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 
-// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+// Keuze 5: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
 #if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
   if (Data == nullptr) {
@@ -255,7 +255,7 @@ void TestDataDirect() {
 #endif
 }
 
-// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+// Keuze 4: opnemen op FLASH, stoppen en de laatste meting teruglezen.
 void TestDataFLASH() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
@@ -459,9 +459,9 @@ void loop() {
     switch (choice) {
       case '1': ShowConnectedStorage(); ShowHelp(); break;
       case '2': TestDiagnose(); break;
-      case '3': TestDataFLASH(); break;
-      case '4': TestDataDirect(); break;
-      case '5': TestMeasurement(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestDataFLASH(); break;
+      case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
       case '7': TestAfmelden(); break;
       default: break;

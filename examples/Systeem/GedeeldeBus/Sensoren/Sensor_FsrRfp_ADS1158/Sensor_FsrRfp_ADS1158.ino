@@ -33,7 +33,7 @@
 //   AIN2   -> sensor 3,
 //   AIN3   -> sensor 4.
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -60,7 +60,8 @@
 //                                                #define EXTENDER_ADS1158_AANTAL 1
 //                                                #define EXTENDER_ADS1158_1_CS_PIN HardwareResourcePin::NP_D7
 //   src/Configuratie/Sensoren/ConfigFsrRfp.h:    #define FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 4
-//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//                                                #define FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8   (alleen voor keuze 5)
+//   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
@@ -104,14 +105,14 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
-  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
-  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("3 = Meting (10 seconden)"));
+  GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
   GA_SERIAL.println(F("7 = Afmelden"));
 }
 
-// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+// De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
 void ShowMeasurements() {
   for (uint8_t sensorNummer = 0; sensorNummer < FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1; sensorNummer++) {
     int32_t waarde = 0;
@@ -131,7 +132,7 @@ bool ReadOneMeasurement() {
   return sensor->RawAnalogRead(sensor->sensorPin[0], waarde);
 }
 
-// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+// Keuze 3: 10 seconden meten, daarna alle meetfuncties.
 void TestMeasurement() {
   GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
   const unsigned long showStartMS = millis();
@@ -182,9 +183,9 @@ void TestMeasurement() {
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 
-// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+// Keuze 5: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
-#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE && FSR_RFP_CHANNEL_1_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 > 0
   if (Data == nullptr) {
     GA_SERIAL.println(F("Data: niet actief"));
     return;
@@ -214,12 +215,14 @@ void TestDataDirect() {
   }
 
   ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#elif (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  GA_SERIAL.println(F("RESULTAAT Geheugen: NIET GETEST, zet FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 op 8 in src/Configuratie/Sensoren/ConfigFsrRfp.h"));
 #else
   GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
 #endif
 }
 
-// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+// Keuze 4: opnemen op FLASH, stoppen en de laatste meting teruglezen.
 void TestDataFLASH() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
@@ -400,9 +403,9 @@ void loop() {
     switch (choice) {
       case '1': ShowConnectedStorage(); ShowHelp(); break;
       case '2': TestDiagnose(); break;
-      case '3': TestDataFLASH(); break;
-      case '4': TestDataDirect(); break;
-      case '5': TestMeasurement(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestDataFLASH(); break;
+      case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
       case '7': TestAfmelden(); break;
       default: break;

@@ -25,7 +25,7 @@
 //   A2     blijft los,
 //   A3     blijft los.
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -48,7 +48,7 @@
 //   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
 //   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
-// MOSI, MISO en SCK op andere boards, alleen voor keuze 3 en 6:
+// MOSI, MISO en SCK op andere boards, alleen voor keuze 4 en 6:
 //   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
 //   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
 //   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
@@ -58,7 +58,7 @@
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
 //   src/Configuratie/Sensoren/ConfigAD8232.h:    #define SENSOR_AD8232_AANTAL 1
-//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
@@ -101,21 +101,21 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
-  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
-  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("3 = Meting (10 seconden)"));
+  GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
   GA_SERIAL.println(F("7 = Afmelden"));
 }
 
-// Keuze 5: alle meetfuncties.
+// Keuze 3: alle meetfuncties.
 void TestMeasurement() {
   bool electrodesOff = false;
   bool gelukt = sensorAD8232->ReadElectrodesOff(electrodesOff);
   ToonResultaat(F("ReadElectrodesOff"), gelukt);
 
   if (electrodesOff) {
-    GA_SERIAL.println(F("Elektrode los: er wordt niet gemeten. Verbind de elektroden en druk opnieuw op 5."));
+    GA_SERIAL.println(F("Elektrode los: er wordt niet gemeten. Verbind de elektroden en druk opnieuw op 3."));
     return;
   }
 
@@ -183,7 +183,7 @@ void TestMeasurement() {
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 
-// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+// Keuze 5: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
 #if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
   if (Data == nullptr) {
@@ -211,7 +211,7 @@ void TestDataDirect() {
   GA_SERIAL.print(F("ReadQueueOrStackFloat, hartslag (BPM): "));
 
   if (isnan(beatsPerMinute)) {
-    GA_SERIAL.println(F("nog geen hartslag gemeten, doe eerst keuze 5"));
+    GA_SERIAL.println(F("nog geen hartslag gemeten, doe eerst keuze 3"));
   } else {
     GA_SERIAL.println(beatsPerMinute);
   }
@@ -222,7 +222,7 @@ void TestDataDirect() {
 #endif
 }
 
-// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+// Keuze 4: opnemen op FLASH, stoppen en de laatste meting teruglezen.
 void TestDataFLASH() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
@@ -486,9 +486,9 @@ void loop() {
     switch (choice) {
       case '1': ShowConnectedStorage(); ShowHelp(); break;
       case '2': TestDiagnose(); break;
-      case '3': TestDataFLASH(); break;
-      case '4': TestDataDirect(); break;
-      case '5': TestMeasurement(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestDataFLASH(); break;
+      case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
       case '7': TestAfmelden(); break;
       default: break;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27: menu van de sensorsketches
+
+- 205 sketches met een sensor: keuze 3 is nu `Meting (10 seconden)`, keuze 4 `FLASH`, keuze 5 `Geheugen`. De andere keuzes blijven gelijk.
+- 11 sketches met FsrRfp vermelden bij Configuratie nu ook `FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8`. Staat die op 0, dan toont de keuze Geheugen "NIET GETEST" in plaats van "FOUT".
+- Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-27: DATA_LAYER_CONFIG met en zonder haakjes
 
 - `Data.cpp` en `FsrRfp.h`: meerdere datatypes met `|` in `DATA_LAYER_CONFIG` werken nu ook zonder haakjes eromheen.

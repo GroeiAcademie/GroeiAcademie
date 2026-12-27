@@ -21,7 +21,7 @@
 //   SD0          -> SDA van de VL6180X,
 //   SC0          -> SCL van de VL6180X.
 //
-// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,
 //   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
@@ -44,7 +44,7 @@
 //   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
 //   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
-// MOSI, MISO en SCK op andere boards, alleen voor keuze 3 en 6:
+// MOSI, MISO en SCK op andere boards, alleen voor keuze 4 en 6:
 //   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
 //   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
 //   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
@@ -55,7 +55,7 @@
 //                                                 #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
 //   src/Configuratie/Sensoren/ConfigVL6180X.h:    #define SENSOR_VL6180X_AANTAL 1
 //                                                 #define I2C_ADDRESS_SENSOR_VL6180X_1 0x29
-//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
@@ -104,14 +104,14 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
-  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
-  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("3 = Meting (10 seconden)"));
+  GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
   GA_SERIAL.println(F("7 = Afmelden"));
 }
 
-// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+// De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
 void ShowMeasurements() {
   float waarde = NAN;
   if (sensor->LeesHoofdwaarde(waarde)) {
@@ -136,7 +136,7 @@ bool ReadOneMeasurement() {
   return false;
 }
 
-// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+// Keuze 3: 10 seconden meten, daarna alle meetfuncties.
 void TestMeasurement() {
   GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
   const unsigned long showStartMS = millis();
@@ -152,7 +152,7 @@ void TestMeasurement() {
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 
-// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+// Keuze 5: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
 #if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
   if (Data == nullptr) {
@@ -188,7 +188,7 @@ void TestDataDirect() {
 #endif
 }
 
-// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+// Keuze 4: opnemen op FLASH, stoppen en de laatste meting teruglezen.
 void TestDataFLASH() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
@@ -395,9 +395,9 @@ void loop() {
     switch (choice) {
       case '1': ShowConnectedStorage(); ShowHelp(); break;
       case '2': TestDiagnose(); break;
-      case '3': TestDataFLASH(); break;
-      case '4': TestDataDirect(); break;
-      case '5': TestMeasurement(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestDataFLASH(); break;
+      case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
       case '7': TestAfmelden(); break;
       default: break;
