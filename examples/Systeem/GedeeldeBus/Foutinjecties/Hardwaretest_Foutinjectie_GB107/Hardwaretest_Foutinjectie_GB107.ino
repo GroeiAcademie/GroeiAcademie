@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB107
 // ============================================================================
-// Foutinjectie GB107: binnen een component twee GEDEELD-claims, andere identiteit
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_GB107" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// Binnen een component twee GEDEELD-claims, andere identiteit.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

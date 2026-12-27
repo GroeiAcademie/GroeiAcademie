@@ -1,12 +1,8 @@
 // ============================================================================
 // Foutinjectie: IN302
 // ============================================================================
-// Foutinjectie IN302: HX1838-ontvangstlijn blijft permanent LOW
-// Verwachte build: normaal of DEBUG
-// Opstelling: de HX1838 aangesloten; een draad om OUT met GND te verbinden
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN302" verschijnt. Geen melding = NIET BEWEZEN.
-// OPEN: de LOW-controle (twee metingen, 5 ms ertussen) moet nog op de 11 boards gevalideerd worden (TODO in Input.cpp).
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+// HX1838-ontvangstlijn blijft permanent LOW.
+// Nog te bevestigen: de LOW-controle (twee metingen, 5 ms ertussen) op de 11 boards.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,

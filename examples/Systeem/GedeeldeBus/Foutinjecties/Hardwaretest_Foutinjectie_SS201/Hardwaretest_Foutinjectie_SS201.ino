@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: SS201
 // ============================================================================
-// Foutinjectie SS201: SerialScreen inpluggen() mislukt
-// Verwachte build: normaal of DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: de gewone schermopstelling
-// Bewezen = de echte FrameWork-melding "_CRITICAL_SS201" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// SerialScreen inpluggen() mislukt.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

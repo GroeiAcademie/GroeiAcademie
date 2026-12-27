@@ -1,10 +1,8 @@
 // ============================================================================
 // Tool: I2C_MetenReactietijdEnBetrouwbaarheid
 // ============================================================================
-// Meet de reactietijd en betrouwbaarheid van op de GedeeldeBus aangemelde I2C-devices.
-// Voert herhaalde pings uit en rapporteert geslaagde en mislukte metingen.
-// Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115.
-// De shieldcomponenten worden voor de diagnose aangemeld via Screen, FsrRfp en Input, op dezelfde manier als in Tik_Enkele_Samen_Instortend_Cocktail.
+// Meet de reactietijd van elk aangemeld I2C-adres en telt de geslaagde en mislukte pogingen.
+// De modules worden aangemeld via Screen, FsrRfp en Input.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

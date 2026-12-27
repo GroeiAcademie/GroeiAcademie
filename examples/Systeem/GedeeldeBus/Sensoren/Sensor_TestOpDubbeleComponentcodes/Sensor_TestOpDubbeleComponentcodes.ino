@@ -1,8 +1,7 @@
 // ============================================================================
 // Sensor: TestOpDubbeleComponentcodes
 // ============================================================================
-// Compileertest: een dubbele X-macro-componentcode moet een compileerfout veroorzaken.
-// De sketch controleert dit via de bestaande componentcodes en een switch-statement.
+// Compileertest: twee componenten met dezelfde componentcode geven een compileerfout.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

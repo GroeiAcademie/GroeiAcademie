@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: PCA9685
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderPCA9685.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
 // Test alle fases en PWM van de PCA9685, met een menu.
 // Keuze 4 zet alle uitgangen uit: de LED moet dan uitgaan.
 // Keuze 3 zet elke uitgang even half aan: sluit alleen de LED aan, geen motor.

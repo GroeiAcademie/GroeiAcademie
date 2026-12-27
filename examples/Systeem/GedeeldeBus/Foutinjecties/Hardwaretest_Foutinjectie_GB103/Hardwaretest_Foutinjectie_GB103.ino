@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB103
 // ============================================================================
-// Foutinjectie GB103: twee GEDEELD-claims, andere identiteit
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_GB103" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// Twee GEDEELD-claims, andere identiteit.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

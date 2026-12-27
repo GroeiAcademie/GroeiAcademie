@@ -1,8 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_L298N_Native_HardwareTest
+// Sturing: L298N_Native_HardwareTest
 // ============================================================================
-// De gekozen EN-pin moet PWM ondersteunen op het gebruikte board.
-// Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+// Test twee gelijkstroommotoren, één voor één, via de L298N: draairichting en snelheid (PWM).
+// De pinnen voor ENA en ENB moeten PWM ondersteunen op jouw board.
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> D3,

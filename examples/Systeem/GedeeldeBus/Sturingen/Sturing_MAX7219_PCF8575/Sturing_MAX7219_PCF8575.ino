@@ -1,10 +1,9 @@
 // ============================================================================
-// Sturing: Sturing_MAX7219_PCF8575
+// Sturing: MAX7219_PCF8575
 // ============================================================================
-// De MAX7219 ontvangt een volledig 16-bit woord via GPIO-bitbanging.
-// MAX7219 module VCC volgens datasheet; logica-HIGH van Extender controleren.
-// FC16_HW blijft voorlopig: definitief hardwaretype met MD_MAX72xx_HW_Mapper vaststellen.
-// Fysieke LED-matrix tests via Serial, inclusief spiraal en intensiteit.
+// Test de 8x8-ledmatrix met MAX7219: pixels, hoeken, spiraal en helderheid.
+// Staat het beeld gedraaid of gespiegeld, vervang dan FC16_HW in de code door het type van jouw module (te vinden met MD_MAX72xx_HW_Mapper).
+// De MAX7219 vraagt een HIGH van minstens 3,5 V. Gebruik een niveauomzetter als het board of de Extender op 3,3V werkt.
 //
 // Aansluiten (MAX7219-module, kant met DIN, UNO R4):
 //   VCC -> 5V,

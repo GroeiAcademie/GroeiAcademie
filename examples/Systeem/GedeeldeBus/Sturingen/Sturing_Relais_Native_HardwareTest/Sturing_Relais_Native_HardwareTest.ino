@@ -1,9 +1,8 @@
 // ============================================================================
-// Sturing: Sturing_Relais_Native_HardwareTest
+// Sturing: Relais_Native_HardwareTest
 // ============================================================================
-// Begeleide fysieke aan/uit-test van een Relais, met automatische GedeeldeBus-lifecycle.
-// Na START: 1 + Enter schakelt AAN, 0 + Enter schakelt UIT.
-// STOP + Enter schakelt UIT en beëindigt de test; herstart de Arduino voor een nieuwe reeks.
+// Test een relais: aan, uit en de terugmelding via het relaiscontact.
+// Gebruik een relaismodule die schakelt bij HIGH. Sluit nooit netspanning aan.
 //
 // Aansluiten (1-kanaals relaismodule, UNO R4):
 //   IN   -> D6,

@@ -1,8 +1,8 @@
 // ============================================================================
 // Inputkanalen PCF8574 User Defined Direct
 // ============================================================================
-// Testtoepassing voor de Input-laag (InputTypes.h/Input.h/Input.cpp), specifiek voor KEYPAD_TYPE_USER_DEFINED_DIRECT. Enkel bij INPUT_TYPE_PCF8574 beschikbaar.
-// Elke toets hangt rechtstreeks aan een eigen pin van de PCF8574. Een ingedrukte toets maakt die pin LOW.
+// Test een eigen keypad waarvan elke toets op een eigen pin van de PCF8574 zit. Een ingedrukte toets maakt die pin LOW.
+// Druk op een toets: het scherm toont welke toets herkend is.
 //
 // Aansluiten (PCF8574-module, adres 0x20, UNO R4):
 //   VCC  -> 5V,

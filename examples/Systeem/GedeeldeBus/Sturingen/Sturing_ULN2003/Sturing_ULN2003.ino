@@ -1,14 +1,8 @@
 // ============================================================================
 // Sturing: ULN2003
 // ============================================================================
-// Compileer- en levenscyclustest voor ULN2003. Geen automatische beweging of schakelactie.
-// Alternatieve GPIO-parents: PCF8575, MCP23017 (I2C) en MCP23S17 (SPI); dit voorbeeld gebruikt PCF8574.
-//
-// Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
-// Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
-// Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Deze .ino doet enkel componentaanmaak: geen motorbeweging.
+// Maakt de ULN2003 aan. De motor beweegt niet.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (ULN2003-module, UNO R4):
 //   IN1          -> P0 van de PCF8574,

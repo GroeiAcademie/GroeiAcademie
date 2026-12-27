@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: SC16IS752 I2C
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderSC16IS752I2C.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
 // Test alle fases, de digitale pinnen, UART en 1-Wire van de SC16IS752 I2C, met een menu.
 // Verbind voor keuze 5 TXA met RXA en TXB met RXB. Haal de draad van TXA weg voor keuze 3.
 // Keuze 3 vraagt TXA en RXA samen op DQ via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V.

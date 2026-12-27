@@ -1,9 +1,7 @@
 // ============================================================================
 // Tool: I2C_DiagnoseDS2482v800
 // ============================================================================
-// Diagnoseert de DS2482v800 op de GedeeldeBus en test elk van de acht 1-Wire-kanalen.
-// Toont I2C-diagnose van de bridge en zoekt per kanaal naar 1-Wire-devices.
-// Configuratie gebeurt via src/Configuratie/Extenders/ConfigDS2482v800.h: EXTENDER_DS2482_800_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
+// Test de DS2482v800 en zoekt op elk van de acht kanalen naar 1-Wire-apparaten.
 //
 // Aansluiten (DS2482-800-module, UNO R4):
 //   VCC             -> 5V,

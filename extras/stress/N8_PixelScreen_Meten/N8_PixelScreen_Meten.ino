@@ -1,14 +1,7 @@
 // ============================================================================
 // N8: PixelScreen timing meten
 // ============================================================================
-// Doel:
-// 1. Pixel.Clear() afzonderlijk meten.
-// 2. Pixel.Print() afzonderlijk meten, zonder Clear().
-// 3. Volledige Screen->Print() meten.
-//
-// Gebaseerd op de publieke Screen/Pixel-interface en de bestaande
-// Default_PixelScreen-example van GROEI ACADEMIE FrameWork.
-// Wijzigt geen librarycode.
+// Meet hoe lang het pixelscherm nodig heeft om te wissen, tekst te tonen en een volledige Print te doen.
 //
 // Aansluiten (TFT-scherm via SPI: ST7789 of ST7735S, UNO R4):
 //   GND -> GND,

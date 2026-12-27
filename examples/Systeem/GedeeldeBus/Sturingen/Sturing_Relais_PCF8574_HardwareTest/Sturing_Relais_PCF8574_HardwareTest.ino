@@ -1,8 +1,8 @@
 // ============================================================================
-// Sturing: Sturing_Relais_PCF8574_HardwareTest
+// Sturing: Relais_PCF8574_HardwareTest
 // ============================================================================
-// Begeleide fysieke AAN/UIT-test voor Relais, met automatische GedeeldeBus-lifecycle.
-// Na START schakelt 1 het relais AAN en 0 het relais UIT; STOP schakelt UIT en beëindigt de test.
+// Test een relais: aan, uit en de terugmelding via het relaiscontact.
+// Gebruik een relaismodule die schakelt bij HIGH. Sluit nooit netspanning aan.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC  -> 5V,

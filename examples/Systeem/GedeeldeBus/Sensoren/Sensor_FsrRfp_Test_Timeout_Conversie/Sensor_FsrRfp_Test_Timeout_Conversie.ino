@@ -1,11 +1,7 @@
 // ============================================================================
 // Sensor: FsrRfp, test ophalen na verlies van de ADC (T2-5)
 // ============================================================================
-// Contract: een gestarte meting eindigt altijd met GetExtenderReadAnalogValue(); mislukt het ophalen,
-// dan telt dat als precies één fout voor het runtime-herstel.
-// Werkwijze: de sketch start een niet-blokkerende meting en wacht 5 s. Maak in die 5 s de ADS1115 los.
-// Verwacht: GetAnalogRead() geeft 0 en opeenvolgende fouten stijgt met precies 1 per cyclus.
-// Laat je de ADS1115 aangesloten, dan geeft GetAnalogRead() een meting en blijven de fouten 0.
+// Valt de ADS1115 weg nadat een meting gestart is, dan telt dat als precies één fout.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

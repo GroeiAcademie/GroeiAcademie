@@ -1,14 +1,8 @@
 // ============================================================================
 // Foutinjectie: Interactief
 // ============================================================================
-// Interactieve PCF8574-foutinjectie: referentie -> fout -> herstel.
-// Basis: examples/Systeem/Input/InputkanalenHX1838/InputkanalenHX1838.ino
-//        examples/Systeem/GedeeldeBus/Extenders/Extender_PCF8574/Extender_PCF8574.ino
-// Runtime-toegangen worden via de bestaande FrameWork-foutladder verwerkt.
-// GB400/GB407 verschijnen alleen wanneer de ingestelde fout-/hersteldrempels bereikt zijn.
-// Een ontbrekende foutcode is GEEN geslaagde foutcodetest.
-// LET OP: geen draden onder spanning lostrekken. Gebruik een vooraf veilige,
-//        gecontroleerde testvoorziening die de HX1838 bereikbaar houdt.
+// Test wat het FrameWork doet als een PCF8574 uitvalt en terugkomt, in drie fasen.
+// Trek geen draden los onder spanning: onderbreek VCC van de PCF8574 met een schakelaar of jumper.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,

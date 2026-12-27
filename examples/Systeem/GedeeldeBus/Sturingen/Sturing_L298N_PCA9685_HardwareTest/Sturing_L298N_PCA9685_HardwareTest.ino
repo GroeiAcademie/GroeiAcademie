@@ -1,17 +1,11 @@
 // ============================================================================
-// Sturing: L298N_HardwareTest
+// Sturing: L298N_PCA9685_HardwareTest
 // ============================================================================
-// Begeleide hardwaretest voor L298N. Elke beweging vereist eerst bevestiging via Serial.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// PCA9685 PWM-uitgangen zijn uitsluitend LOGICA-signalen voor de H-brug.
-// DC-motor aan twee H-brug-uitgangen, NOOIT aan de PCA9685 of een GPIO.
-// Controleer dat PCA9685-signaal-HIGH de driver-ingangen betrouwbaar activeert.
-// Test met vrij draaiende motor en geschikte stroombegrenzing.
-//   ENA- en ENB-jumpers verwijderen om PCA9685-PWM op de gekozen enable-ingang toe te laten;
-//   5V-regelaarjumper/logicavoeding uitsluitend volgens de concrete module.
-// Na Serial-bevestiging telkens vooruit, achteruit, pauze/hervat en
-//   verandering van draairichting/snelheid fysiek beoordelen.
+// Test twee gelijkstroommotoren, één voor één, via de L298N: draairichting en snelheid (PWM).
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> PWM 3 van de PCA9685,

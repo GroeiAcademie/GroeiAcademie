@@ -1,29 +1,21 @@
 // ============================================================================
 // Inputkanalen HX1838 User Defined
 // ============================================================================
-// Testtoepassing voor de Input-laag, specifiek voor HX1838_TOETSENINDELING_REMOTE_USER_DEFINED.
-//
-// Deze UserDefined-route is uitsluitend beschikbaar met HX1838_BRON_CODES_DEFINE.
-// De configuratie moet op buildniveau in UserConfig.h staan; defines in deze .ino bereiken de apart gecompileerde Input.cpp niet.
-//
-// Voorbeeld voor UserConfig.h:
-// #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
-// #define HX1838_BRON_CODES HX1838_BRON_CODES_DEFINE
-// #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_USER_DEFINED
-// #define HX1838_GENERIEK_AANTAL_TOETSEN 4
-// #define HX1838_GENERIEK_CODES {0x45UL, 0x46UL, 0x47UL, 0x44UL}
-// #define HX1838_GENERIEK_KEY_LAYOUT { {"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"} }
-//
-// De huidige HX1838-laag vergelijkt 8-bit commandwaarden (uint8_t).
-//
-// Lokale keuze voor dit voorbeeld:
-// - gedefinieerd: test via Input.UitVoerenFunctieVolgensMappingMetToetsAanslag().
-// - niet gedefinieerd: test rechtstreeks via Input.OpvragenHuidigeToetsAanslag().
+// Test een HX1838-afstandsbediening met eigen toetsen en codes.
+// Druk op een toets: het scherm toont welke toets herkend is.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,
 //   GND -> GND,
 //   OUT -> D8 (HX1838_ONTVANGER_PIN).
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
+//                                   #define HX1838_BRON_CODES HX1838_BRON_CODES_DEFINE
+//                                   #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_USER_DEFINED
+//                                   #define HX1838_GENERIEK_AANTAL_TOETSEN 4
+//                                   #define HX1838_GENERIEK_CODES {0x45UL, 0x46UL, 0x47UL, 0x44UL}
+//                                   #define HX1838_GENERIEK_KEY_LAYOUT { {"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"} }
 // ============================================================================
 
 #define USER_DEFINED_VIA_MAPPING

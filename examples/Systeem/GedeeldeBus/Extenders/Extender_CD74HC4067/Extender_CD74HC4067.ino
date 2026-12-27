@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: CD74HC4067
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderCD74HC4067.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna disable(), selectChannel(EP_Y0) en enable().
 // Test alle fases, de meetcyclus en het kiezen van een kanaal van de CD74HC4067, met een menu.
 //
 // Aansluiten (HX-178: CD74HC4067-module, UNO R4):

@@ -1,22 +1,12 @@
 // ============================================================================
-// Sturing: Sturing_ISD1820_HardwareTest
+// Sturing: ISD1820_HardwareTest
 // ============================================================================
-// Begeleide fysieke test van opname en afspelen via de bestaande Relais-klasse
-// op MCP23017 GPIO. GEEN fysieke relais aansluiten.
-// MCP23017 bij voorkeur op 3,3 V; bij 5V-I2C alleen met passend busniveau.
-// De ISD1820-chip is opgegeven voor 2,7..4,5 V. Verifieer het echte modulebord.
-// STOP kan de synchrone opname van 5 s niet tussentijds onderbreken.
-// PLAYL en FT blijven HIGH tot PLAYLSTOP, FTSTOP of STOP.
-// Verwijder eventuele P-E/FT-jumpers op het modulebord voor externe GPIO-bediening.
-// Hoorbare opname en afspelen moeten door de tester beoordeeld worden.
-// Levenscyclus OK bewijst geen hoorbaar resultaat.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
-// Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-// Hardwaretest: REC, PLAYE, PLAYL en FT in Serial handmatig doorlopen.
-// Hoorbare opname/afspelen en directe microfoon-doorvoer fysiek beoordelen.
-// STOP kan een al gestarte synchrone opname van 5 s niet onderbreken.
+// Test de ISD1820: opnemen met de microfoon op de module, afspelen, en de microfoon rechtstreeks beluisteren.
+// Je hebt geen relais nodig: de klasse Relais stuurt de pinnen van de module.
+// Zet nooit 5V op een pin van de ISD1820. Bij een board van 5V: gebruik een niveauomzetter op SDA en SCL.
+// Haal jumpers op P-E en FT van de module weg.
+// STOP onderbreekt een lopende opname van 5 seconden niet.
+// Luister zelf: OK in de Serial Monitor bewijst niet dat je iets hoort.
 //
 // Aansluiten (ISD1820-module, UNO R4):
 //   VCC        -> 3,3V,

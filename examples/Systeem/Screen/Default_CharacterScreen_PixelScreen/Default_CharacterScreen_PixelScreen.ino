@@ -1,10 +1,7 @@
 // ============================================================================
 // Default CharacterScreen en PixelScreen
 // ============================================================================
-// Dit example stelt SCREEN_OUTPUT_CONFIG NIET zelf in; dat kan een .ino structureel niet:
-// Screen.cpp wordt als apart bestand gecompileerd en ziet een #define hier nooit.
-// Zet SCREEN_TYPE_CHARACTER én SCREEN_TYPE_PIXELS daarom in UserConfig.h (kopieer van UserConfig_template.h) of rechtstreeks in SystemConfig.h.
-// Onderstaande controle geeft een duidelijke foutmelding als dat nog niet gebeurd is, in plaats van de sketch stil te laten falen.
+// Toont dezelfde vier regels tekst op het LCD en op het pixelscherm.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

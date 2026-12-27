@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: GB303
 // ============================================================================
-// Foutinjectie GB303: activeren() mislukt: antwoord, maar initialisatie van de library mislukt
-// Verwachte build: DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: een aangesloten PCF8574 op TEST_ADRES_PCF8574
-// Bewezen = de echte FrameWork-melding "_CRITICAL_GB303" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// activeren() mislukt: antwoord, maar initialisatie van de library mislukt.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,

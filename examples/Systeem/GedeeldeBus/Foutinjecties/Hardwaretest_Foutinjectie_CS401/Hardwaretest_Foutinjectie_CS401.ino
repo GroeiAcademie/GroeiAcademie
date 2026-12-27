@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: CS401
 // ============================================================================
-// Foutinjectie CS401: CharacterScreen tijdens runtime niet actief
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_CS401" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// CharacterScreen tijdens runtime niet actief.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER

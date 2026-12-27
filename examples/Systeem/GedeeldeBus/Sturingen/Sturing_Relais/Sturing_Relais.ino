@@ -1,8 +1,7 @@
 // ============================================================================
 // Sturing: Relais
 // ============================================================================
-// Compileer- en levenscyclustest voor Relais: maakt de PCF8574 en het relais aan.
-// Het relais schakelt niet; schakelen gebeurt in Sturing_Relais_PCF8574_HardwareTest.
+// Maakt de PCF8574 en het relais aan. Het relais schakelt niet.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC  -> 5V,

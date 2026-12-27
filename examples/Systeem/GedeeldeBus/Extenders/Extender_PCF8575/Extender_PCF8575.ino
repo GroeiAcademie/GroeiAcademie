@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: PCF8575
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderPCF8575.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
 // Test alle fases en de digitale pinnen van de PCF8575, met een menu.
 // De test van de digitale pinnen (keuze 3) zet elke pin even laag en hoog: sluit daar niets op aan.
 //

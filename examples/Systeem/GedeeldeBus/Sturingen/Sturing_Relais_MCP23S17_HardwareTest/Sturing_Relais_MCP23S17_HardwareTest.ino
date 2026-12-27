@@ -1,19 +1,8 @@
 // ============================================================================
-// Sturing: Sturing_Relais_MCP23S17_HardwareTest
+// Sturing: Relais_MCP23S17_HardwareTest
 // ============================================================================
-// Begeleide fysieke aan/uit-test van een Relais, met automatische GedeeldeBus-lifecycle.
-// Na START: 1 + Enter schakelt AAN, 0 + Enter schakelt UIT.
-// STOP + Enter schakelt UIT en beëindigt de test; herstart de Arduino voor een nieuwe reeks.
-// Test uitsluitend met een geschikte relaismodule en een geïsoleerd laagspanningscontact.
-// De fysieke boardmapping van SPI en CS komt uit SystemConfig.h en het gekozen boardprofiel.
-// Dit voorbeeld gebruikt een HIGH-actieve relaismodule; geen ander niveau veronderstellen.
-//
-// Gebruik een HIGH-actieve relaisMODULE met geschikte stuurspanning en voeding.
-// Relaismodule VCC en GND volgens het bord; signaalbron en relais-GND verbinden.
-// Alleen een SPANNINGSVRIJ laagspanningscontact testen: COM -> GND, NO -> meetpin.
-// Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
-// Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
-// Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
+// Test een relais: aan, uit en de terugmelding via het relaiscontact.
+// Gebruik een relaismodule die schakelt bij HIGH. Sluit nooit netspanning aan.
 //
 // Aansluiten (1-kanaals relaismodule, actief hoog):
 //   IN -> GPA0 van de MCP23S17,

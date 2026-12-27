@@ -1,19 +1,8 @@
 // ============================================================================
-// Sturing: Sturing_ULN2003_MCP23S17_HardwareTest
+// Sturing: ULN2003_MCP23S17_HardwareTest
 // ============================================================================
-// Begeleide fysieke test van ULN2003 met 28BYJ-48 stappenmotor.
-// Iedere test start met 1 + Enter; STOP + Enter voorkomt nieuwe stapcommando's.
-// De motor draait pas als de test actief is en de sturing daadwerkelijk werkt.
-// Controleer voeding bij het ULN2003-bord (V+ en GND). Gebruik geen Arduino-5V als motorvoeding.
-// Let op: adresselectie A0/A1/A2 is NIET hetzelfde als GPA0/GPA1/GPA2.
-// Deze test gebruikt rechtstreeks de push-pull-GPIO-uitgangen van de MCP-Extender.
-// Een externe SN74AHCT125N is hiervoor niet vereist; de bedrading moet wel correct zijn.
-//
-// Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
-// Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
-// Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
+// Test een 28BYJ-48-stappenmotor via de ULN2003.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (ULN2003-module, UNO R4):
 //   IN1          -> GPA0 van de MCP23S17,

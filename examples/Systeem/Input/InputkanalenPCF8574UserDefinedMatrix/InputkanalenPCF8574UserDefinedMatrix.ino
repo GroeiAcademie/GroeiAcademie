@@ -1,19 +1,8 @@
 // ============================================================================
 // Inputkanalen PCF8574 User Defined Matrix
 // ============================================================================
-// Testtoepassing voor de Input-laag (InputTypes.h/Input.h/Input.cpp), specifiek voor
-// KEYPAD_TYPE_USER_DEFINED_MATRIX. Enkel bij INPUT_TYPE_PCF8574 beschikbaar.
-//
-// INPUT TESTEN:
-// Dit voorbeeld test uitsluitend KEYPAD_TYPE_USER_DEFINED_MATRIX. Zet in UserConfig.h:
-// #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
-// #define KEYPAD_TYPE KEYPAD_TYPE_USER_DEFINED_MATRIX
-//
-// De KEYPAD_GENERIEK_...-instellingen moeten in UserConfig.h staan. Bij
-// KEYPAD_TYPE_USER_DEFINED_MATRIX staat daar een uitgecommentarieerd voorbeeld: haal in UserConfig.h de // voor de benodigde #define-regels weg en pas de waarden aan je matrix aan.
-// Het onderstaande 4x3-configuratiefragment is uitsluitend een referentie en wordt vanuit deze .ino niet meegecompileerd;
-// het komt exact overeen met het voorbeeld in UserConfig_template.h en met de mappingTestMenu[] hieronder (12 toetsen).
-// Generieke matrix-keypads zijn active-low.
+// Test een eigen keypad met rijen en kolommen op een PCF8574.
+// Druk op een toets: het scherm toont welke toets herkend is.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,
@@ -38,6 +27,11 @@
 //   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
 //   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
 //   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// Configuratie:
+//   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                   #define KEYPAD_TYPE KEYPAD_TYPE_USER_DEFINED_MATRIX
+//   Zet ook de KEYPAD_GENERIEK-regels hieronder in UserConfig.h en pas ze aan je keypad aan.
 // ============================================================================
 
 /*

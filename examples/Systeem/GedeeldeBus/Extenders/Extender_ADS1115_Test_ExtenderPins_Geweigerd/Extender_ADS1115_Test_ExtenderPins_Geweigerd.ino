@@ -2,18 +2,10 @@
 // ExtenderADS1115: Test ExtenderPins Geweigerd
 // ============================================================================
 // Test één ExtenderPin direct buiten de momenteel aangeboden set.
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
-// Configuratie #define EXTENDER_ADS1115_AANTAL 1 of 2 gebeurt via src/Configuratie/Extenders/ConfigADS1115.h.
-// Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
-// UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; DEV: SDA=GPIO8, SCL=GPIO9 (FrameWork-profiel).
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21 (ook Maker/Grove 6).
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8 (bestaand FrameWork-boardprofiel).
-// Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
-// Bij een analoge sensor is dit de bus van de ADC-Extender, NIET een I2C-aansluiting op de sensor zelf.
-// Sluit de analoge sensoruitgang op het in de code/configuratie gebruikte ADC-kanaal aan.
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1

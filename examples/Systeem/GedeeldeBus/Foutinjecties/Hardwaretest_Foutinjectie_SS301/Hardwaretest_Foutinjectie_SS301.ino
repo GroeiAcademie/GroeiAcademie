@@ -1,13 +1,10 @@
 // ============================================================================
 // Foutinjectie: SS301
 // ============================================================================
-// Foutinjectie SS301: SerialScreen activeren() mislukt
-// Verwachte build: normaal of DEBUG, met REDIRECT_SERIAL_CONNECT_TIMEOUT_MS
-// Opstelling: board met native USB (UNO R4, ESP32-S3), LCD aangesloten, HX1838 aangesloten, GEEN verbinding met de computer
-// Bewezen = de echte FrameWork-melding "CRITICAL: SS301" verschijnt op het LCD. Geen melding = NIET BEWEZEN.
-// Afzonderlijk opstartscenario: de test loopt bij elke reset. Resultaatsoort: HANDMATIG CONTROLEREN (op het LCD).
-// Bediening: HX1838, toets 1 = uitleg op het LCD.
-// Werkwijze: upload de sketch, trek de USB-kabel uit de pc en voed het board rechtstreeks (USB-lader of eigen voeding); wacht SERIAL_CONNECT_TIMEOUT_MS en lees het LCD. Een reset met de kabel in de pc volstaat niet: de pc houdt de poort open, ook met de Arduino IDE gesloten.
+// SerialScreen activeren() mislukt: het board heeft geen verbinding met de computer.
+// Upload de sketch, trek de USB-kabel uit de pc en voed het board met een USB-lader of eigen voeding. Lees daarna het LCD.
+// Een reset met de kabel in de pc volstaat niet: de pc houdt de poort open, ook als de Arduino IDE gesloten is.
+// Goed: op het LCD verschijnt CRITICAL: SS301. Toets 1 van de afstandsbediening toont de uitleg op het LCD.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

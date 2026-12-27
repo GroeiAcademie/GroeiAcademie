@@ -1,11 +1,9 @@
 // ============================================================================
 // Data: microSD
 // ============================================================================
-// Basis-lifecycletest voor Data microSD SPI.
 // Test alle fases, schrijven, lezen, reserveren en de opname van Data microSD SPI, met een menu.
-// ============================================================================
 // Sluit één van de twee microSD-modules aan (beide gebruiken CS D8).
-//
+// ============================================================================
 // Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):
 //   GND  -> GND,
 //   VCC  -> 5V,

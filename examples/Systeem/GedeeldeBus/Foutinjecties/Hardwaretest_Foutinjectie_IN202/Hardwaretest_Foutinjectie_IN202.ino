@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: IN202
 // ============================================================================
-// Foutinjectie IN202: HX1838-pin niet om te zetten naar een native pin
-// Verwachte build: normaal of DEBUG, met een ongeldige HX1838_ONTVANGER_PIN
-// Opstelling: in UserConfig.h tijdelijk #define HX1838_ONTVANGER_PIN 99
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN202" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// HX1838-pin niet om te zetten naar een native pin.
 //
 // Aansluiten: geen aansluitingen.
 //

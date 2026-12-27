@@ -1,17 +1,46 @@
 // ============================================================================
 // Stresstest: Test_FLASH
 // ============================================================================
-// Stresstest voor SPI-FLASH met native CS en CS via PCF8574.
-// Controleert initialisatie, wissen, schrijven en lezen met en zonder cache.
-// De gebruikte hardwarepinnen, adressen en tests staan in de code hieronder.
+// Stresstest van twee FLASH-modules: één met CS op het board en één met CS op een PCF8574.
+// De inhoud van de eerste sector wordt gewist.
 // ============================================================================
-// Aansluiten (FLASH W25-module, UNO R4):
-//   VCC  -> 3,3V,
-//   CS   -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
-//   DO   -> D12 (MISO),
-//   GND  -> GND,
-//   CLK  -> D13 (SCK),
-//   DI   -> D11 (MOSI).
+// Aansluiten (FLASH W25-module 1, UNO R4):
+//   VCC -> 3,3V,
+//   CS  -> D10,
+//   DO  -> D12 (MISO),
+//   GND -> GND,
+//   CLK -> D13 (SCK),
+//   DI  -> D11 (MOSI).
+//
+// Aansluiten (FLASH W25-module 2, UNO R4):
+//   VCC -> 3,3V,
+//   CS  -> P0 van de PCF8574,
+//   DO  -> D12 (MISO),
+//   GND -> GND,
+//   CLK -> D13 (SCK),
+//   DI  -> D11 (MOSI).
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> CS van FLASH-module 2.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

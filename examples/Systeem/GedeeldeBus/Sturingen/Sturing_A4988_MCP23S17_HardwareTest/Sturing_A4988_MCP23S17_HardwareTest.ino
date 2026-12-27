@@ -1,11 +1,11 @@
 // ============================================================================
-// Sturing: Sturing_A4988_MCP23S17_HardwareTest
+// Sturing: A4988_MCP23S17_HardwareTest
 // ============================================================================
-// Controleer LOGICA-spanning en uitgangs-HIGH van de gekozen Extender.
-// Externe motorvoeding en stroomlimiet instellen; gemeenschappelijke GND.
-// Fysieke test pas na 1 + Enter; STOP voorkomt nieuwe stappen en zet ENABLE HIGH.
-// STEP-pulsen via een Extender zijn beperkt door de werkelijke I2C/SPI-buslatentie.
-// Maak nooit een draad van de motor los of vast onder spanning.
+// Test de A4988 met een stappenmotor.
+// Via een Extender stapt de motor trager dan rechtstreeks via het board.
+// Motorvoeding: 8 V tot 35 V, met een condensator dicht bij VMOT.
+// Stel de stroomlimiet van de A4988 in op je motor, voor je de motorvoeding aansluit.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (A4988-module, UNO R4):
 //   VDD              -> 5V,

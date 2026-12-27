@@ -1,8 +1,7 @@
 // ============================================================================
 // Foutinjectie: GB406
 // ============================================================================
-// Foutinjectie GB406: heractiveren mislukt: verkeerde chip, teruglezen klopt niet
-// Opstelling: een MCP23017 op 0x20 (TEST_ADRES_MCP23017), en een PCF8574 met hetzelfde adres om te wisselen
+// Heractiveren mislukt: verkeerde chip, teruglezen klopt niet.
 //
 // Aansluiten (MCP23017-module, UNO R4), fase 1 en fase 3:
 //   VCC  -> 5V,

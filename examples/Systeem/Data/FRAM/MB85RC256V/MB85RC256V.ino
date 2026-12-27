@@ -1,7 +1,6 @@
 // ============================================================================
 // Data: FRAM, met de module MB85RC256V
 // ============================================================================
-// Basis-lifecycletest voor Data FRAM I2C met MB85RC256V.
 // Test alle fases, schrijven en lezen van Data FRAM I2C met MB85RC256V, met een menu.
 // ============================================================================
 // Aansluiten (MB85RC256V-module, UNO R4):

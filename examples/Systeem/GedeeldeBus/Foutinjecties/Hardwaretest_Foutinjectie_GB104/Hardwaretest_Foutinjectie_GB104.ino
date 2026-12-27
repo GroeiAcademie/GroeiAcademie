@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB104
 // ============================================================================
-// Foutinjectie GB104: parent exclusief al bezet door een andere child
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_GB104" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// Parent exclusief al bezet door een andere child.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

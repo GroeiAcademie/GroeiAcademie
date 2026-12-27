@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB101
 // ============================================================================
-// Foutinjectie GB101: twee nodes, zelfde pin, minstens een EXCLUSIEF
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_GB101" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// Twee nodes, zelfde pin, minstens een EXCLUSIEF.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

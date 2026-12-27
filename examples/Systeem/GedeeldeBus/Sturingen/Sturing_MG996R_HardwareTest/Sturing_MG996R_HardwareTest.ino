@@ -1,18 +1,10 @@
 // ============================================================================
 // Sturing: MG996R_HardwareTest
 // ============================================================================
-// Begeleide hardwaretest voor MG996R. Elke beweging vereist eerst bevestiging via Serial.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Laat de servo onbelast en vrij bewegen; gebruik Arduino 5V niet als motorvoeding.
-// Extender-PWM-frequentie wordt alleen geconfigureerd wanneer
-//   EXTENDER_PCA9685_1_PWM_FREQUENTIE in ConfigPCA9685.h is gedefinieerd.
-//   Voor een servo-test circa 50 Hz instellen/nameten; geen automatische default aannemen.
-// De MIN_PWM en MAX_PWM uit ConfigMG996R.h zijn 12-bit-ticks, geen graden of microseconden:
-//   controleer de daadwerkelijke pulsbreedten en kalibreer zonder eindstopbelasting.
-// Een STOP schakelt PWM uit, niet de externe servovoeding of het houdkoppel.
-// Serietests 45, 105, 90, 135 graden + start/pauze/hervat/stop; daarna 0..180 graden met gekozen stapgrootte.
-// Controleer fysieke hoek, trillingen, stroom en vrije mechanische uitslag.
+// Test de servo MG996R: kalibratie, hoeken, pauzeren en stoppen.
+// Laat de servo vrij bewegen, zonder last. Voed hem nooit met de 5V van het board.
+// De MIN_PWM en MAX_PWM in ConfigMG996R.h zijn PWM-waarden van 0 tot 4095, geen graden. Keuze 0 zoekt de juiste waarden.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (MG996R-servo, UNO R4):
 //   signaaldraad (oranje, geel of wit) -> PWM 1 van de PCA9685,

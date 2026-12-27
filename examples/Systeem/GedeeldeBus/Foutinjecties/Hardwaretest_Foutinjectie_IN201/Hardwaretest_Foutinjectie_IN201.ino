@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: IN201
 // ============================================================================
-// Foutinjectie IN201: InputKanalen inpluggen() mislukt
-// Verwachte build: normaal of DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: de gewone invoeropstelling
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN201" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// InputKanalen inpluggen() mislukt.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,

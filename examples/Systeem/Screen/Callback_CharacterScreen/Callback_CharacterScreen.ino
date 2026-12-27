@@ -1,10 +1,7 @@
 // ============================================================================
 // Callback CharacterScreen
 // ============================================================================
-// Dit example stelt SCREEN_OUTPUT_CONFIG NIET zelf in — dat kan een .ino structureel niet:
-// Screen.cpp wordt als apart bestand gecompileerd en ziet een #define hier nooit.
-// Zet SCREEN_TYPE_CHARACTER daarom in UserConfig.h (kopieer van UserConfig_template.h) of rechtstreeks in SystemConfig.h.
-// Onderstaande controle geeft een duidelijke foutmelding als dat nog niet gebeurd is, in plaats van de sketch stil te laten falen.
+// Toont tekst op het LCD via een eigen functie, die alles in kleine letters zet.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

@@ -1,12 +1,8 @@
 // ============================================================================
 // Foutinjectie: IN304
 // ============================================================================
-// Foutinjectie IN304: HX1838-pin niet bruikbaar voor het interruptmechanisme
-// Verwachte build: normaal of DEBUG, met HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1
-// Opstelling: HX1838 op een pin zonder attachInterrupt-ondersteuning
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN304" verschijnt. Geen melding = NIET BEWEZEN.
-// Aanname: alleen op boards waar USE_ATTACH_INTERRUPT en NOT_AN_INTERRUPT bestaan (TODO in Input.cpp).
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// HX1838-pin niet bruikbaar voor het interruptmechanisme.
+// Nog te bevestigen: alleen op boards waar USE_ATTACH_INTERRUPT en NOT_AN_INTERRUPT bestaan.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,

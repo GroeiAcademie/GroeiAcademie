@@ -9,7 +9,6 @@
 // Geeft de sensor in stap 1 en stap 2 dezelfde waarde, dan bewijst stap 3 de opslag, maar niet dat de tweede opname nieuw is.
 // Seriële uitvoer naar de kaart: zet in src/Configuratie/UserConfig.h #define REDIRECT_SERIAL REDIRECT_SERIAL_TO_MICROSD.
 // De sketch test dan alleen RedirectSerial::write(): de tekst komt in serial.log op de kaart en het resultaat in de seriële monitor.
-//
 // Sluit één van de twee microSD-modules aan (beide gebruiken CS D8).
 //
 // Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):

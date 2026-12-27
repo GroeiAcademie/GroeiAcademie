@@ -1,11 +1,8 @@
 // ============================================================================
 // Sensor: FsrRfp, test ADC bezet (T2-3)
 // ============================================================================
-// Contract: StartExtenderReadAnalog() geeft 0 (bezet) zolang een andere child zijn meting niet ophaalde.
-// Twee FsrRfp-objecten van set 1 op dezelfde ADS1115: A op AIN0/AIN1, B op AIN2/AIN3.
-// A start een niet-blokkerende meting en haalt ze nog niet op; B meet blokkerend.
-// Verwacht: B geeft 0 na ongeveer 150 ms, zonder fout voor het runtime-herstel.
-// Daarna haalt A zijn meting op, en B meet weer normaal en snel.
+// Zolang een andere sensor zijn meting niet ophaalde, is de ADS1115 bezet en geeft een nieuwe meting 0.
+// Object A meet op A0 en A1, object B op A2 en A3 van dezelfde ADS1115.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

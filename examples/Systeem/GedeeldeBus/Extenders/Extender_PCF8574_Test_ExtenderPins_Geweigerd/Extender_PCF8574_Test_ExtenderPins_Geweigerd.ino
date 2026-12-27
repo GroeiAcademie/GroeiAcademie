@@ -2,8 +2,8 @@
 // ExtenderPCF8574: Test ExtenderPins Geweigerd
 // ============================================================================
 // Test één ExtenderPin direct buiten de momenteel aangeboden set: pin 0x08 (8), terwijl de PCF8574 alleen 0 tot 7 heeft (P0-P7).
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (PCF8574-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC  -> 5V,

@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: GB301
 // ============================================================================
-// Foutinjectie GB301: activeren() mislukt
-// Verwachte build: zonder DEBUG
-// Opstelling: een PCF8574 op TEST_ADRES_PCF8574, los te koppelen via een schakelaar of jumper in VCC
-// Bewezen = de echte FrameWork-melding "_CRITICAL_GB301" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+// activeren() mislukt.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V (via een schakelaar of jumper, om los te koppelen),

@@ -1,11 +1,8 @@
 // ============================================================================
 // Sensor: FsrRfp, test start zonder ophalen (T2-6)
 // ============================================================================
-// Contract: na StartExtenderReadAnalog() = 1 moet GetExtenderReadAnalogValue() altijd volgen.
-// Twee FsrRfp-objecten van set 1 op dezelfde ADS1115: A op AIN0/AIN1, B op AIN2/AIN3.
-// A start in setup() één meting en haalt ze nooit op.
-// Verwacht: B krijgt telkens 0 na ongeveer 150 ms, zonder fout voor het runtime-herstel.
-// Dat bewijst dat ophalen verplicht is: zonder ophalen blijft de ADC bezet voor iedereen.
+// Een meting die gestart maar nooit opgehaald wordt, houdt de ADS1115 bezet voor iedereen.
+// Object A meet op A0 en A1, object B op A2 en A3 van dezelfde ADS1115.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

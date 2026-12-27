@@ -1,11 +1,8 @@
 // ============================================================================
 // Tool: I2C_OpsporenNietAangemeldeDevices
 // ============================================================================
-// Scant de fysieke I2C-bus en vergelijkt de gevonden adressen aangemeld op de GedeeldeBus.
-// Toont fysieke I2C-devices die niet in GedeeldeBus zijn aangemeld.
-// Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115.
-// De shieldcomponenten worden voor de diagnose aangemeld via Screen, FsrRfp en Input,
-// op dezelfde manier als in Tik_Enkele_Samen_Instortend_Cocktail.
+// Zoekt I2C-adressen die wel op de bus zitten, maar niet aangemeld zijn.
+// De modules worden aangemeld via Screen, FsrRfp en Input.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

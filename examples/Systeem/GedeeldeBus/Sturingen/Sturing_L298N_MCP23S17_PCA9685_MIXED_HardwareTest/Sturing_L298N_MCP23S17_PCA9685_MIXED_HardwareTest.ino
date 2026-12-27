@@ -1,8 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_L298N_MCP23S17_PCA9685_MIXED_HardwareTest
+// Sturing: L298N_MCP23S17_PCA9685_MIXED_HardwareTest
 // ============================================================================
-// EN(A/B)-jumper(s) verwijderen waar van toepassing; niet beide motoren tegelijk testen.
-// Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+// Test twee gelijkstroommotoren, één voor één, via de L298N: draairichting en snelheid (PWM).
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> GPA0 van de MCP23S17,

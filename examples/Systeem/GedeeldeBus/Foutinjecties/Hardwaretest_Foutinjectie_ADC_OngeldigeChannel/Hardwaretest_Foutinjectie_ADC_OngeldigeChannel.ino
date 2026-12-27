@@ -1,9 +1,7 @@
 // ============================================================================
 // Foutinjectie: ADC_OngeldigeChannel
 // ============================================================================
-// Negatieve ADC-contracttest: channel 8 is buiten het geldige bereik 0..7.
-// Verwacht: StartExtenderReadAnalog(8, 1500) == -2, geen runtime-foutladder.
-// Geen hardwareactie: de ADS7828 weigert channel 8 vóór er iets over de bus gaat.
+// Een ingang die niet bestaat (8, de ADS7828 heeft alleen 0 tot 7) wordt geweigerd, zonder fout voor het herstel.
 //
 // Aansluiten: geen aansluitingen.
 //

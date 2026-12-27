@@ -1,10 +1,8 @@
 // ============================================================================
 // Tool: I2C_TotaleDiagnoseAlleDevices
 // ============================================================================
-// Combineert GedeeldeBus-status met een fysieke scan van de I2C-bus.
-// Toont aangemelde, ontbrekende, niet aangemelde en conflicterende devices.
-// Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115.
-// De shieldcomponenten worden voor de diagnose aangemeld via Screen, FsrRfp en Input, op dezelfde manier als in Tik_Enkele_Samen_Instortend_Cocktail.
+// Vergelijkt de aangemelde I2C-adressen met wat er echt op de bus zit.
+// De modules worden aangemeld via Screen, FsrRfp en Input.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

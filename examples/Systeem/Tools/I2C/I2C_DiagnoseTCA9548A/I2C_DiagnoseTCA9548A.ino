@@ -1,9 +1,7 @@
 // ============================================================================
 // Tool: I2C_DiagnoseTCA9548A
 // ============================================================================
-// Diagnoseert de TCA9548A op de GedeeldeBus en scant elk van de acht I2C-kanalen.
-// Toont per kanaal de selectie, kanaalmasker, kanaalstatus en gevonden I2C-adressen.
-// Configuratie gebeurt via src/Configuratie/Extenders/ConfigTCA9548A.h: EXTENDER_TCA9548A_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
+// Test de TCA9548A en zoekt op elk van de acht kanalen naar I2C-adressen.
 //
 // Aansluiten (TCA9548A-module, UNO R4):
 //   VIN                       -> 5V,

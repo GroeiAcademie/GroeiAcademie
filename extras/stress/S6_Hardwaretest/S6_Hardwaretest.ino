@@ -1,19 +1,10 @@
 // ============================================================================
 // Stresstest: S6_Hardwaretest
 // ============================================================================
-// Meet hoe lang een toegang via het framework blokkeert, ook tijdens een storing en tijdens het runtime-herstel (D042).
-// Hoort bij het testprotocol stabiliteit S4, S1 en S6 (kolom "Blokkeertijd").
-//
-// Werking:
-// - elke I2C_HERSTELTEST_TUSSENTIJD_TOEGANGEN_MS één toegang per aanwezige bron:
-//   FsrRfp via de gekozen ADS1115-Extender en een keypadscan van Input PCF8574 (alleen met INPUT_TYPE_PCF8574);
-// - rond elke toegang meet micros() de duur;
-// - elke I2C_HERSTELTEST_RAPPORT_ELKE_MS op Serial per bron: langste duur, gemiddelde duur en aantal toegangen;
-// - tegelijk een teller op het scherm via Screen->Print(): zo volgt na een hotplug altijd een "volgende Print()" (S6).
-//
-// Runtime-meldingen (GB400 tot GB410) staan tussen de rapportregels op Serial.
-// Testconfiguratie: I2C-shield met CharacterScreen, PCF8574 en ADS1115, zoals in Tik_Enkele_Samen_Instortend_Cocktail.
-// Voor de meldingen van het tweetrapsherstel (S4): bouwen met DEBUG (TRACE geeft te veel uitvoer om ze te zien).
+// Meet hoe lang het FrameWork blokkeert bij elke toegang, ook tijdens een storing en tijdens het herstel.
+// Voor testprotocol stabiliteit S1, S4 en S6, kolom "Blokkeertijd".
+// Meet de ADS1115, de PCF8574 van het keypad en het scherm.
+// Zet DEBUG aan om ook de meldingen van het herstel in twee stappen te zien, niet TRACE.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

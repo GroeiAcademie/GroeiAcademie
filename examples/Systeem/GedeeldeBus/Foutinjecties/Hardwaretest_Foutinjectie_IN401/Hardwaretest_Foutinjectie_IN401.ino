@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: IN401
 // ============================================================================
-// Foutinjectie IN401: InputKanalen tijdens runtime niet actief
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_IN401" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// InputKanalen tijdens runtime niet actief.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838   (of INPUT_TYPE_PCF8574)

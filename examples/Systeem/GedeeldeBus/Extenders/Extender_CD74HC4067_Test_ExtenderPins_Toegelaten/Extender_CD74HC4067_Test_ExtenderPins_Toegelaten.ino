@@ -2,7 +2,7 @@
 // ExtenderCD74HC4067: Test ExtenderPins Toegelaten
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt.
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (HX-178: CD74HC4067-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   SIG -> A0 (EXTENDER_CD74HC4067_1_Z),

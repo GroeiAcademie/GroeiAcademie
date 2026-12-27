@@ -3,13 +3,9 @@
 // ============================================================================
 // Test de meting van een tik op 2, 3 of 4 druksensoren tegelijk.
 // Kies eerst een level met toets 1 tot 4: 5, 10, 15 of 20 herhalingen, met een steeds kleinere toegelaten afwijking.
-// Kies met FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 4 daarna met toets 2, 3 of 4 het aantal druksensoren. Met 2 beschikbare sensoren zijn het er altijd 2.
+// Met FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 4 kies je daarna met toets 2, 3 of 4 het aantal druksensoren. Met 2 beschikbare sensoren zijn het er altijd 2.
 // De eerste goede meting is de nulmeting. Elke volgende tik wordt daarmee vergeleken, op tijd en kracht.
 // Het scherm toont op het einde welk percentage synchroon startte, synchroon eindigde en volledig synchroon was.
-//
-// Dit example dwingt SCREEN_OUTPUT_CONFIG NIET zelf af, dat kan een .ino structureel niet: Stimulus.cpp/Screen.cpp worden als aparte bestanden gecompileerd en zien een #define hier nooit.
-// Deze sketch werkt met welk schermtype dan ook actief is via UserConfig.h (kopieer van UserConfig_template.h) of SystemConfig.h,
-// en past haar gedrag aan via de #if-controles hieronder — vandaar geen #error voor het schermtype.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

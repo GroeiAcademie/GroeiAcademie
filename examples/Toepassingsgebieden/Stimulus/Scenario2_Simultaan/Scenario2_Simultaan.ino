@@ -7,10 +7,6 @@
 // De eerste goede meting is de nulmeting. Elke volgende tik wordt daarmee vergeleken, op tijd en kracht.
 // Het scherm toont op het einde het percentage voor tijd, kracht, synchroon en in balans.
 //
-// Dit example dwingt SCREEN_OUTPUT_CONFIG NIET zelf af, dat kan een .ino structureel niet: Stimulus.cpp/Screen.cpp worden als aparte bestanden gecompileerd en zien een #define hier nooit.
-// Deze sketch werkt met welk schermtype dan ook actief is via UserConfig.h (kopieer van UserConfig_template.h) of SystemConfig.h,
-// en past haar gedrag aan via de #if-controles hieronder, vandaar geen #error voor het schermtype.
-//
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,
 //   GND -> GND,

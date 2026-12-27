@@ -1,10 +1,7 @@
 // ============================================================================
 // Sensor: FsrRfp, test ongeldige pin (T2-2)
 // ============================================================================
-// Contract: StartExtenderReadAnalog() geeft -2 (niet ondersteund) voor een pin die de ADC niet heeft.
-// RawAnalogRead(7) vraagt ingang 7; de ADS1115 heeft alleen AIN0 tot AIN3.
-// Verwacht: waarde 0, geen fout voor het runtime-herstel (opeenvolgende fouten blijft 0),
-// en de meting op een geldige ingang werkt daarna gewoon.
+// Een ingang die niet bestaat (7, de ADS1115 heeft alleen A0 tot A3) geeft 0, zonder fout voor het herstel.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

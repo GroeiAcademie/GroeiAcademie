@@ -1,18 +1,10 @@
 // ============================================================================
 // Sturing: SG90_HardwareTest
 // ============================================================================
-// Begeleide hardwaretest voor SG90. Elke beweging vereist eerst bevestiging via Serial.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Laat de servo onbelast en vrij bewegen; gebruik Arduino 5V niet als motorvoeding.
-// Extender-PWM-frequentie wordt alleen geconfigureerd wanneer
-//   EXTENDER_PCA9685_1_PWM_FREQUENTIE in ConfigPCA9685.h is gedefinieerd.
-//   Voor een servo-test circa 50 Hz instellen/nameten; geen automatische default aannemen.
-// MIN_PWM en MAX_PWM uit ConfigSG90.h zijn 12-bit-ticks, geen graden of microseconden:
-//   controleer de daadwerkelijke pulsbreedten en kalibreer zonder eindstopbelasting.
-// Een STOP schakelt PWM uit, niet de externe servovoeding of het houdkoppel.
-// Serietests 45, 105, 90, 135 graden + start/pauze/hervat/stop.
-// Controleer fysieke hoek, trillingen, stroom en vrije mechanische uitslag.
+// Test de servo SG90: kalibratie, hoeken, pauzeren en stoppen.
+// Laat de servo vrij bewegen, zonder last. Voed hem nooit met de 5V van het board.
+// De MIN_PWM en MAX_PWM in ConfigSG90.h zijn PWM-waarden van 0 tot 4095, geen graden. Keuze 0 zoekt de juiste waarden.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (SG90-servo, UNO R4):
 //   signaaldraad (oranje, geel of wit) -> PWM 0 van de PCA9685,

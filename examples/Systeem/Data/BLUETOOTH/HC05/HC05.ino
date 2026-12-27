@@ -6,7 +6,6 @@
 // Kies eerst 4 op board B, daarna 5 op board A.
 // Meetbron: een DHT11 of DHT22 op D4 van board A. Board B heeft geen DHT nodig.
 // De twee HC-05's moeten eenmalig aan elkaar gekoppeld zijn met AT-commando's: een als master, een als slave.
-//
 // Spanningsdeler voor RX (D1 geeft 5 V, de RX van de HC-05 verwacht 3,3 V):
 //   RX van de HC-05 ──┬── 1 kΩ ── D1
 //                     │

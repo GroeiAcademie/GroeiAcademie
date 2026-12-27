@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: CS301
 // ============================================================================
-// Foutinjectie CS301: CharacterScreen activeren() mislukt
-// Verwachte build: normaal of DEBUG
-// Opstelling: het LCD (I2C) op I2C_ADDRESS_CHARACTER_SCREEN, los te koppelen via een schakelaar of jumper in VCC
-// Bewezen = de echte FrameWork-melding "_CRITICAL_CS301" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+// CharacterScreen activeren() mislukt.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V (via een schakelaar of jumper, om los te koppelen),

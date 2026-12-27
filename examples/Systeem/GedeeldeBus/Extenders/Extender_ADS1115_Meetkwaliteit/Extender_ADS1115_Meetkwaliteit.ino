@@ -1,9 +1,7 @@
 // ============================================================================
 // Extender: ADS1115 meetkwaliteit
 // ============================================================================
-// Meet 10 s lang de vier ingangen van de ADS1115-Extender en toont per kanaal
-// gemiddelde, standaardafwijking, minimum en maximum.
-// Druk onmiddellijk op de aangesloten FsrRfp-sensoren.
+// Meet 10 seconden lang de vier ingangen van de ADS1115, met per ingang het gemiddelde, de standaardafwijking, het minimum en het maximum.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

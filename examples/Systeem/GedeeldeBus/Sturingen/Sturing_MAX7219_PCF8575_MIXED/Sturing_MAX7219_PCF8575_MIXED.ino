@@ -1,9 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_MAX7219_PCF8575_MIXED
+// Sturing: MAX7219_PCF8575_MIXED
 // ============================================================================
-// GND gemeenschappelijk; logica-HIGH van de Extender controleren.
-// FC16_HW is voorlopig en moet fysiek met officiële Mapper bevestigd worden.
-// MCP23S17 als CS op dezelfde hardware-SPI-bus is hier UITGESLOTEN.
+// Test de 8x8-ledmatrix met MAX7219: pixels, hoeken, spiraal en helderheid.
+// Staat het beeld gedraaid of gespiegeld, vervang dan FC16_HW in de code door het type van jouw module (te vinden met MD_MAX72xx_HW_Mapper).
+// De MAX7219 vraagt een HIGH van minstens 3,5 V. Gebruik een niveauomzetter als het board of de Extender op 3,3V werkt.
+// Een MCP23S17 kan hier niet voor CS dienen: hij zit op dezelfde SPI-bus.
 //
 // Aansluiten (MAX7219-module, kant met DIN, UNO R4):
 //   VCC -> 5V,

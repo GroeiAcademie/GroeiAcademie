@@ -1,23 +1,9 @@
 // ============================================================================
-// Sturing_MAX7219
+// Sturing: MAX7219
 // ============================================================================
-// MAX7219: 8x8 Sturing, native hardware-SPI; geen Screen of tekst.
-// Test voor spiraalbeweging en impulsbediening.
-// Gebruik voor de werkelijke MH-module eerst de officiële MD_MAX72xx_HW_Mapper.
-// De hardwaretypekeuze FC16_HW hieronder is VOORLOPIG en moet visueel worden bevestigd.
-// Bij 3,3V-logica op een 5V-MAX7219 is mogelijk niveauomzetting nodig.
-// Selecteer de bij jouw MAX7219-module passende MD_MAX72XX-hardwaremapping; FC16_HW is hier nog niet bevestigd.
-//
-// De #error hieronder stopt compilatie als STURING_MAX7219_AANTAL niet actief is.
-// In dat geval verschijnt er ook GEEN tekst op Serial.
-//
-// Bij 3,3V-GPIO/Extender moet logic-HIGH voor de 5V-MAX7219 worden gecontroleerd
-//   (datasheet VIH >= 3,5 V); zo nodig niveauomzetting toepassen.
-// Herken IN versus OUT op de ketenmodule; DIN/CLK/CS naar de IN-connector.
-// Het in de code gebruikte FC16_HW is VOORLOPIG; fysieke oriëntatie testen
-//   met de officiele MD_MAX72xx_HW_Mapper en gekozen matrixmodule.
-// Serietest: pixels, hoeken, spiraal, helderheid en RESET/STOP zien.
-// Dit is een fysieke lichttest, niet slechts succesvolle Serial-functieaanroepen.
+// Test de 8x8-ledmatrix met MAX7219: pixels, hoeken, spiraal en helderheid.
+// Staat het beeld gedraaid of gespiegeld, vervang dan FC16_HW in de code door het type van jouw module (te vinden met MD_MAX72xx_HW_Mapper).
+// De MAX7219 vraagt een HIGH van minstens 3,5 V. Gebruik een niveauomzetter als het board of de Extender op 3,3V werkt.
 //
 // Aansluiten (MAX7219-module, kant met DIN, UNO R4):
 //   VCC -> 5V,

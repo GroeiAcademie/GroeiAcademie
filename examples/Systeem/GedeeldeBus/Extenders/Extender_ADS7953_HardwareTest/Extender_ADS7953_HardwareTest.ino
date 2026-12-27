@@ -1,13 +1,9 @@
 // ============================================================================
 // Extender: ADS7953, begeleide hardwaretest (SPI)
 // ============================================================================
-// Doel: echte activering (CH0/CH1-kanaaltags) en analoge metingen controleren.
-// in de bestaande actieve configuratie. DATA_LAYER_CONFIG=DATA_TYPE_NONE.
-// Controleer elektrische niveaus en voeding vóór inschakelen.
-// Vergelijk CH0/CH1 met de echte spanning en ADC_BITS; beoordeel zelf OK/FOUT.
-// Negatieve proef: voeding UIT, MISO losmaken, inschakelen en START herhalen.
-// Verwacht: activeren FOUT. Ook CS-verkeerd kan afzonderlijk worden beproefd.
-// Nooit bedrading veranderen terwijl de voeding aan staat.
+// Test het activeren van de ADS7953 en de metingen op CH0 en CH1.
+// Verander nooit draden terwijl de voeding aan staat.
+// Test ook eens zonder de draad van MISO: het activeren moet dan FOUT geven.
 //
 // Aansluiten (ADS7953-module, UNO R4):
 //   VA   -> 5V,

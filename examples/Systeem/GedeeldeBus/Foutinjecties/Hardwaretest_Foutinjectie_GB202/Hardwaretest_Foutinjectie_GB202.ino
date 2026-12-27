@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB202
 // ============================================================================
-// Foutinjectie GB202: inpluggen() mislukt: bus start niet
-// Verwachte build: DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_CRITICAL_GB202" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// inpluggen() mislukt: bus start niet.
+//
+// Aansluiten: geen aansluitingen. Op adres 0x26 mag geen PCF8574 zitten.
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_FOUTINJECTIE 1

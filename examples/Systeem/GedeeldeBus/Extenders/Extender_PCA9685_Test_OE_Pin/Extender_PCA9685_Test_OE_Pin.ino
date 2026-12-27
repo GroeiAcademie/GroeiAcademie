@@ -1,10 +1,7 @@
 // ============================================================================
 // Extender: PCA9685, test OE-pin bij uitval (T2-10)
 // ============================================================================
-// De OE-pin (EXTENDER_PCA9685_1_OE_PIN) zet alle 16 uitgangen in één keer uit, ook als de I2C-bus hangt.
-// Werkwijze: laat de sketch lopen (LED brandt half), maak de PCA9685 los (SDA of voeding van de logica) tot hij uitgeschakeld is, en sluit hem daarna terug aan.
-// Verwacht: OE-pin LOW zolang alles werkt; HIGH zodra de PCA9685 uitgeschakeld is; na herstel weer LOW.
-// De OE-pin wordt exclusief geclaimd in GedeeldeBus; kies een vrije, ondersteunde boardpin.
+// De OE-pin zet alle 16 uitgangen in één keer uit, ook als de I2C-bus hangt.
 //
 // Aansluiten (PCA9685-module, adres 0x40, UNO R4):
 //   GND  -> GND,

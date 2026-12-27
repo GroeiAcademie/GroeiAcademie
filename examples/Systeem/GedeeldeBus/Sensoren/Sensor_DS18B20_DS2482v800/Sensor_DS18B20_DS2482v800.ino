@@ -2,7 +2,6 @@
 // Sensor: DS18B20 via DS2482v800
 // ============================================================================
 // Test alle fases, de meetfuncties en Data van de DS18B20, met een menu.
-// Officieel Adafruit_DS248x-bridgecontract wordt binnen de bestaande FrameWork-driver gebruikt.
 // ============================================================================
 // Aansluiten (DS18B20, UNO R4):
 //   GND -> GND,

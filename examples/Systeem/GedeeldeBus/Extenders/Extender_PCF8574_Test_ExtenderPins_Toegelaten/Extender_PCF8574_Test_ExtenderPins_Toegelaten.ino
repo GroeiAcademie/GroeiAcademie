@@ -2,7 +2,7 @@
 // ExtenderPCF8574: Test ExtenderPins Toegelaten
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt: P0-P7 (8 pinnen).
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (PCF8574-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC  -> 5V,

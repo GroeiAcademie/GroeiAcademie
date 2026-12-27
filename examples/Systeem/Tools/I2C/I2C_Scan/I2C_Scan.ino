@@ -1,8 +1,7 @@
 // ============================================================================
 // Tool: I2C_Scan
 // ============================================================================
-// Scant de fysieke I2C-bus van adres 0x08 tot en met 0x77.
-// Toont alle gevonden adressen en het totaal aantal gevonden devices.
+// Zoekt alle I2C-adressen op de bus, van 0x08 tot en met 0x77.
 //
 // Aansluiten (elke I2C-module die je wilt vinden, UNO R4):
 //   VCC -> 5V of 3,3V, zoals de module vraagt,

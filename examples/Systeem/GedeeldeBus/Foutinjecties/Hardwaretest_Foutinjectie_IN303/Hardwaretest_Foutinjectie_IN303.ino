@@ -1,12 +1,8 @@
 // ============================================================================
 // Foutinjectie: IN303
 // ============================================================================
-// Foutinjectie IN303: TinyIRReceiver interruptinitialisatie mislukt
-// Verwachte build: normaal of DEBUG, met HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1
-// Opstelling: HX1838 op een pin waarvoor TinyIRReceiver geen pin-change-interrupt kan instellen
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN303" verschijnt. Geen melding = NIET BEWEZEN.
-// Aanname: welke pin per board faalt, moet op hardware bevestigd worden (TODO in Input.cpp).
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// TinyIRReceiver interruptinitialisatie mislukt.
+// Nog te bevestigen: welke pin per board faalt.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,

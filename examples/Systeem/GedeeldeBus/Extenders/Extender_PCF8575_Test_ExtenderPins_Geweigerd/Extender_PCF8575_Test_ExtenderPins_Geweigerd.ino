@@ -1,10 +1,9 @@
 // ============================================================================
 // ExtenderPCF8575: Test ExtenderPins Geweigerd
 // ============================================================================
-// Test één ExtenderPin direct buiten de momenteel aangeboden set: pin 0x10 (16),
-// terwijl de PCF8575 alleen 0 tot 15 heeft (P00-P07, P10-P17).
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Test één ExtenderPin direct buiten de momenteel aangeboden set: pin 0x10 (16), terwijl de PCF8575 alleen 0 tot 15 heeft (P00-P07, P10-P17).
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (PCF8575-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   GND  -> GND,

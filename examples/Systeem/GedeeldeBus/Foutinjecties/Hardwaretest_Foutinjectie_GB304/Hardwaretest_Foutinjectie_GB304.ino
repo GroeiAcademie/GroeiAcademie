@@ -1,9 +1,8 @@
 // ============================================================================
 // Foutinjectie: GB304
 // ============================================================================
-// Foutinjectie GB304: activeren() mislukt: SPI-component antwoordt niet geldig
-// Verwachte build: DEBUG
-// Opstelling: een MCP23S17 op CS D8, VCC en GND los te koppelen via een schakelaar, jumper, of draadbrug
+// activeren() mislukt: SPI-component antwoordt niet geldig.
+//
 // Aansluiten (MCP23S17-module, UNO R4):
 //   VCC / VDD              -> 5V,
 //   GND / VSS              -> GND,

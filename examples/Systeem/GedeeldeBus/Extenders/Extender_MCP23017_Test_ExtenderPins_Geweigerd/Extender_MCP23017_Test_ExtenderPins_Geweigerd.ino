@@ -1,10 +1,9 @@
 // ============================================================================
 // ExtenderMCP23017: Test ExtenderPins Geweigerd
 // ============================================================================
-// Test één ExtenderPin direct buiten de momenteel aangeboden set: pin 0x10 (16),
-// terwijl de MCP23017 alleen 0 tot 15 heeft (PA0-PA7, PB0-PB7).
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Test één ExtenderPin direct buiten de momenteel aangeboden set: pin 0x10 (16), terwijl de MCP23017 alleen 0 tot 15 heeft (PA0-PA7, PB0-PB7).
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (MCP23017-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC  -> 5V,

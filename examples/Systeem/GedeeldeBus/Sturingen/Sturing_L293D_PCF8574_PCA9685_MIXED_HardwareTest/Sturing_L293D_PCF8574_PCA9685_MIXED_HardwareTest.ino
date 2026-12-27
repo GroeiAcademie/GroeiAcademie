@@ -1,9 +1,11 @@
 // ============================================================================
-// Sturing: Sturing_L293D_PCF8574_PCA9685_MIXED_HardwareTest
+// Sturing: L293D_PCF8574_PCA9685_MIXED_HardwareTest
 // ============================================================================
-// LET OP: P0/P1 zijn GPIO-pinnen, PWM2 is een PCA9685-kanaal.
-// PCA9685 en GPIO-Extender moeten vooraf succesvol actief zijn.
-// Start beweging uitsluitend met 1 + Enter.
+// Test een gelijkstroommotor via de L293D: draairichting en snelheid (PWM).
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
+// De HIGH van een PCF8574 is zwak: reageert de motor niet, meet dan of de L293D ze als hoog leest.
 //
 // Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
 //   IN1 (pin 2)              -> P0 van de PCF8574,

@@ -1,12 +1,8 @@
 // ============================================================================
 // Foutinjectie: GB305
 // ============================================================================
-// Foutinjectie GB305: activeren() mislukt: I2C-busfout of timeout
-// Verwachte build: DEBUG
-// Opstelling: een AANGESLOTEN PCF8574 op TEST_ADRES_PCF8574 (alleen SCL is de oorzaak)
-// Bewezen = de echte FrameWork-melding "_CRITICAL_GB305" verschijnt. Geen melding = NIET BEWEZEN.
-// Aanname: een vastgehouden SCL geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+// activeren() mislukt: I2C-busfout of timeout.
+// Nog te bevestigen: een vastgehouden SCL geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,

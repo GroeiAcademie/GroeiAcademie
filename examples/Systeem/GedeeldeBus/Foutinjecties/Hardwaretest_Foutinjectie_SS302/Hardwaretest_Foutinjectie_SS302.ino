@@ -1,12 +1,8 @@
 // ============================================================================
 // Foutinjectie: SS302
 // ============================================================================
-// Foutinjectie SS302: SerialScreen niet beschikbaar (SIMULATIE)
-// Verwachte build: normaal of DEBUG
-// Opstelling: LCD aangesloten; de melding verschijnt op het LCD
-// Bewezen = de echte FrameWork-melding "_CRITICAL_SS302" verschijnt. Geen melding = NIET BEWEZEN.
-// SIMULATIE: de sketch zet Screen->actief tijdelijk op false; een echte weg naar SS302 bestaat bijna niet.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// SerialScreen niet beschikbaar. De sketch bootst die toestand na.
+// De melding verschijnt op het LCD.
 //
 // Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
 //   VCC -> 5V,

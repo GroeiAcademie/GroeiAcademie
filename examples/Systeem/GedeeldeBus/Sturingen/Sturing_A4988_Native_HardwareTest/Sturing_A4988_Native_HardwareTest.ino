@@ -1,16 +1,10 @@
 // ============================================================================
-// Sturing: A4988_HardwareTest
+// Sturing: A4988_Native_HardwareTest
 // ============================================================================
-// Begeleide hardwaretest voor A4988. Elke beweging vereist eerst bevestiging via Serial.
-//
-// ENABLE, RESET, SLEEP en MS1/MS2/MS3 zijn NIET door deze .ino aangestuurd:
-//   stel ze extern volgens de eigen A4988-carrier in (RESET/SLEEP actief houden).
-// Voor Pololu-carrier: motorvoeding 8..35 V; VDD 3..5,5 V en voldoende
-//   voedingsbuffer dicht bij VMOT; controleer pinout van het ECHTE printje.
-// VOOR stroom inschakelen stroomlimiet/VREF afstellen op motor en carrier.
-// Roterende as vrijmaken; STOP stopt STEP-pulsen, niet noodzakelijk spoelstroom.
-// Met 1 + Enter per test: een stap, vier stappen, 80 omgekeerde, pauze/hervat.
-// Maak nooit een draad van de motor los of vast onder spanning.
+// Test de A4988 met een stappenmotor.
+// Motorvoeding: 8 V tot 35 V, met een condensator dicht bij VMOT.
+// Stel de stroomlimiet van de A4988 in op je motor, voor je de motorvoeding aansluit.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (A4988-module, UNO R4):
 //   VDD              -> 5V,

@@ -1,10 +1,8 @@
 // ============================================================================
 // Sensor: FsrRfp, test eigen buffers per object (T2-9)
 // ============================================================================
-// Elk FsrRfp-object heeft zijn eigen buffers van de QueueOrStack, ook twee objecten van dezelfde set (B1).
-// Twee objecten van set 1 op dezelfde ADS1115: A op AIN0/AIN1, B op AIN2/AIN3.
-// Alleen A meet. Verwacht: de QueueOrStack van A heeft waarden (status 0 of 1),
-// die van B blijft leeg (status -1). Zou B de buffers van A delen, dan zag B de waarden van A.
+// Elk FsrRfp-object heeft zijn eigen geheugen, ook twee objecten op dezelfde ADS1115.
+// Object A meet op A0 en A1, object B op A2 en A3.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

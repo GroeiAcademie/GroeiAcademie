@@ -1,11 +1,7 @@
 // ============================================================================
 // Sensor: FsrRfp, test hardwarefout (T2-4)
 // ============================================================================
-// Contract: StartExtenderReadAnalog() geeft -1 bij een I2C-fout; dat telt als fout voor het runtime-herstel.
-// Werkwijze: laat de sketch lopen, maak tijdens het meten de voeding of SDA van de ADS1115 los,
-// wacht tot de ADS1115 uitgeschakeld is (actief: nee), en sluit hem daarna terug aan.
-// Verwacht: opeenvolgende fouten en foutniveau lopen op volgens de drempels, de ADS1115 gaat uit op het
-// uitschakelniveau, en na het terugplaatsen herstelt hij (actief: ja, fouten terug 0) en meet FsrRfp weer.
+// Een ADS1115 die uitvalt, wordt uitgeschakeld en herstelt zich wanneer hij weer aangesloten is.
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

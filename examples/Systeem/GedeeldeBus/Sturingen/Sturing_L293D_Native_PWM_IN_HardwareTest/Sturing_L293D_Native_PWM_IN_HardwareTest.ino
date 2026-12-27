@@ -1,9 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_L293D_Native_PWM_IN_HardwareTest
+// Sturing: L293D_Native_PWM_IN_HardwareTest
 // ============================================================================
-// D5 en D6 moeten op het gekozen board PWM ondersteunen.
-// Bij STOP worden IN1/IN2 LOW; de motorremwerking is anders dan PWM via EN.
-// Start beweging uitsluitend met 1 + Enter.
+// Test een gelijkstroommotor via de L293D: draairichting en snelheid (PWM).
+// D5 en D6 moeten PWM ondersteunen op jouw board.
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
 //   IN1 (pin 2)              -> D5,

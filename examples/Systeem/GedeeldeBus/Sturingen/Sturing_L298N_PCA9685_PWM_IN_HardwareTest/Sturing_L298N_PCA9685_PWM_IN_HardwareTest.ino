@@ -1,9 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_L298N_PCA9685_PWM_IN_HardwareTest
+// Sturing: L298N_PCA9685_PWM_IN_HardwareTest
 // ============================================================================
-// Beide kanalen van PCA9685 leveren PWM op IN1/IN2.
-// Bij STOP worden beide PWM-kanalen op 0 gezet; ENABLE blijft intern actief.
-// Start beweging uitsluitend met 1 + Enter.
+// Test een gelijkstroommotor via de L298N: draairichting en snelheid (PWM).
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> PWM 0 van de PCA9685,

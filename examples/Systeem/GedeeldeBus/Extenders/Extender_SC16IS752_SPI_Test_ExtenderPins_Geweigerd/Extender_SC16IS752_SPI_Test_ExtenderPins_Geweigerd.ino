@@ -2,8 +2,8 @@
 // ExtenderSC16IS752 SPI: Test ExtenderPins Geweigerd
 // ============================================================================
 // Test één ExtenderPin direct buiten de momenteel aangeboden set.
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (WCMCU-752-module, SPI, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC      -> 5V,

@@ -1,15 +1,7 @@
 // ============================================================================
 // Sensor Mixed Pins
 // ============================================================================
-// Voorbeeld: hoe een sensor zijn pinnen op het board EN op een of meer Extenders claimt.
-// - 2 digitale pinnen op het board:     D2 en D3
-// - 2 digitale pinnen op een PCF8574:   EP_P0 en EP_P1
-// Zo kan je ook pinnen op een tweede of derde Extender zetten: per exclusieve pin één plaats in ownerClaims[].
-//
-// Vereist: GEDEELDE_BUS_MIXED_PINS 1 (UserConfig.h) en EXTENDER_PCF8574_AANTAL >= 1 (src/Configuratie/Extenders/ConfigPCF8574.h).
-// GedeeldeBus controleert per pin in het juiste gebied:
-// - D2 tegen andere claims op het board;
-// - EP_P0 tegen andere claims op dezelfde PCF8574 (en of EP_P0 op een PCF8574 bestaat: anders GB111).
+// Voorbeeld van een sensor met pinnen op het board en op een Extender: D2 en D3 op het board, P0 en P1 op een PCF8574.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,

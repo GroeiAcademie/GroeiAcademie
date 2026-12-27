@@ -1,9 +1,7 @@
 // ============================================================================
 // Stresstest: Test_FRAM
 // ============================================================================
-// Stresstest voor een MB85RC256V FRAM op de I2C-bus.
-// Schrijft en leest herhaaldelijk data en toont foutenaantal en tijden via Serial.
-// Het I2C-adres en het aantal herhalingen staan in de constanten hieronder.
+// Stresstest van de MB85RC256V: schrijft en leest 1000 keer.
 //
 // Aansluiten (MB85RC256V-module, UNO R4):
 //   VCC          -> 5V,

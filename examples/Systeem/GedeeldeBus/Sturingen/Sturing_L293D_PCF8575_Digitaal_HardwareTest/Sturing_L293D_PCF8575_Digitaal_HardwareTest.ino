@@ -1,10 +1,11 @@
 // ============================================================================
-// Sturing: Sturing_L293D_PCF8575_Digitaal_HardwareTest
-// Digitaal: IN1/IN2 (of IN3/IN4) via dezelfde GPIO-Extender; geen PWM of variabele snelheid.
-// De betreffende ENABLE moet op de concrete module intern actief zijn.
-// STOP zet de richtingsingangen LOW. Bij niet-communicerende Extender is een fysieke noodstop nodig.
+// Sturing: L293D_PCF8575_Digitaal_HardwareTest
 // ============================================================================
-// Start beweging uitsluitend met 1 + Enter.
+// Test een gelijkstroommotor via de L293D: draairichting, zonder snelheidsregeling (geen PWM).
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
+// De HIGH van een PCF8575 is zwak: reageert de motor niet, meet dan of de L293D ze als hoog leest.
 //
 // Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
 //   IN1 (pin 2)              -> P00 van de PCF8575,

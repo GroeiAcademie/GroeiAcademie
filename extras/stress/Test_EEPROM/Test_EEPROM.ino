@@ -1,18 +1,49 @@
 // ============================================================================
 // Stresstest: Test_EEPROM
 // ============================================================================
-// Stresstest voor I2C-EEPROM: een directe verbinding en twee kanalen via TCA9548A.
-// Controleert schrijven, lezen, inhoud en herhaalde wisselingen; toont resultaten via Serial.
-// De I2C-adressen en aantallen zijn ingesteld in de bestaande constanten hieronder.
+// Stresstest van drie EEPROM-modules: één rechtstreeks op I2C en twee achter een TCA9548A.
+// Voor chips met 2 adresbytes: AT24C32 tot AT24C512.
 // ============================================================================
-// EEPROM I2C: chip uit de 24LC/AT24C-familie met 2 adresbytes (AT24C32 tot AT24C512, bv. AT24C256), library I2C_eeprom.
-// Aansluiten (EEPROM-module, UNO R4):
-//   VCC          -> 5V,
+// Aansluiten (EEPROM-module 1, UNO R4):
+//   VCC      -> 5V,
+//   GND      -> GND,
+//   SDA      -> SDA,
+//   SCL      -> SCL,
+//   A0       -> 5V,
+//   A1 en A2 -> GND (adres 0x51),
+//   WP       -> GND.
+//
+// Aansluiten (TCA9548A-module, UNO R4):
+//   VIN          -> 5V,
 //   GND          -> GND,
 //   SDA          -> SDA,
 //   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x70),
+//   SD0 en SC0   -> SDA en SCL van EEPROM-module 2,
+//   SD1 en SC1   -> SDA en SCL van EEPROM-module 3.
+//
+// Aansluiten (EEPROM-module 2, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SD0 van de TCA9548A,
+//   SCL          -> SC0 van de TCA9548A,
 //   A0, A1 en A2 -> GND (adres 0x50),
 //   WP           -> GND.
+//
+// Aansluiten (EEPROM-module 3, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SD1 van de TCA9548A,
+//   SCL          -> SC1 van de TCA9548A,
+//   A0, A1 en A2 -> GND (adres 0x50),
+//   WP           -> GND.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

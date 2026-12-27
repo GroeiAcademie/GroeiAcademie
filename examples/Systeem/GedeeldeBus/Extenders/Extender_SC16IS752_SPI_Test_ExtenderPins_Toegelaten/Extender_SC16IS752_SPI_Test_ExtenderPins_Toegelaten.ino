@@ -2,7 +2,7 @@
 // ExtenderSC16IS752 SPI: Test ExtenderPins Toegelaten
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt.
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (WCMCU-752-module, SPI, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC      -> 5V,

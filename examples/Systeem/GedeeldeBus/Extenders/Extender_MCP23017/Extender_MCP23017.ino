@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: MCP23017
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderMCP23017.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
 // Test alle fases en de digitale pinnen van de MCP23017, met een menu.
 // De test van de digitale pinnen (keuze 3) zet elke pin even laag en hoog: sluit daar niets op aan.
 //

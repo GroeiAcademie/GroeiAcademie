@@ -1,9 +1,7 @@
 // ============================================================================
 // Foutinjectie: DS2482_GeenSensor
 // ============================================================================
-// Negatieve One-Wire-contracttest: DS2482-800 is aangesloten, maar het
-// opgegeven 1-Wire-channel heeft GEEN DS18B20. Verwijder de DS18B20 voor setup.
-// Verwacht: bridge actief, DS18B20::Activeren() geeft false.
+// Zonder DS18B20 op de DS2482-800 moet het activeren van de sensor mislukken.
 //
 // Aansluiten (DS2482-800-module, UNO R4):
 //   VCC             -> 5V,

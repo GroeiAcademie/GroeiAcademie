@@ -1,36 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_ULN2003_PCF8574_HardwareTest
+// Sturing: ULN2003_PCF8574_HardwareTest
 // ============================================================================
-// Begeleide fysieke test van ULN2003 met 28BYJ-48 stappenmotor.
-// Iedere test start met 1 + Enter; STOP + Enter voorkomt nieuwe stapcommando's.
-// De motor draait pas als de test actief is en de sturing daadwerkelijk werkt.
-// Controleer voeding bij het ULN2003-bord (V+ en GND). Gebruik geen Arduino-5V als motorvoeding.
-// OPTIONELE SIGNALBUFFER: SN74AHCT125N (DIP-14)
-// PCF-uitgang 0 -> SN74AHCT125N pin 2 (1A); pin 3 (1Y)  -> ULN2003 IN1.
-// PCF-uitgang 1 -> SN74AHCT125N pin 5 (2A); pin 6 (2Y)  -> ULN2003 IN2.
-// PCF-uitgang 2 -> SN74AHCT125N pin 9 (3A); pin 8 (3Y)  -> ULN2003 IN3.
-// PCF-uitgang 3 -> SN74AHCT125N pin 12 (4A); pin 11 (4Y) -> ULN2003 IN4.
-// SN74AHCT125N pin 14 (VCC) -> 5V logica; pin 7 (GND) -> gemeenschappelijke GND.
-// SN74AHCT125N /OE: pinnen 1, 4, 10 en 13 -> samen naar 5V via 10k pull-up.
-// /OE HIGH = buffer uit (hoogohmig); /OE LOW = buffer aan (geen inversie).
-// Voorzie een afzonderlijke schakelaar van de /OE-lijn naar GND.
-// Plaats 10k pull-down op elk van de ULN2003-ingangen IN1..IN4 naar GND,
-// zodat de driver UIT blijft wanneer de buffer hoogohmig is.
-// Laat /OE bij inschakelen HIGH. Zet de buffer pas AAN (/OE naar GND) NA
-// 'LEVENSCYCLUS: OK. BEGINSTATUS: MOTOR GESTOPT.' in Serial.
-// Zet /OE weer HIGH VOOR reset of uitschakelen van de Arduino.
-// De buffer vervangt de motorvoeding NIET. De ULN2003 blijft de spoelen schakelen.
-// Laat de buffer weg voor de rechtstreekse proef; PCF-HIGH kan te zwak zijn.
-// Test nooit zonder geschikte externe motorvoeding. Maak geen bedrading onder spanning.
-//
-// Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
-// Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
-// Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// PCF-poorten zijn quasi-bidirectioneel; controleer of HIGH het ULN2003
-//   betrouwbaar activeert. De reeds beschreven SN74AHCT125N-buffer is optioneel.
-//   Bij gebruik van buffer: /OE eerst HIGH en motorinputs veilig LOW houden.
+// Test een 28BYJ-48-stappenmotor via de ULN2003.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// De HIGH van een PCF8574 is zwak: draait de motor niet, gebruik dan de SN74AHCT125N hieronder.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (ULN2003-module, UNO R4):
 //   IN1          -> P0 van de PCF8574,
@@ -52,6 +26,22 @@
 //   P1           -> IN2 van de ULN2003,
 //   P2           -> IN3 van de ULN2003,
 //   P3           -> IN4 van de ULN2003.
+//
+// Aansluiten (SN74AHCT125N, DIP-14, alleen als de motor niet draait):
+//   1A (pin 2)               -> P0 van de PCF8574 (in plaats van IN1 van de ULN2003),
+//   2A (pin 5)               -> P1 van de PCF8574 (in plaats van IN2 van de ULN2003),
+//   3A (pin 9)               -> P2 van de PCF8574 (in plaats van IN3 van de ULN2003),
+//   4A (pin 12)              -> P3 van de PCF8574 (in plaats van IN4 van de ULN2003),
+//   1Y (pin 3)               -> IN1 van de ULN2003,
+//   2Y (pin 6)               -> IN2 van de ULN2003,
+//   3Y (pin 8)               -> IN3 van de ULN2003,
+//   4Y (pin 11)              -> IN4 van de ULN2003,
+//   VCC (pin 14)             -> 5V,
+//   GND (pin 7)              -> GND,
+//   /OE (pin 1, 4, 10 en 13) -> samen via een weerstand van 10 kOhm naar 5V, en via een schakelaar naar GND.
+//   Zet ook een weerstand van 10 kOhm tussen elke ingang IN1 tot IN4 van de ULN2003 en GND.
+//   Laat de schakelaar open bij het opstarten. Sluit hem pas na "LEVENSCYCLUS: OK" in de Serial Monitor.
+//   Open hem weer voor je reset of uitschakelt.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22

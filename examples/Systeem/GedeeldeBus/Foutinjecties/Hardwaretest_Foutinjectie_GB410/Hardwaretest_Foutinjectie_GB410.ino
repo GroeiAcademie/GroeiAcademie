@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: GB410
 // ============================================================================
-// Foutinjectie GB410: meting tijdens runtime hersteld (Sensor-ladder)
-// Verwachte build: normaal of DEBUG
-// Opstelling: FsrRfp op een ADS1115, los te koppelen via een schakelaar of jumper in VCC
-// Bewezen = de echte FrameWork-melding "_GB410" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
+// Meting tijdens runtime hersteld (Sensor-ladder).
 //
 // Aansluiten (FSR402 of RFP602, UNO R4):
 //   Sensor 1, ene draad    -> 5V,

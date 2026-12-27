@@ -1,10 +1,9 @@
 // ============================================================================
 // ExtenderTCA9548A: Test ExtenderPins Geweigerd
 // ============================================================================
-// Test één ExtenderPin direct buiten de momenteel aangeboden set: kanaal 0x08 (8),
-// terwijl de TCA9548A alleen kanaal 0 tot 7 heeft (SD0/SC0 tot SD7/SC7).
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Test één ExtenderPin direct buiten de momenteel aangeboden set: kanaal 0x08 (8), terwijl de TCA9548A alleen kanaal 0 tot 7 heeft (SD0/SC0 tot SD7/SC7).
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (TCA9548A-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VIN  -> 5V,

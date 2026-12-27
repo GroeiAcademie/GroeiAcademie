@@ -1,9 +1,7 @@
 // ============================================================================
 // Sensor: FsrRfp, test verkeerde parent (T2-7)
 // ============================================================================
-// Contract: Activeren() van FsrRfp vraagt StartExtenderReadAnalog(pin, 0); een parent zonder ADC geeft -2.
-// FsrRfp wordt hier op een PCF8574 ingeplugd in plaats van op een ADC-Extender.
-// Verwacht: aanmelden mislukt (sensor = nullptr), er wordt niets gemeten. RESULTAAT: OK betekent: correct geweigerd.
+// FsrRfp op een PCF8574 wordt geweigerd: die kan niet analoog meten.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,

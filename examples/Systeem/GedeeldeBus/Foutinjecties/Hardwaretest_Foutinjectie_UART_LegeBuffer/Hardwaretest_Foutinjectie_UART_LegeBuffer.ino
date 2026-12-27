@@ -1,8 +1,7 @@
 // ============================================================================
 // Foutinjectie: UART_LegeBuffer
 // ============================================================================
-// Negatieve UART-contracttest: geen RX-data op SC16IS752-channel A.
-// Verwacht: .available()==0, .read()==-1; eerst bridge fysiek aansluiten.
+// Zonder ontvangen gegevens op kanaal A van de SC16IS752 geeft available() 0 en read() -1.
 //
 // Aansluiten (WCMCU-752-module, I2C, UNO R4):
 //   VCC      -> 5V,

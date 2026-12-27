@@ -1,13 +1,9 @@
 // ============================================================================
 // Sturing: RGBLED_HardwareTest
 // ============================================================================
-// Begeleide fysieke RGBLED-test via PCA9685: de commando's R/G/B wijzigen de LED-uitgangen.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Per afzonderlijke LED-kleur een passende SERIEWEERSTAND plaatsen.
-// Gebruik een module met gemeenschappelijke kathode (commonAnode=false in de code).
-// Controleer met R/G/B-commando of de overeenkomstige LED-kleur oplicht.
-// Na START R/G/B met waarden 0..4095 instellen; controleer kleur en UIT.
+// Test elke kleur van een RGB-led via de PCA9685.
+// Gebruik een RGB-led met gemeenschappelijke kathode (min), en een weerstand voor elke kleur.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (RGB-LED-module, gemeenschappelijke kathode, UNO R4):
 //   R       -> PWM 0 van de PCA9685,

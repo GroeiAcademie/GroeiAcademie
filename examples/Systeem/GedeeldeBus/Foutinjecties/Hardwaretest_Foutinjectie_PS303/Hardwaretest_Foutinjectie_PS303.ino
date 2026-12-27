@@ -1,11 +1,7 @@
 // ============================================================================
 // Foutinjectie: PS303
 // ============================================================================
-// Foutinjectie PS303: PixelScreen afmetingencontrole mislukt
-// Verwachte build: normaal of DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: de gewone schermopstelling
-// Bewezen = de echte FrameWork-melding "_CRITICAL_PS303" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// PixelScreen afmetingencontrole mislukt (PIXEL_SCREEN_ROTATION 1 of 3).
 //
 // Aansluiten (TFT-scherm via SPI: ST7789 of ST7735S, UNO R4):
 //   GND -> GND,

@@ -1,9 +1,10 @@
 // ============================================================================
-// Sturing: Sturing_L298N_Native_PWM_IN_HardwareTest
+// Sturing: L298N_Native_PWM_IN_HardwareTest
 // ============================================================================
-// D5 en D6 moeten PWM ondersteunen op het gekozen UNO R4 board.
-// Bij STOP worden IN1/IN2 LOW; ENABLE blijft intern actief.
-// Start beweging uitsluitend met 1 + Enter.
+// Test een gelijkstroommotor via de L298N: draairichting en snelheid (PWM).
+// D5 en D6 moeten PWM ondersteunen op jouw board.
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> D5,

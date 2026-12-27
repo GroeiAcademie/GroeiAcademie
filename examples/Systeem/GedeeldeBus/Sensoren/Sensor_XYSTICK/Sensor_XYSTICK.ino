@@ -1,9 +1,8 @@
 // ============================================================================
 // Sensor: XYSTICK
 // ============================================================================
-// XY-STICK (PS2-joystick): twee analoge assen en een drukknop, zonder eigen klasse.
-// Elke joystick staat in rust net iets anders dan in het midden: de middenstand wordt bij de start gemeten,
-// en een dode zone rond het midden telt als "niet bewogen".
+// Meet de twee assen en de drukknop van een XY-STICK (PS2-joystick).
+// Raak de joystick niet aan bij de start: dan wordt de middenstand gemeten.
 //
 // Aansluiten (XY-STICK, UNO R4):
 //   GND -> GND,

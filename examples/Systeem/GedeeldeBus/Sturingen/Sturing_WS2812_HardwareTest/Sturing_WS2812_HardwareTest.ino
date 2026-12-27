@@ -1,14 +1,9 @@
 // ============================================================================
 // Sturing: WS2812_HardwareTest
 // ============================================================================
-// Begeleide fysieke WS2812-test: pixels, hoeken, rijen, kolommen en diagonaal zichtbaar controleren.
-//
-// Een datalijnserieweerstand van 300..500 ohm en buffercondensator
-//   bij de matrixvoeding worden door Adafruit aanbevolen; module kan die al hebben.
-// Controleer bij 3,3V-datapin of een geschikt niveau naar de 5V-matrix nodig is.
-// Fysiek: pixels, hoeken, rijen, kolommen, diagonaal zichtbaar volgen.
-// De Arduino kan niet meten of de LED werkelijk licht geeft.
-// Na START: PX x y r g b, H, R, K, D en X via Serial invoeren.
+// Test de 8x8-ledmatrix met WS2812: pixels, hoeken, rijen, kolommen en diagonaal.
+// Aanbevolen: een weerstand van 300 tot 500 Ohm in de draad naar DIN en een condensator bij de voeding, als ze niet op de module zitten.
+// Bij een board van 3,3V: gebruik zo nodig een niveauomzetter op DIN.
 //
 // Aansluiten (WS2812-matrix, UNO R4):
 //   DIN (niet DOUT) -> D6,

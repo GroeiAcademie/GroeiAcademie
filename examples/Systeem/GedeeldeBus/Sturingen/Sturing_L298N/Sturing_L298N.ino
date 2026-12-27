@@ -1,18 +1,10 @@
 // ============================================================================
 // Sturing: L298N
 // ============================================================================
-// Compileer- en levenscyclustest voor L298N. Geen automatische beweging of schakelactie.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// PCF8574 VCC is de logica-/I2C-voeding; motorvoeding blijft apart.
-// PCF8574-uitgangen zijn quasi-bidirectioneel; controleer de elektrische HIGH-marge met de motorbrug.
-// PCF8574-uitgangen zijn uitsluitend LOGICA-signalen voor de H-brug, geen motorvoeding.
-// DC-motor aan twee H-brug-uitgangen, NOOIT aan de PCF8574 of een GPIO.
-// Controleer dat PCF8574-signaal-HIGH de driver-ingangen betrouwbaar activeert.
-// Test met vrij draaiende motor en geschikte stroombegrenzing.
-//   ENA-jumper niet verwijderen als dit de interne ENA-activering verzorgt;
-//   5V-regelaarjumper/logicavoeding uitsluitend volgens de concrete module.
-// Deze .ino compileert/maakt componenten aan; motor draait niet automatisch.
+// Maakt de L298N en de PCF8574 aan. De motor draait niet.
+// Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
+// Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (L298N-module, UNO R4):
 //   IN1          -> P0 van de PCF8574,

@@ -1,12 +1,7 @@
 // ============================================================================
 // Foutinjectie: IN301
 // ============================================================================
-// Foutinjectie IN301: InputKanalen activeren() mislukt
-// Verwachte build: normaal of DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1
-// Opstelling: de gewone invoeropstelling
-// Bewezen = de echte FrameWork-melding "_CRITICAL_IN301" verschijnt. Geen melding = NIET BEWEZEN.
-// Bij het PCF8574-kanaal volgen ook CRITICAL: GB303 (DEBUG) of GB301, en FATAL: IN402.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// InputKanalen activeren() mislukt.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,

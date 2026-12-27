@@ -1,11 +1,9 @@
 // ============================================================================
 // Foutinjectie: GB102
 // ============================================================================
-// Foutinjectie GB102: zelfde I2C-adres op dezelfde bus
-// Verwachte build: normaal of DEBUG
-// Opstelling: geen extra hardware
-// Bewezen = de echte FrameWork-melding "_FATAL_GB102" verschijnt. Geen melding = NIET BEWEZEN.
-// Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
+// Zelfde I2C-adres op dezelfde bus.
+//
+// Aansluiten: geen aansluitingen.
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================

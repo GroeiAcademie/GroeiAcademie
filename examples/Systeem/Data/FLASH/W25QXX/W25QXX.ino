@@ -1,7 +1,6 @@
 // ============================================================================
 // Data: FLASH, met de module W25QXX
 // ============================================================================
-// Basis-lifecycletest voor Data FLASH SPI.
 // Test alle fases, wissen, schrijven, lezen, reserveren en de opname van Data FLASH SPI, met een menu.
 // ============================================================================
 // Aansluiten (FLASH W25-module, UNO R4):

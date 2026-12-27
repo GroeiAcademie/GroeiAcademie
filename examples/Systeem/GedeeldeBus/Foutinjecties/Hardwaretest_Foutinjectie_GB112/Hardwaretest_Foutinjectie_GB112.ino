@@ -1,9 +1,7 @@
 // ============================================================================
 // Foutinjectie: GB112
 // ============================================================================
-// Foutinjectie GB112: timinggevoelige DHTxx kan niet achter een GPIO-Extender
-// Opstelling: een DHT11 die aangemeld wordt achter een PCF8574 (0x20); controleren() moet weigeren.
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Timinggevoelige DHTxx kan niet achter een GPIO-Extender.
 //
 // Aansluiten: geen aansluitingen.
 //

@@ -2,8 +2,8 @@
 // ExtenderCD74HC4067: Test ExtenderPins Geweigerd
 // ============================================================================
 // Test één ExtenderPin direct buiten de momenteel aangeboden set.
-// aanmelden() mag slagen; controleren() MOET weigeren met GB111.
-// Er wordt geen hardware ingeplugd of geactiveerd.
+// Het FrameWork moet die pin weigeren met GB111.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (HX-178: CD74HC4067-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   SIG -> A0 (EXTENDER_CD74HC4067_1_Z),

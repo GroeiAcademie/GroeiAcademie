@@ -2,7 +2,7 @@
 // ExtenderTCA9548A: Test ExtenderPins Toegelaten
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt: kanaal 0 tot 7 (SD0/SC0 tot SD7/SC7).
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (TCA9548A-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VIN  -> 5V,

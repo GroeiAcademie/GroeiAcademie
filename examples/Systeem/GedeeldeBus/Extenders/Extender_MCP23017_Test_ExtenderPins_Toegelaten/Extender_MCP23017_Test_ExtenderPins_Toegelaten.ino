@@ -2,7 +2,7 @@
 // ExtenderMCP23017: Test ExtenderPins Toegelaten
 // ============================================================================
 // Test alle ExtenderPins die deze extender momenteel aanbiedt: PA0-PA7 en PB0-PB7 (16 pinnen).
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (MCP23017-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VCC  -> 5V,

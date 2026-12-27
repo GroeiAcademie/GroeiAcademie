@@ -1,21 +1,10 @@
 // ============================================================================
 // Sturing: ISD1820
 // ============================================================================
-// ISD1820: geluidsfragment (ongeveer 10 s) opnemen en afspelen via twee keer Relais op een MCP23017.
-// GPA0 = REC (hoog zolang er opgenomen wordt), GPA1 = P-E / PLAYE (korte puls speelt het fragment volledig af).
-// De ISD1820 neemt op met zijn eigen microfoon; er komt geen audiodata naar de Arduino.
-// Rechtstreeks aansluiten: de Relais-klasse stuurt GPIO-signalen, er zijn GEEN fysieke relais nodig.
-// Controleer de voeding en ingangsniveaus van de echte module; gebruik bij voorkeur 3,3 V
-// voor de ISD1820 en MCP23017, en passende I2C-niveauomzetting bij een 5V-controller/bus.
-// Geen 5V-signaal op een ISD1820-ingang zetten zolang de modulecompatibiliteit niet vaststaat.
-// Deze .ino neemt meteen na initialisatie 5 seconden op en speelt daarna automatisch af.
-// RESULTAAT: OK bevestigt de componentaanmaak en de vier schakelopdrachten, NIET de hoorbare opname of weergave.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
-// Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-// Deze .ino neemt direct na setup 5 s op en geeft PLAYE-puls; luister.
-// RESULTAAT: OK bevestigt de fysieke luidsprekerweergave NIET.
+// Neemt 5 seconden op met de microfoon op de module en speelt de opname daarna af. Dat start vanzelf.
+// Je hebt geen relais nodig: de klasse Relais stuurt de pinnen van de module.
+// Zet nooit 5V op een pin van de ISD1820. Bij een board van 5V: gebruik een niveauomzetter op SDA en SCL.
+// Luister zelf: OK in de Serial Monitor bewijst niet dat je iets hoort.
 //
 // Aansluiten (ISD1820-module, UNO R4):
 //   VCC        -> 3,3V,

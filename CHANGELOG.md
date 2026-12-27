@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27: korte uitleg bovenaan de sketches
+
+- 214 sketches: bovenaan staat alleen nog wat de sketch test, hoe je aansluit, welke configuratie nodig is en wat je vooraf moet weten. Wat de Serial Monitor zelf toont, staat er niet meer dubbel bij.
+- `Test_FLASH.ino` en `Test_EEPROM.ino`: de aansluitingen vermelden nu alle modules. Bij `Test_EEPROM.ino` is het adres van de eerste module verbeterd: 0x51.
+- Testregister: aansluitingen, configuratie en bediening staan er niet meer dubbel in, het verwijst naar de sketch en de Serial Monitor.
+- Enkel commentaar en tekst, de werking blijft gelijk. Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-27: leesbare aansluitingen in elke sketch
 
 - 139 sketches hebben bovenaan een blok `Aansluiten (...)` gekregen, pin per pin, met de pinnen uit de code. Pinnen in lopende tekst zijn daardoor vervangen.

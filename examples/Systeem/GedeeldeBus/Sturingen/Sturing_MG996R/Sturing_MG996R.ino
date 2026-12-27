@@ -1,17 +1,10 @@
 // ============================================================================
 // Sturing: MG996R
 // ============================================================================
-// Compileer- en levenscyclustest voor MG996R. Geen automatische beweging of schakelactie.
-//
-// Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// Laat de servo onbelast en vrij bewegen; gebruik Arduino 5V niet als motorvoeding.
-// Extender-PWM-frequentie wordt alleen geconfigureerd wanneer
-//   EXTENDER_PCA9685_1_PWM_FREQUENTIE in ConfigPCA9685.h is gedefinieerd.
-//   Voor een servo-test circa 50 Hz instellen/nameten; geen automatische default aannemen.
-// 205 en 410 in de constructor zijn 12-bit-ticks, geen graden of microseconden:
-//   controleer de daadwerkelijke pulsbreedten en kalibreer zonder eindstopbelasting.
-// Een STOP schakelt PWM uit, niet de externe servovoeding of het houdkoppel.
-// Deze .ino voert geen motorbeweging uit; aanmaak is geen fysieke test.
+// Maakt de servo MG996R aan. De servo beweegt niet.
+// Laat de servo vrij bewegen, zonder last. Voed hem nooit met de 5V van het board.
+// 205 en 410 in de code zijn PWM-waarden van 0 tot 4095, geen graden.
+// Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
 // Aansluiten (MG996R-servo, UNO R4):
 //   signaaldraad (oranje, geel of wit) -> PWM 1 van de PCA9685,

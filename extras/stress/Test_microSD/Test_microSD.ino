@@ -1,23 +1,8 @@
 // ============================================================================
 // Stresstest: Test_microSD
 // ============================================================================
-// Test_microSD.ino bevat nu 7 stresstests:
-// 1. Native #1 alleen
-// 2. Native #2 alleen
-// 3. PCF8574-CS alleen
-// 4. Native #1 + Native #2
-// 5. Native #2 + PCF8574-CS
-// 6. Native #1 + PCF8574-CS
-// 7. Native #1 + Native #2 + PCF8574-CS
-//
-// Diagnose volgens de officiële SdFat 2.3.1-opbouw:
-// 1. cardBegin(): kaart / SPI
-// 2. volumeBegin(): bestandssysteem
-// 3. open(): bestand
-//
-// Bij een fout in laag 1 gebruikt de test printSdError().
-// Bij een fout in laag 2 gebruikt de test errorPrint().
-// Na een mislukte cardBegin() of volumeBegin() wordt end() aangeroepen voordat de volgende kaart wordt getest.
+// Stresstest van drie microSD-modules, elk apart en samen: twee met CS op het board en één met CS op een PCF8574.
+// Het bestand STRESS.BIN op de kaarten wordt telkens overschreven.
 //
 // Aansluiten (microSD-module 1, UNO R4):
 //   GND  -> GND,

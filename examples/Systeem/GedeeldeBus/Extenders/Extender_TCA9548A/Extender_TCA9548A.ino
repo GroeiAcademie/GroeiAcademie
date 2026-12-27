@@ -1,8 +1,6 @@
 // ============================================================================
 // Extender: TCA9548A
 // ============================================================================
-// Driver-/lifecycletest voor ExtenderTCA9548A.
-// Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
 // Test alle fases en het openen en sluiten van een kanaal van de TCA9548A, met een menu.
 // Volledige communicatie op CH0. CH0 tot CH7: alleen openen en het kanaalregister teruglezen.
 // Zet geen ander apparaat met adres 0x48 rechtstreeks op SDA en SCL van het board.

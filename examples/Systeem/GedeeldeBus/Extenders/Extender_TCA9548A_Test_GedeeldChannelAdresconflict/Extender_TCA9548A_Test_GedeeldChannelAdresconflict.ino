@@ -1,9 +1,8 @@
 // ============================================================================
 // Extender: TCA9548A_Test_GedeeldChannelAdresconflict
 // ============================================================================
-// Test zonder hardwaretransacties: twee gelijke I2C-adressen (0x48) op verschillende
-// TCA9548A-channels (0 en 1) toegelaten, hetzelfde adres op hetzelfde channel (0) geweigerd.
-// De test gebruikt alleen aanmelden() en controleren(); er wordt geen hardware ingeplugd of geactiveerd.
+// Twee gelijke I2C-adressen (0x48) op verschillende kanalen van de TCA9548A zijn toegelaten, op hetzelfde kanaal niet.
+// Er wordt niets ingeplugd of geactiveerd: je hebt geen module nodig.
 //
 // Aansluiten (TCA9548A-module, UNO R4), niet nodig voor deze test, mag aangesloten blijven:
 //   VIN  -> 5V,
