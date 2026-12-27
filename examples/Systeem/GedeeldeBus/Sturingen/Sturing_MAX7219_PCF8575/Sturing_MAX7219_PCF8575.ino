@@ -1,12 +1,35 @@
 // ============================================================================
 // Sturing: Sturing_MAX7219_PCF8575
 // ============================================================================
-// PCF8575: P0 -> MAX7219 DIN, P1 -> CLK, P2 -> LOAD/CS.
-// SPI- of I2C-bus voor de Extender volgens Config*.h; gemeenschappelijke GND.
 // De MAX7219 ontvangt een volledig 16-bit woord via GPIO-bitbanging.
 // MAX7219 module VCC volgens datasheet; logica-HIGH van Extender controleren.
 // FC16_HW blijft voorlopig: definitief hardwaretype met MD_MAX72xx_HW_Mapper vaststellen.
 // Fysieke LED-matrix tests via Serial, inclusief spiraal en intensiteit.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> P00 van de PCF8575,
+//   CS  -> P02 van de PCF8575,
+//   CLK -> P01 van de PCF8575.
+//
+// Aansluiten (PCF8575-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P00          -> DIN van de MAX7219,
+//   P02          -> CS van de MAX7219,
+//   P01          -> CLK van de MAX7219.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1

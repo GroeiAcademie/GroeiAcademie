@@ -1,11 +1,35 @@
 // ============================================================================
 // Sturing: Sturing_L298N_PCA9685_PWM_IN_HardwareTest
 // ============================================================================
-// PCA9685 PWM0 -> L298N IN1, PWM1 -> IN2; ENABLE moet intern actief zijn.
-// L298N motoruitgangen en externe motorvoeding correct aansluiten.
 // Beide kanalen van PCA9685 leveren PWM op IN1/IN2.
 // Bij STOP worden beide PWM-kanalen op 0 gezet; ENABLE blijft intern actief.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> PWM 0 van de PCA9685,
+//   IN2          -> PWM 1 van de PCA9685,
+//   ENA          -> 5V, met de jumper op de module (altijd aan),
+//   OUT1 en OUT2 -> motor 1,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
+//
+// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//   OE    blijft los,
+//   V+    blijft los,
+//   PWM 0 -> IN1 van de L298N,
+//   PWM 1 -> IN2 van de L298N.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1

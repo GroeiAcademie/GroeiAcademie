@@ -3,8 +3,6 @@
 // ============================================================================
 // Begeleide fysieke test van opname en afspelen via de bestaande Relais-klasse
 // op MCP23017 GPIO. GEEN fysieke relais aansluiten.
-// GPA0 -> REC, GPA1 -> P-E/PLAYE, GPA2 -> P-L/PLAYL, GPA3 -> FT, GND -> GND.
-// Speaker -> SP+ en SP-; gebruik voeding/logicaniveaus passend bij de echte module.
 // MCP23017 bij voorkeur op 3,3 V; bij 5V-I2C alleen met passend busniveau.
 // De ISD1820-chip is opgegeven voor 2,7..4,5 V. Verifieer het echte modulebord.
 // STOP kan de synchrone opname van 5 s niet tussentijds onderbreken.
@@ -12,28 +10,43 @@
 // Verwijder eventuele P-E/FT-jumpers op het modulebord voor externe GPIO-bediening.
 // Hoorbare opname en afspelen moeten door de tester beoordeeld worden.
 // Levenscyclus OK bewijst geen hoorbaar resultaat.
-// Bestaande configuratie: ConfigMCP23017.h en ConfigRelais.h.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
+//
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// MCP23017 GPA0 -> ISD1820 REC, GPA1 -> P-E/PLAYE.
-// Voor HardwareTest ook GPA2 -> P-L/PLAYL en GPA3 -> FT.
-// MCP23017 GND -> ISD1820 GND; luidspreker -> SP+ en SP-.
-// ISD1820 VCC -> de volgens de werkelijke module toegelaten voeding:
-//   IC-specificatie 2,7..4,5 V; geen 5V-GPIO op ISD zonder verificatie.
 // Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
 // Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-// Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en
-//   src/Configuratie/Sturingen/ConfigRelais.h.
 // Hardwaretest: REC, PLAYE, PLAYL en FT in Serial handmatig doorlopen.
 // Hoorbare opname/afspelen en directe microfoon-doorvoer fysiek beoordelen.
 // STOP kan een al gestarte synchrone opname van 5 s niet onderbreken.
+//
+// Aansluiten (ISD1820-module, UNO R4):
+//   VCC        -> 3,3V,
+//   GND        -> GND,
+//   REC        -> GPA0 van de MCP23017,
+//   P-E        -> GPA1 van de MCP23017,
+//   P-L        -> GPA2 van de MCP23017,
+//   FT         -> GPA3 van de MCP23017,
+//   SP+ en SP- -> luidspreker.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 3,3V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 3,3V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> REC van de ISD1820,
+//   GPA1         -> P-E van de ISD1820,
+//   GPA2         -> P-L van de ISD1820,
+//   GPA3         -> FT van de ISD1820.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

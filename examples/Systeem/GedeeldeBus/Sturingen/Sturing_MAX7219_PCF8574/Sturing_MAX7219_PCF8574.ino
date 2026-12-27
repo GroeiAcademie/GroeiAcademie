@@ -5,38 +5,43 @@
 // Test voor spiraalbeweging en impulsbediening.
 // Gebruik voor de werkelijke MH-module eerst de officiële MD_MAX72xx_HW_Mapper.
 // De hardwaretypekeuze FC16_HW hieronder is VOORLOPIG en moet visueel worden bevestigd.
-// Bedrading: DIN -> PCF8574 P0, CLK -> P1, CS -> P2; VCC 5 V en gemeenschappelijke GND.
 // Bij 3,3V-logica op een 5V-MAX7219 is mogelijk niveauomzetting nodig.
-// Pinnen zijn afgeleid uit de bestaande constructoren en de boardmapping in src/Configuratie/UserConfig.h en SystemConfig.h.
-// PCF8574 P0 -> MAX7219 DIN, P1 -> CLK, P2 -> CS; voeding volgens de matrixmodule.
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het werkelijke Extender-bord.
-// UNO R4 Minima/WiFi en UNO Q: SDA/SCL op de gelijknamige boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// ============================================================================
-
+//
 // De #error hieronder stopt compilatie als STURING_MAX7219_AANTAL niet actief is.
 // In dat geval verschijnt er ook GEEN tekst op Serial.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// MAX7219 matrix VCC -> voor de matrix bedoelde 5V, GND -> Arduino/Extender GND.
+//
 // Bij 3,3V-GPIO/Extender moet logic-HIGH voor de 5V-MAX7219 worden gecontroleerd
 //   (datasheet VIH >= 3,5 V); zo nodig niveauomzetting toepassen.
 // Herken IN versus OUT op de ketenmodule; DIN/CLK/CS naar de IN-connector.
 // Het in de code gebruikte FC16_HW is VOORLOPIG; fysieke oriëntatie testen
 //   met de officiele MD_MAX72xx_HW_Mapper en gekozen matrixmodule.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigMAX7219.h,
-//   STURING_MAX7219_AANTAL >= 1.
-// PCF8574 P0 -> MAX7219 DIN; P1 -> CLK; P2 -> CS/LOAD.
-// PCF8574 SDA/SCL -> board SDA/SCL; VCC/GND volgens I2C-logicaniveau.
-// ConfigPCF8574.h: EXTENDER_PCF8574_AANTAL >= 1.
 // Serietest: pixels, hoeken, spiraal, helderheid en RESET/STOP zien.
 // Dit is een fysieke lichttest, niet slechts succesvolle Serial-functieaanroepen.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> P0 van de PCF8574,
+//   CS  -> P2 van de PCF8574,
+//   CLK -> P1 van de PCF8574.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> DIN van de MAX7219,
+//   P2           -> CS van de MAX7219,
+//   P1           -> CLK van de MAX7219.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1

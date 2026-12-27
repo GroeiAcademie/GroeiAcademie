@@ -2,19 +2,32 @@
 // Sensor: XYSTICK
 // ============================================================================
 // XY-STICK (PS2-joystick): twee analoge assen en een drukknop, zonder eigen klasse.
-// VRx -> AIN0 en VRy -> AIN1 van een ADS1115 (via het bestaande ADC-contract van de Extender), SW -> D4 (native, INPUT_PULLUP).
-// +5V en GND van de joystick op de voeding van de ADS1115 (dezelfde referentie).
 // Elke joystick staat in rust net iets anders dan in het midden: de middenstand wordt bij de start gemeten,
 // en een dode zone rond het midden telt als "niet bewogen".
-// Aansluiting gebruikte I2C-parent/Extender: SDA -> board-SDA, SCL -> board-SCL; GND -> board-GND.
-// UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22 (bestaand FrameWork-boardprofiel).
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; DEV: SDA=GPIO8, SCL=GPIO9 (FrameWork-profiel).
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21 (ook Maker/Grove 6).
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8 (bestaand FrameWork-boardprofiel).
-// Voeding VCC en GND volgens het concrete modulebord; controleer I2C-logicaniveau, pull-ups en eventuele levelshifting.
-// Bij een analoge sensor is dit de bus van de ADC-Extender, NIET een I2C-aansluiting op de sensor zelf.
-// Sluit de analoge sensoruitgang op het in de code/configuratie gebruikte ADC-kanaal aan.
+//
+// Aansluiten (XY-STICK, UNO R4):
+//   GND -> GND,
+//   +5V -> 5V,
+//   VRx -> A0 van de ADS1115,
+//   VRy -> A1 van de ADS1115,
+//   SW  -> D4.
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> VRx van de XY-STICK,
+//   A1   -> VRy van de XY-STICK.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define DATA_LAYER_CONFIG DATA_TYPE_NONE

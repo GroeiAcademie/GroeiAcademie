@@ -4,7 +4,7 @@
 // ILLUSTRATIEF VOORBEELD van de void*-argumentenaanpak voor InputFunctie, toegepast op INPUT_TYPE_HX1838. Zet in UserConfig.h: #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
 //
 // In tegenstelling tot InputkanalenHX1838.ino (één functie per opschrift, geen gedeelde toestand) demonstreert dit bestand twee technieken:
-// - HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN en HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN: 
+// - HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN en HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN:
 //   een PIN-code wordt opgebouwd via de cijfertoetsen (gedeelde, globale buffer), * bevestigt, # wist.
 // - HX1838_TOETSENINDELING_REMOTE_21_TOETSEN_MP3: een gedeelde struct (kanaal + volume)
 //   wordt door meerdere functies gelezen en geschreven, via &status als argument.
@@ -16,10 +16,15 @@
 // - HX1838_TOETSENINDELING_REMOTE_21_TOETSEN_MP3             remote met 21 toetsen: 0-9 + MP3-toetsen [CH-, CH, CH+, PREV, NEXT, PLAY, -, +, EQ, 0, 100+, 200+, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 // Voor HX1838_TOETSENINDELING_REMOTE_USER_DEFINED, zie InputkanalenHX1838UserDefined.ino.
 //
-// mappingTestMenu[] hieronder bevat, per HX1838_TOETSENINDELING, de volledige set opschriften die die indeling kan opleveren, 
-// elk gekoppeld aan een functie met het argumenten-veld. 
+// mappingTestMenu[] hieronder bevat, per HX1838_TOETSENINDELING, de volledige set opschriften die die indeling kan opleveren,
+// elk gekoppeld aan een functie met het argumenten-veld.
 // Zo toont het display precies welke fysieke toets herkend werd, niet enkel dat er "een" toets herkend werd.
 // Voor INPUT_TYPE_PCF8574, zie InputkanalenPCF8574metArgumenten.ino.
+//
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838

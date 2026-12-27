@@ -9,9 +9,58 @@
 // Stap 3: hou sensor 2 ingedrukt en laat dan los.
 // Het scherm toont op het einde het percentage voor tijd, kracht, synchroon en ineenstortend.
 //
-// Dit example dwingt SCREEN_OUTPUT_CONFIG NIET zelf af, dat kan een .ino structureel niet: Stimulus.cpp/Screen.cpp worden als aparte bestanden gecompileerd en zien een #define hier nooit. 
-// Deze sketch werkt met welk schermtype dan ook actief is via UserConfig.h (kopieer van UserConfig_template.h) of SystemConfig.h, 
+// Dit example dwingt SCREEN_OUTPUT_CONFIG NIET zelf af, dat kan een .ino structureel niet: Stimulus.cpp/Screen.cpp worden als aparte bestanden gecompileerd en zien een #define hier nooit.
+// Deze sketch werkt met welk schermtype dan ook actief is via UserConfig.h (kopieer van UserConfig_template.h) of SystemConfig.h,
 // en past haar gedrag aan via de #if-controles hieronder — vandaar geen #error voor het schermtype.
+//
+// Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   SDA -> SDA,
+//   SCL -> SCL.
+//
+// Aansluiten (PCF8574-module voor het keypad, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los.
+//
+// Aansluiten (membraankeypad met 4 toetsen, KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4):
+//   toets 1 -> P1 van de PCF8574,
+//   toets 2 -> P0 van de PCF8574,
+//   toets 3 -> P3 van de PCF8574,
+//   toets 4 -> P2 van de PCF8574,
+//   GND     -> GND.
+//
+// Of aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
+//
+// Aansluiten (FSR402 of RFP602, UNO R4):
+//   Sensor 1, ene draad    -> 5V,
+//   Sensor 1, andere draad -> A0 van de ADS1115, en via een weerstand van 10 kOhm naar GND,
+//   Sensor 2, ene draad    -> 5V,
+//   Sensor 2, andere draad -> A1 van de ADS1115, en via een weerstand van 10 kOhm naar GND.
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> sensor 1,
+//   A1   -> sensor 2.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574   (of INPUT_TYPE_HX1838)

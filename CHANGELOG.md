@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27: leesbare aansluitingen in elke sketch
+
+- 139 sketches hebben bovenaan een blok `Aansluiten (...)` gekregen, pin per pin, met de pinnen uit de code. Pinnen in lopende tekst zijn daardoor vervangen.
+- Heeft een sketch geen aansluitingen nodig, dan staat dat er.
+- Verwarrende verwijzingen in `AT24C256.ino` en `NATIVE.ino` zijn weg.
+- Enkel commentaar, de werking blijft gelijk. Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-27: uitleg en configuratie van de sketches nagekeken
 
 - `AT24C256.ino` test alleen nog de EEPROM-module. De native EEPROM van het board heeft een eigen sketch: `EEPROM/NATIVE/NATIVE.ino`.

@@ -10,6 +10,26 @@
 // LET OP: geen draden onder spanning lostrekken. Gebruik een vooraf veilige,
 //        gecontroleerde testvoorziening die de HX1838 bereikbaar houdt.
 //
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los.
+//
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
 //                                                #define HX1838_TOETSENINDELING HX1838_TOETSENINDELING_REMOTE_OK_BOVENAAN_17_TOETSEN   (of HX1838_TOETSENINDELING_REMOTE_OK_ONDERAAN_17_TOETSEN)

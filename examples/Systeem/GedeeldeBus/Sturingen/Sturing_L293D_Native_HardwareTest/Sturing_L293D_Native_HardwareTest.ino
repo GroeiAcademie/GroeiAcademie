@@ -1,11 +1,20 @@
 // ============================================================================
 // Sturing: Sturing_L293D_Native_HardwareTest
 // ============================================================================
-// D3 -> L293D IN1, D4 -> IN2, D5 (PWM) -> EN.
-// L293D motoruitgangen en externe motorvoeding correct aansluiten.
 // D5 moet een geldige PWM-pin zijn op het gekozen UNO-vormfactorboard.
 // Bij STOP gaat EN naar 0 en worden IN1/IN2 LOW.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
+//   IN1 (pin 2)              -> D3,
+//   IN2 (pin 7)              -> D4,
+//   1,2EN (pin 1)            -> D5,
+//   OUT1 (pin 3)             -> eerste draad van de motor,
+//   OUT2 (pin 6)             -> tweede draad van de motor,
+//   VCC1 (pin 16)            -> 5V,
+//   VCC2 (pin 8)             -> motorvoeding +,
+//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
+//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigL293D.h:  #define STURING_L293D_AANTAL 1

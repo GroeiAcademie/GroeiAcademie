@@ -4,11 +4,41 @@
 // De betreffende ENABLE moet op de concrete module intern actief zijn.
 // STOP zet de richtingsingangen LOW. Bij niet-communicerende Extender is een fysieke noodstop nodig.
 // ============================================================================
-// Motor 1: MCP23017 GPA0/GPA1 -> L298N IN1/IN2, ENA intern actief.
-// Motor 2: MCP23017 GPA2/GPA3 -> L298N IN3/IN4, ENB intern actief.
-// Alleen MCP23017 vereist; ENABLE moet intern actief zijn.
-// Logica- en motorvoeding passend aansluiten; GND gemeenschappelijk.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> GPA0 van de MCP23017,
+//   IN2          -> GPA1 van de MCP23017,
+//   ENA          -> 5V, met de jumper op de module (altijd aan),
+//   IN3          -> GPA2 van de MCP23017,
+//   IN4          -> GPA3 van de MCP23017,
+//   ENB          -> 5V, met de jumper op de module (altijd aan),
+//   OUT1 en OUT2 -> motor 1,
+//   OUT3 en OUT4 -> motor 2,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> IN1 van de L298N,
+//   GPA1         -> IN2 van de L298N,
+//   GPA2         -> IN3 van de L298N,
+//   GPA3         -> IN4 van de L298N.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

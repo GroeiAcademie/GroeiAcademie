@@ -4,11 +4,39 @@
 // De betreffende ENABLE moet op de concrete module intern actief zijn.
 // STOP zet de richtingsingangen LOW. Bij niet-communicerende Extender is een fysieke noodstop nodig.
 // ============================================================================
-// Motor 1: PCF8574 P0/P1 -> L298N IN1/IN2, ENA intern actief.
-// Motor 2: PCF8574 P2/P3 -> L298N IN3/IN4, ENB intern actief.
-// Alleen PCF8574 vereist; ENABLE moet intern actief zijn.
-// Logica- en motorvoeding passend aansluiten; GND gemeenschappelijk.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> P0 van de PCF8574,
+//   IN2          -> P1 van de PCF8574,
+//   ENA          -> 5V, met de jumper op de module (altijd aan),
+//   IN3          -> P2 van de PCF8574,
+//   IN4          -> P3 van de PCF8574,
+//   ENB          -> 5V, met de jumper op de module (altijd aan),
+//   OUT1 en OUT2 -> motor 1,
+//   OUT3 en OUT4 -> motor 2,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> IN1 van de L298N,
+//   P1           -> IN2 van de L298N,
+//   P2           -> IN3 van de L298N,
+//   P3           -> IN4 van de L298N.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1

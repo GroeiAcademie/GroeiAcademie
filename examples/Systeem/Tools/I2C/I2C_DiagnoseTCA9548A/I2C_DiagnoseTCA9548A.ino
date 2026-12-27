@@ -5,6 +5,22 @@
 // Toont per kanaal de selectie, kanaalmasker, kanaalstatus en gevonden I2C-adressen.
 // Configuratie gebeurt via src/Configuratie/Extenders/ConfigTCA9548A.h: EXTENDER_TCA9548A_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70
 //
+// Aansluiten (TCA9548A-module, UNO R4):
+//   VIN                       -> 5V,
+//   GND                       -> GND,
+//   SDA                       -> SDA,
+//   SCL                       -> SCL,
+//   RST                       -> 5V (altijd hoog),
+//   A0, A1 en A2              -> GND (adres 0x70),
+//   SD0 en SC0 tot SD7 en SC7 -> SDA en SCL van de I2C-modules die je wilt vinden.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigTCA9548A.h:  #define EXTENDER_TCA9548A_AANTAL 1
 //                                                 #define I2C_ADDRESS_EXTENDER_TCA9548A_1 0x70

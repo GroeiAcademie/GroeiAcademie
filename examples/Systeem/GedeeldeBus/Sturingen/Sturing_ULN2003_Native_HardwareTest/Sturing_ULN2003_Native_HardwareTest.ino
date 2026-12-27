@@ -1,12 +1,18 @@
 // ============================================================================
 // Sturing: Sturing_ULN2003_Native_HardwareTest
 // ============================================================================
-// Native: D2 -> ULN2003 IN1, D3 -> IN2, D4 -> IN3, D5 -> IN4.
 // ULN2003A is een open-collector Darlington-array; geen software-PWM vereist.
-// COM naar motorvoeding+ bij inductieve belasting, GND gedeeld.
-// 28BYJ-48 via het driverbord; EXTERNE geschikte motorvoeding gebruiken.
 // Fysieke beweging uitsluitend na 1 + Enter; STOP schakelt alle vier uitgangen LOW.
 // Controleer 3,3V-logische stuurstroom bij de concrete motorbelasting.
+//
+// Aansluiten (ULN2003-module, UNO R4):
+//   IN1          -> D2,
+//   IN2          -> D3,
+//   IN3          -> D4,
+//   IN4          -> D5,
+//   +            -> + van een externe voeding van 5V,
+//   -            -> - van de externe voeding, en GND,
+//   motorstekker -> 28BYJ-48-stappenmotor.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigULN2003.h:  #define STURING_ULN2003_AANTAL 1

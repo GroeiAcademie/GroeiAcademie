@@ -1,12 +1,37 @@
 // ============================================================================
 // Sturing: Sturing_MAX7219_MCP23017
 // ============================================================================
-// MCP23017: P0 -> MAX7219 DIN, P1 -> CLK, P2 -> LOAD/CS.
-// SPI- of I2C-bus voor de Extender volgens Config*.h; gemeenschappelijke GND.
 // De MAX7219 ontvangt een volledig 16-bit woord via GPIO-bitbanging.
 // MAX7219 module VCC volgens datasheet; logica-HIGH van Extender controleren.
 // FC16_HW blijft voorlopig: definitief hardwaretype met MD_MAX72xx_HW_Mapper vaststellen.
 // Fysieke LED-matrix tests via Serial, inclusief spiraal en intensiteit.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> GPA0 van de MCP23017,
+//   CS  -> GPA2 van de MCP23017,
+//   CLK -> GPA1 van de MCP23017.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> DIN van de MAX7219,
+//   GPA2         -> CS van de MAX7219,
+//   GPA1         -> CLK van de MAX7219.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

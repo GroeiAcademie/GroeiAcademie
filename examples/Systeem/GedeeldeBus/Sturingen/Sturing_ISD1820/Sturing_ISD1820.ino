@@ -4,43 +4,46 @@
 // ISD1820: geluidsfragment (ongeveer 10 s) opnemen en afspelen via twee keer Relais op een MCP23017.
 // GPA0 = REC (hoog zolang er opgenomen wordt), GPA1 = P-E / PLAYE (korte puls speelt het fragment volledig af).
 // De ISD1820 neemt op met zijn eigen microfoon; er komt geen audiodata naar de Arduino.
-// Pinnen zijn afgeleid uit de bestaande constructoren en de boardmapping in src/Configuratie/UserConfig.h en SystemConfig.h.
-// MCP23017 GPA0 -> ISD1820 REC; GPA1 -> ISD1820 P-E / PLAYE (beide actief HIGH).
 // Rechtstreeks aansluiten: de Relais-klasse stuurt GPIO-signalen, er zijn GEEN fysieke relais nodig.
-// MCP23017 GND -> ISD1820 GND; sluit de luidspreker aan op SP+ en SP- van de ISD1820.
 // Controleer de voeding en ingangsniveaus van de echte module; gebruik bij voorkeur 3,3 V
 // voor de ISD1820 en MCP23017, en passende I2C-niveauomzetting bij een 5V-controller/bus.
 // Geen 5V-signaal op een ISD1820-ingang zetten zolang de modulecompatibiliteit niet vaststaat.
-// MCP23017 adres, RESET, INTA en INTB: bestaande ConfigMCP23017.h en werkelijke bedrading.
 // Deze .ino neemt meteen na initialisatie 5 seconden op en speelt daarna automatisch af.
 // RESULTAAT: OK bevestigt de componentaanmaak en de vier schakelopdrachten, NIET de hoorbare opname of weergave.
-// Extender-pinnen worden gekozen uit de parent van het Sturing-object; MIXED is hiervoor niet nodig.
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het werkelijke Extender-bord.
-// UNO R4 Minima/WiFi en UNO Q: SDA/SCL op de gelijknamige boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
+//
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// MCP23017 GPA0 -> ISD1820 REC, GPA1 -> P-E/PLAYE.
-// Voor HardwareTest ook GPA2 -> P-L/PLAYL en GPA3 -> FT.
-// MCP23017 GND -> ISD1820 GND; luidspreker -> SP+ en SP-.
-// ISD1820 VCC -> de volgens de werkelijke module toegelaten voeding:
-//   IC-specificatie 2,7..4,5 V; geen 5V-GPIO op ISD zonder verificatie.
 // Geen fysieke relais: de bestaande Relais-klasse schakelt direct GPIO.
 // Bij een 5V-I2C-host en 3,3V-MCP23017 passende niveauomzetting controleren.
-// Actieve configs: src/Configuratie/Extenders/ConfigMCP23017.h en
-//   src/Configuratie/Sturingen/ConfigRelais.h.
 // Deze .ino neemt direct na setup 5 s op en geeft PLAYE-puls; luister.
 // RESULTAAT: OK bevestigt de fysieke luidsprekerweergave NIET.
+//
+// Aansluiten (ISD1820-module, UNO R4):
+//   VCC        -> 3,3V,
+//   GND        -> GND,
+//   REC        -> GPA0 van de MCP23017,
+//   P-E        -> GPA1 van de MCP23017,
+//   P-L        blijft los,
+//   FT         blijft los,
+//   SP+ en SP- -> luidspreker.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 3,3V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 3,3V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> REC van de ISD1820,
+//   GPA1         -> P-E van de ISD1820.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

@@ -3,7 +3,7 @@
 // ============================================================================
 // Testtoepassing voor de Input-laag (InputTypes.h/Input.h/Input.cpp), specifiek voor
 // KEYPAD_TYPE_USER_DEFINED_MATRIX. Enkel bij INPUT_TYPE_PCF8574 beschikbaar.
-
+//
 // INPUT TESTEN:
 // Dit voorbeeld test uitsluitend KEYPAD_TYPE_USER_DEFINED_MATRIX. Zet in UserConfig.h:
 // #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
@@ -11,9 +11,33 @@
 //
 // De KEYPAD_GENERIEK_...-instellingen moeten in UserConfig.h staan. Bij
 // KEYPAD_TYPE_USER_DEFINED_MATRIX staat daar een uitgecommentarieerd voorbeeld: haal in UserConfig.h de // voor de benodigde #define-regels weg en pas de waarden aan je matrix aan.
-// Het onderstaande 4x3-configuratiefragment is uitsluitend een referentie en wordt vanuit deze .ino niet meegecompileerd; 
-// het komt exact overeen met het voorbeeld in UserConfig_template.h en met de mappingTestMenu[] hieronder (12 toetsen). 
+// Het onderstaande 4x3-configuratiefragment is uitsluitend een referentie en wordt vanuit deze .ino niet meegecompileerd;
+// het komt exact overeen met het voorbeeld in UserConfig_template.h en met de mappingTestMenu[] hieronder (12 toetsen).
 // Generieke matrix-keypads zijn active-low.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los.
+//
+// Aansluiten (matrix-keypad 4x3 uit het voorbeeld in UserConfig_template.h):
+//   R1 -> P0 van de PCF8574,
+//   R2 -> P1 van de PCF8574,
+//   R3 -> P2 van de PCF8574,
+//   R4 -> P3 van de PCF8574,
+//   C1 -> P4 van de PCF8574,
+//   C2 -> P5 van de PCF8574,
+//   C3 -> P6 van de PCF8574.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 // ============================================================================
 
 /*

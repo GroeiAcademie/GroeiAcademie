@@ -1,11 +1,21 @@
 // ============================================================================
 // Sturing: Sturing_L298N_Native_HardwareTest
 // ============================================================================
-// Motor 1: D3 -> IN1, D4 -> IN2, D5 (PWM) -> ENA.
-// Motor 2: D9 -> IN3, D10 -> IN4, D11 (PWM) -> ENB.
 // De gekozen EN-pin moet PWM ondersteunen op het gebruikte board.
-// Externe motorvoeding en GND aansluiten, ENA/ENB-jumpers waar van toepassing verwijderen.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> D3,
+//   IN2          -> D4,
+//   ENA          -> D5 (haal de jumper van ENA weg),
+//   IN3          -> D9,
+//   IN4          -> D10,
+//   ENB          -> D11 (haal de jumper van ENB weg),
+//   OUT1 en OUT2 -> motor 1,
+//   OUT3 en OUT4 -> motor 2,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigL298N.h:  #define STURING_L298N_AANTAL 1

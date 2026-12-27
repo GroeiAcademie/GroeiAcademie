@@ -8,6 +8,11 @@
 // Aanname: welke pin per board faalt, moet op hardware bevestigd worden (TODO in Input.cpp).
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
 //
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> de pin die je test (HX1838_ONTVANGER_PIN).
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
 //                                   #define HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1

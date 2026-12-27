@@ -9,6 +9,24 @@
 // Bediening: HX1838, toets 1 = uitleg op het LCD.
 // Werkwijze: upload de sketch, trek de USB-kabel uit de pc en voed het board rechtstreeks (USB-lader of eigen voeding); wacht SERIAL_CONNECT_TIMEOUT_MS en lees het LCD. Een reset met de kabel in de pc volstaat niet: de pc houdt de poort open, ook met de Arduino IDE gesloten.
 //
+// Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   SDA -> SDA,
+//   SCL -> SCL.
+//
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define REDIRECT_SERIAL_CONNECT_TIMEOUT_MS
 //                                   #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838

@@ -4,44 +4,46 @@
 // Begeleide fysieke test van ULN2003 met 28BYJ-48 stappenmotor.
 // Iedere test start met 1 + Enter; STOP + Enter voorkomt nieuwe stapcommando's.
 // De motor draait pas als de test actief is en de sturing daadwerkelijk werkt.
-// GPIO-Extender MCP23017: GPA0 -> ULN2003 IN1, GPA1 -> IN2,
-// GPA2 -> IN3 en GPA3 -> IN4. Motorstekker -> ULN2003-motorconnector.
-// ULN2003-motorvoeding: geschikte EXTERNE 5V, GND gedeeld met Extender en Arduino.
 // Controleer voeding bij het ULN2003-bord (V+ en GND). Gebruik geen Arduino-5V als motorvoeding.
-// Extender-pinnen horen bij dezelfde GPIO-parent; GEDEELDE_BUS_MIXED_PINS is niet nodig.
-// Actieve configuratie: ConfigULN2003.h (STURING_ULN2003_AANTAL >= 1)
-// en ConfigMCP23017.h (EXTENDER_MCP23017_AANTAL >= 1, correct adres/pininstellingen).
-// ============================================================================
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het gebruikte bord.
-// VOORBEELD Arduino UNO R4 Minima / WiFi: SDA -> SDA, SCL -> SCL, GND -> GND.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// I2C-adres en optionele INT/RESET-pinnen: bestaande actieve Config*.h.
 // Deze test gebruikt rechtstreeks de push-pull-GPIO-uitgangen van de MCP-Extender.
 // Een externe SN74AHCT125N is hiervoor niet vereist; de bedrading moet wel correct zijn.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// 28BYJ-48 motorstekker -> 5-polige motorconnector van ULN2003-driverprint.
-// ULN2003 V+ -> geschikte EXTERNE motorvoeding; GND -> motorvoeding (-).
+//
 // Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Extenderuitgangen -> ULN2003 IN1, IN2, IN3, IN4 volgens onderstaande volgorde.
 // Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
 // Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
 // Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigULN2003.h,
-//   STURING_ULN2003_AANTAL >= 1.
-// MCP23017 GPA0..GPA3 in indexvolgorde 0,1,2,3 -> ULN2003 IN1,IN2,IN3,IN4.
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
 // MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
-// Extenderconfig: src/Configuratie/Extenders/ConfigMCP23017.h, echt adres/CS.
+//
+// Aansluiten (ULN2003-module, UNO R4):
+//   IN1          -> GPA0 van de MCP23017,
+//   IN2          -> GPA1 van de MCP23017,
+//   IN3          -> GPA2 van de MCP23017,
+//   IN4          -> GPA3 van de MCP23017,
+//   +            -> + van een externe voeding van 5V,
+//   -            -> - van de externe voeding, en GND,
+//   motorstekker -> 28BYJ-48-stappenmotor.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> IN1 van de ULN2003,
+//   GPA1         -> IN2 van de ULN2003,
+//   GPA2         -> IN3 van de ULN2003,
+//   GPA3         -> IN4 van de ULN2003.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

@@ -3,7 +3,6 @@
 // ============================================================================
 // Test alle fases, schrijven en lezen van de native EEPROM van het board, met een menu.
 // Niet op de UNO Q: dat board heeft geen native EEPROM in de core.
-// Een EEPROM-module via I2C: AT24C256.ino.
 // ============================================================================
 // Aansluiten: geen aansluitingen.
 //

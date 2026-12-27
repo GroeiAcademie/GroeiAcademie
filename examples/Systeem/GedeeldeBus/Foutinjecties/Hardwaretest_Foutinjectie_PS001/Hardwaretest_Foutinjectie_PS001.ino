@@ -7,6 +7,22 @@
 // Bewezen = de echte FrameWork-melding "_ABORT_PS001" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
 //
+// Aansluiten (TFT-scherm via SPI: ST7789 of ST7735S, UNO R4):
+//   GND -> GND,
+//   VCC -> 3,3V,
+//   SCL -> D13 (SCK),
+//   SDA -> D11 (MOSI),
+//   RST -> D7 (PIXEL_SCREEN_RST),
+//   DC  -> D9 (PIXEL_SCREEN_DC),
+//   CS  -> D10 (PIXEL_SCREEN_CS).
+//   Let op: het scherm werkt op 3,3V. Gebruik bij een board van 5V een niveauomzetter op SCL, SDA, RST, DC en CS.
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define GEDEELDE_BUS_FOUTINJECTIE 1
 //                                   #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_PIXELS | SCREEN_TYPE_SERIAL

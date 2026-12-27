@@ -1,13 +1,44 @@
 // ============================================================================
 // Sturing: Sturing_A4988_MCP23017_HardwareTest
 // ============================================================================
-// MCP23017 P0 -> A4988 STEP, P1 -> DIR, P2 -> ENABLE (active LOW).
-// A4988 RESET/SLEEP/MS1/MS2/MS3 extern correct aansluiten.
 // Controleer LOGICA-spanning en uitgangs-HIGH van de gekozen Extender.
 // Externe motorvoeding en stroomlimiet instellen; gemeenschappelijke GND.
 // Fysieke test pas na 1 + Enter; STOP voorkomt nieuwe stappen en zet ENABLE HIGH.
 // STEP-pulsen via een Extender zijn beperkt door de werkelijke I2C/SPI-buslatentie.
-// Stel STURING_A4988_AANTAL en EXTENDER_MCP23017_AANTAL minstens op 1.
+// Maak nooit een draad van de motor los of vast onder spanning.
+//
+// Aansluiten (A4988-module, UNO R4):
+//   VDD              -> 5V,
+//   GND (naast VDD)  -> GND,
+//   STEP             -> GPA0 van de MCP23017,
+//   DIR              -> GPA1 van de MCP23017,
+//   ENABLE           -> GPA2 van de MCP23017,
+//   RESET            -> SLEEP (verbind deze twee met elkaar),
+//   MS1, MS2 en MS3  blijft los,
+//   VMOT             -> motorvoeding + (8 tot 35 V),
+//   GND (naast VMOT) -> motorvoeding - en GND,
+//   1A en 1B         -> eerste spoel van de stappenmotor,
+//   2A en 2B         -> tweede spoel van de stappenmotor.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> STEP van de A4988,
+//   GPA1         -> DIR van de A4988,
+//   GPA2         -> ENABLE van de A4988.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1

@@ -1,12 +1,40 @@
 // ============================================================================
 // Sturing: Sturing_MAX7219_MCP23017_MIXED
 // ============================================================================
-// MAX7219 DIN -> native MOSI, CLK -> native SCK.
-// LOAD/CS -> MCP23017 P2 (alleen deze pin via Extender).
-// GEDEELDE_BUS_MIXED_PINS 1 in UserConfig.h.
 // GND gemeenschappelijk; logica-HIGH van de Extender controleren.
 // FC16_HW is voorlopig en moet fysiek met officiële Mapper bevestigd worden.
 // MCP23S17 als CS op dezelfde hardware-SPI-bus is hier UITGESLOTEN.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> D11 (MOSI),
+//   CS  -> GPA2 van de MCP23017,
+//   CLK -> D13 (SCK).
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA2         -> CS van de MAX7219.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1

@@ -7,6 +7,29 @@
 // Bewezen = de echte FrameWork-melding "<foutniveau>: GB408" verschijnt. Geen melding = NIET BEWEZEN.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
 //
+// Aansluiten (FSR402 of RFP602, UNO R4):
+//   Sensor 1, ene draad    -> 5V,
+//   Sensor 1, andere draad -> A0 van de ADS1115, en via een weerstand van 10 kOhm naar GND,
+//   Sensor 2, ene draad    -> 5V,
+//   Sensor 2, andere draad -> A1 van de ADS1115, en via een weerstand van 10 kOhm naar GND.
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V (via een schakelaar of jumper, om los te koppelen),
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> sensor 1,
+//   A1   -> sensor 2.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48

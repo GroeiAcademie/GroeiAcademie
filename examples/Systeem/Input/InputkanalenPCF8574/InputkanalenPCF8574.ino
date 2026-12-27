@@ -2,7 +2,7 @@
 // Inputkanalen PCF8574
 // ============================================================================
 // Testtoepassing voor de Input-laag (InputTypes.h/Input.h/Input.cpp), specifiek voor INPUT_TYPE_PCF8574.
-
+//
 // INPUT TESTEN:
 // Dit voorbeeld test uitsluitend INPUT_TYPE_PCF8574. Zet in UserConfig.h:
 // #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
@@ -27,9 +27,48 @@
 //
 // * KEYPAD_TYPE_TOUCH_TTP229_MATRIX_4x4  VCC, GND, (SCL, SDO), OUT1, OUT2, OUT3, OUT4, OUT5, OUT6, OUT7, OUT8 (HW-136) [1, 2, 3, 4, 5, 6, 7, 8] - fysiek 4x4 touch keypad: via de 8 parallelle uitgangen op PCF8574 P0-P7 kunnen enkel de eerste 8 toetsen uitgelezen worden via OUTn
 //
-// mappingTestMenu[] hieronder bevat, per KEYPAD_TYPE, de volledige set opschriften die dat type kan opleveren, elk gekoppeld aan zijn eigen, herkenbare functie. 
+// mappingTestMenu[] hieronder bevat, per KEYPAD_TYPE, de volledige set opschriften die dat type kan opleveren, elk gekoppeld aan zijn eigen, herkenbare functie.
 // Zo toont het display precies welke fysieke toets herkend werd, niet enkel dat er "een" toets herkend werd.
 // Voor INPUT_TYPE_HX1838, zie InputkanalenHX1838.ino.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los.
+//
+// Aansluiten (keypad, PCF8574-module), volgens KEYPAD_TYPE:
+//   KEYPAD_TYPE_DRUKKNOP_DIRECT_1x4:
+//     K1 -> P0, K2 -> P1, K3 -> P2, K4 -> P3, GND -> GND
+//   KEYPAD_TYPE_DRUKKNOP_DIRECT_2x4:
+//     K1 -> P0, K2 -> P1, K3 -> P2, K4 -> P3, K5 -> P4, K6 -> P5, K7 -> P6, K8 -> P7, GND -> GND
+//   KEYPAD_TYPE_DRUKKNOP_MATRIX_2x2:
+//     L1 -> P0, L2 -> P1, R1 -> P2, R2 -> P3
+//   KEYPAD_TYPE_DRUKKNOP_MATRIX_4x4:
+//     C4 -> P0, C3 -> P1, C2 -> P2, C1 -> P3, R1 -> P4, R2 -> P5, R3 -> P6, R4 -> P7
+//   KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4 en 4x1:
+//     1 -> P1, 2 -> P0, 3 -> P3, 4 -> P2, GND -> GND
+//   KEYPAD_TYPE_MEMBRAAN_MATRIX_1x4:
+//     R1 -> P0, C1 -> P1, C2 -> P2, C3 -> P3, C4 -> P4
+//   KEYPAD_TYPE_MEMBRAAN_MATRIX_2x4:
+//     R1 -> P0, R2 -> P1, C1 -> P2, C2 -> P3, C3 -> P4, C4 -> P5
+//   KEYPAD_TYPE_MEMBRAAN_MATRIX_4x3:
+//     R1 -> P0, R2 -> P1, R3 -> P2, R4 -> P3, C1 -> P4, C2 -> P5, C3 -> P6
+//   KEYPAD_TYPE_MEMBRAAN_MATRIX_4x4:
+//     R1 -> P0, R2 -> P1, R3 -> P2, R4 -> P3, C1 -> P4, C2 -> P5, C3 -> P6, C4 -> P7
+//   KEYPAD_TYPE_TOUCH_TTP224_DIRECT_1x4:
+//     OUT1 -> P0, OUT2 -> P1, OUT3 -> P2, OUT4 -> P3, VCC -> 5V, GND -> GND
+//   KEYPAD_TYPE_TOUCH_TTP229_MATRIX_4x4:
+//     OUT1 -> P0, OUT2 -> P1, OUT3 -> P2, OUT4 -> P3, OUT5 -> P4, OUT6 -> P5, OUT7 -> P6, OUT8 -> P7, VCC -> 5V, GND -> GND
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574

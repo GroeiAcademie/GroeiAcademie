@@ -2,32 +2,35 @@
 // Sturing: A4988_HardwareTest
 // ============================================================================
 // Begeleide hardwaretest voor A4988. Elke beweging vereist eerst bevestiging via Serial.
-// Pinnen zijn afgeleid uit de bestaande constructoren en de boardmapping in src/Configuratie/UserConfig.h en SystemConfig.h.
-// A4988 STEP -> D6, DIR -> D7; ENABLE, RESET, SLEEP en motorvoeding volgens de concrete driver.
-// Native pinlabels in de code: D6 en D7; boardmapping:
-// UNO R4 Minima/WiFi en UNO Q: D6 en D7.
-// ESP32 D1 UNO R32: D6=GPIO27, D7=GPIO14.
-// ESP32-S3 ARDI-32: D6=GPIO9, D7=GPIO14; ESP32-S3 DEV: D6=GPIO3, D7=GPIO14.
-// RP2040 Cytron Maker UNO: D6=GPIO6, D7=GPIO7.
-// STM32 F401RE Nucleo: D6=PB10, D7=PA8.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Native Arduino D6 -> A4988 STEP; D7 -> A4988 DIR; GND -> logica-GND.
-// A4988 VDD -> bij driver en board passende logicavoeding; GND -> GND.
-// A4988 VMOT -> afzonderlijke motorvoeding (+), motor-GND -> (-).
-// Twee gevonden motorwikkelingen -> 1A/1B en 2A/2B (niet onder spanning omsteken).
+//
 // ENABLE, RESET, SLEEP en MS1/MS2/MS3 zijn NIET door deze .ino aangestuurd:
 //   stel ze extern volgens de eigen A4988-carrier in (RESET/SLEEP actief houden).
 // Voor Pololu-carrier: motorvoeding 8..35 V; VDD 3..5,5 V en voldoende
 //   voedingsbuffer dicht bij VMOT; controleer pinout van het ECHTE printje.
 // VOOR stroom inschakelen stroomlimiet/VREF afstellen op motor en carrier.
 // Roterende as vrijmaken; STOP stopt STEP-pulsen, niet noodzakelijk spoelstroom.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigA4988.h,
-//   STURING_A4988_AANTAL >= 1.
 // Met 1 + Enter per test: een stap, vier stappen, 80 omgekeerde, pauze/hervat.
+// Maak nooit een draad van de motor los of vast onder spanning.
+//
+// Aansluiten (A4988-module, UNO R4):
+//   VDD              -> 5V,
+//   GND (naast VDD)  -> GND,
+//   STEP             -> D6,
+//   DIR              -> D7,
+//   ENABLE           -> GND (altijd aan),
+//   RESET            -> SLEEP (verbind deze twee met elkaar),
+//   MS1, MS2 en MS3  blijft los,
+//   VMOT             -> motorvoeding + (8 tot 35 V),
+//   GND (naast VMOT) -> motorvoeding - en GND,
+//   1A en 1B         -> eerste spoel van de stappenmotor,
+//   2A en 2B         -> tweede spoel van de stappenmotor.
+//
+// D6 en D7 op andere boards:
+//   UNO R4 Minima/WiFi en UNO Q: D6 en D7.
+//   ESP32 D1 UNO R32: D6=GPIO27, D7=GPIO14.
+//   ESP32-S3 ARDI-32: D6=GPIO9, D7=GPIO14; ESP32-S3 DEV: D6=GPIO3, D7=GPIO14.
+//   RP2040 Cytron Maker UNO: D6=GPIO6, D7=GPIO7.
+//   STM32 F401RE Nucleo: D6=PB10, D7=PA8.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigA4988.h:  #define STURING_A4988_AANTAL 1

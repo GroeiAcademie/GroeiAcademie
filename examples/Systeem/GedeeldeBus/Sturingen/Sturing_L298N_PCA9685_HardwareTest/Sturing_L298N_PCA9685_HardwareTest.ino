@@ -2,42 +2,50 @@
 // Sturing: L298N_HardwareTest
 // ============================================================================
 // Begeleide hardwaretest voor L298N. Elke beweging vereist eerst bevestiging via Serial.
-// Pinnen zijn afgeleid uit de bestaande constructoren en de boardmapping in src/Configuratie/UserConfig.h en SystemConfig.h.
-// PCA9685 kanaal 3/4/5 -> L298N IN1/IN2/ENA; kanaal 6/7/8 -> IN3/IN4/ENB; motorvoeding extern, GND gemeenschappelijk.
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het werkelijke Extender-bord.
-// UNO R4 Minima/WiFi en UNO Q: SDA/SCL op de gelijknamige boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
+//
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// PCA9685 VCC is de logica-/I2C-voeding; V+ is een APARTE servo-/lastvoeding.
-// PCA9685 OE moet een gedefinieerd niveau hebben; controleer de concrete breakout.
-// Actieve Extenderconfig: src/Configuratie/Extenders/ConfigPCA9685.h
-//   EXTENDER_PCA9685_AANTAL >= 1, I2C_ADDRESS_EXTENDER_PCA9685_1 = fysiek adres.
 // PCA9685 PWM-uitgangen zijn uitsluitend LOGICA-signalen voor de H-brug.
-// H-brug VCC/VSS-logica en afzonderlijke motorvoeding volgens eigen driver/module.
-// H-brug GND, PCA9685 GND, Arduino GND en motorvoeding (-) verbinden.
 // DC-motor aan twee H-brug-uitgangen, NOOIT aan de PCA9685 of een GPIO.
 // Controleer dat PCA9685-signaal-HIGH de driver-ingangen betrouwbaar activeert.
 // Test met vrij draaiende motor en geschikte stroombegrenzing.
-// MOTOR 1: PCA9685 kanaal 3 -> IN1, 4 -> IN2, 5 -> ENA; DC-motor -> OUT1/OUT2.
-// MOTOR 2: PCA9685 kanaal 6 -> IN3, 7 -> IN4, 8 -> ENB; DC-motor -> OUT3/OUT4.
-//   Externe motorvoeding -> VS/12V-klem en GND.
 //   ENA- en ENB-jumpers verwijderen om PCA9685-PWM op de gekozen enable-ingang toe te laten;
 //   5V-regelaarjumper/logicavoeding uitsluitend volgens de concrete module.
-// Actieve configs: ConfigL298N.h (STURING_L298N_AANTAL >= 1)
-//   en ConfigPCA9685.h (EXTENDER_PCA9685_AANTAL >= 1).
 // Na Serial-bevestiging telkens vooruit, achteruit, pauze/hervat en
 //   verandering van draairichting/snelheid fysiek beoordelen.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> PWM 3 van de PCA9685,
+//   IN2          -> PWM 4 van de PCA9685,
+//   ENA          -> PWM 5 van de PCA9685 (haal de jumper van ENA weg),
+//   IN3          -> PWM 6 van de PCA9685,
+//   IN4          -> PWM 7 van de PCA9685,
+//   ENB          -> PWM 8 van de PCA9685 (haal de jumper van ENB weg),
+//   OUT1 en OUT2 -> motor 1,
+//   OUT3 en OUT4 -> motor 2,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
+//
+// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//   OE    blijft los,
+//   V+    blijft los,
+//   PWM 3 -> IN1 van de L298N,
+//   PWM 4 -> IN2 van de L298N,
+//   PWM 5 -> ENA van de L298N,
+//   PWM 6 -> IN3 van de L298N,
+//   PWM 7 -> IN4 van de L298N,
+//   PWM 8 -> ENB van de L298N.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCA9685.h:  #define EXTENDER_PCA9685_AANTAL 1

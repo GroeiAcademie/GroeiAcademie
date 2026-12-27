@@ -3,7 +3,6 @@
 // ============================================================================
 // Test alle fases, schrijven en lezen van Data EEPROM via I2C, met een menu.
 // Voor chips uit de 24LC/AT24C-familie met 2 adresbytes (AT24C32 tot AT24C512, bv. AT24C256), library I2C_eeprom.
-// De native EEPROM van het board: NATIVE.ino.
 // ============================================================================
 // Aansluiten (EEPROM-module, UNO R4):
 //   VCC          -> 5V,

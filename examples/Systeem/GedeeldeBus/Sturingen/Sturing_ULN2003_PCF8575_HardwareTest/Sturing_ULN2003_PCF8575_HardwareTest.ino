@@ -4,24 +4,8 @@
 // Begeleide fysieke test van ULN2003 met 28BYJ-48 stappenmotor.
 // Iedere test start met 1 + Enter; STOP + Enter voorkomt nieuwe stapcommando's.
 // De motor draait pas als de test actief is en de sturing daadwerkelijk werkt.
-// GPIO-Extender PCF8575: P00 -> ULN2003 IN1, P01 -> IN2,
-// P02 -> IN3 en P03 -> IN4. Motorstekker -> ULN2003-motorconnector.
-// ULN2003-motorvoeding: geschikte EXTERNE 5V, GND gedeeld met Extender en Arduino.
 // Controleer voeding bij het ULN2003-bord (V+ en GND). Gebruik geen Arduino-5V als motorvoeding.
-// Extender-pinnen horen bij dezelfde GPIO-parent; GEDEELDE_BUS_MIXED_PINS is niet nodig.
-// Actieve configuratie: ConfigULN2003.h (STURING_ULN2003_AANTAL >= 1)
-// en ConfigPCF8575.h (EXTENDER_PCF8575_AANTAL >= 1, correct adres/pininstellingen).
-// ============================================================================
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het gebruikte bord.
-// VOORBEELD Arduino UNO R4 Minima / WiFi: SDA -> SDA, SCL -> SCL, GND -> GND.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// I2C-adres en optionele INT/RESET-pinnen: bestaande actieve Config*.h.
-// ============================================================================
 // OPTIONELE SIGNALBUFFER: SN74AHCT125N (DIP-14)
-// ============================================================================
 // PCF-uitgang 0 -> SN74AHCT125N pin 2 (1A); pin 3 (1Y)  -> ULN2003 IN1.
 // PCF-uitgang 1 -> SN74AHCT125N pin 5 (2A); pin 6 (2Y)  -> ULN2003 IN2.
 // PCF-uitgang 2 -> SN74AHCT125N pin 9 (3A); pin 8 (3Y)  -> ULN2003 IN3.
@@ -38,33 +22,43 @@
 // De buffer vervangt de motorvoeding NIET. De ULN2003 blijft de spoelen schakelen.
 // Laat de buffer weg voor de rechtstreekse proef; PCF-HIGH kan te zwak zijn.
 // Test nooit zonder geschikte externe motorvoeding. Maak geen bedrading onder spanning.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// 28BYJ-48 motorstekker -> 5-polige motorconnector van ULN2003-driverprint.
-// ULN2003 V+ -> geschikte EXTERNE motorvoeding; GND -> motorvoeding (-).
+//
 // Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Extenderuitgangen -> ULN2003 IN1, IN2, IN3, IN4 volgens onderstaande volgorde.
 // Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
 // Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
 // Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigULN2003.h,
-//   STURING_ULN2003_AANTAL >= 1.
-// PCF8575 P00..P03 in indexvolgorde 0,1,2,3 -> ULN2003 IN1,IN2,IN3,IN4.
-// Arduino SDA -> SDA van de I2C-Extender; Arduino SCL -> SCL; GND -> GND.
-// Voed de Extender-logica op het voor board en I2C-niveau geschikte VCC/VDD.
-// Verifieer fysiek I2C-adres en optionele INT/RESET-pinnen met de actieve Config*.h.
 // Bij 3,3V-logica op een 5V-bus: controleer een passende I2C-niveauomzetter.
-// MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
 // PCF-poorten zijn quasi-bidirectioneel; controleer of HIGH het ULN2003
 //   betrouwbaar activeert. De reeds beschreven SN74AHCT125N-buffer is optioneel.
 //   Bij gebruik van buffer: /OE eerst HIGH en motorinputs veilig LOW houden.
-// PCF-poorten zijn quasi-bidirectioneel; controleer of HIGH het ULN2003
-//   betrouwbaar activeert. De reeds beschreven SN74AHCT125N-buffer is optioneel.
-//   Bij gebruik van buffer: /OE eerst HIGH en motorinputs veilig LOW houden.
-// Extenderconfig: src/Configuratie/Extenders/ConfigPCF8575.h, echt adres/CS.
+//
+// Aansluiten (ULN2003-module, UNO R4):
+//   IN1          -> P00 van de PCF8575,
+//   IN2          -> P01 van de PCF8575,
+//   IN3          -> P02 van de PCF8575,
+//   IN4          -> P03 van de PCF8575,
+//   +            -> + van een externe voeding van 5V,
+//   -            -> - van de externe voeding, en GND,
+//   motorstekker -> 28BYJ-48-stappenmotor.
+//
+// Aansluiten (PCF8575-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P00          -> IN1 van de ULN2003,
+//   P01          -> IN2 van de ULN2003,
+//   P02          -> IN3 van de ULN2003,
+//   P03          -> IN4 van de ULN2003.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1

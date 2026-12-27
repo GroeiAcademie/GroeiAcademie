@@ -1,12 +1,38 @@
 // ============================================================================
 // Sturing: Sturing_MAX7219_MCP23S17
 // ============================================================================
-// MCP23S17: P0 -> MAX7219 DIN, P1 -> CLK, P2 -> LOAD/CS.
-// SPI- of I2C-bus voor de Extender volgens Config*.h; gemeenschappelijke GND.
 // De MAX7219 ontvangt een volledig 16-bit woord via GPIO-bitbanging.
 // MAX7219 module VCC volgens datasheet; logica-HIGH van Extender controleren.
 // FC16_HW blijft voorlopig: definitief hardwaretype met MD_MAX72xx_HW_Mapper vaststellen.
 // Fysieke LED-matrix tests via Serial, inclusief spiraal en intensiteit.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> GPA0 van de MCP23S17,
+//   CS  -> GPA2 van de MCP23S17,
+//   CLK -> GPA1 van de MCP23S17.
+//
+// Aansluiten (MCP23S17-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   CS           -> D10 (EXTENDER_MCP23S17_1_CS_PIN),
+//   SCK          -> D13,
+//   SI           -> D11 (MOSI),
+//   SO           -> D12 (MISO),
+//   A0, A1 en A2 -> GND,
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> DIN van de MAX7219,
+//   GPA2         -> CS van de MAX7219,
+//   GPA1         -> CLK van de MAX7219.
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1

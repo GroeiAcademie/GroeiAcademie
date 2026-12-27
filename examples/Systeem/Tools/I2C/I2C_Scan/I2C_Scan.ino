@@ -4,6 +4,19 @@
 // Scant de fysieke I2C-bus van adres 0x08 tot en met 0x77.
 // Toont alle gevonden adressen en het totaal aantal gevonden devices.
 //
+// Aansluiten (elke I2C-module die je wilt vinden, UNO R4):
+//   VCC -> 5V of 3,3V, zoals de module vraagt,
+//   GND -> GND,
+//   SDA -> SDA,
+//   SCL -> SCL.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie: geen instellingen nodig.
 // ============================================================================
 

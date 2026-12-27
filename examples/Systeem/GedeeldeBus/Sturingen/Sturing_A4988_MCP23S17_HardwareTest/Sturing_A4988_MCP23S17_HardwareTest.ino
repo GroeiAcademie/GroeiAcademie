@@ -1,13 +1,45 @@
 // ============================================================================
 // Sturing: Sturing_A4988_MCP23S17_HardwareTest
 // ============================================================================
-// MCP23S17 P0 -> A4988 STEP, P1 -> DIR, P2 -> ENABLE (active LOW).
-// A4988 RESET/SLEEP/MS1/MS2/MS3 extern correct aansluiten.
 // Controleer LOGICA-spanning en uitgangs-HIGH van de gekozen Extender.
 // Externe motorvoeding en stroomlimiet instellen; gemeenschappelijke GND.
 // Fysieke test pas na 1 + Enter; STOP voorkomt nieuwe stappen en zet ENABLE HIGH.
 // STEP-pulsen via een Extender zijn beperkt door de werkelijke I2C/SPI-buslatentie.
-// Stel STURING_A4988_AANTAL en EXTENDER_MCP23S17_AANTAL minstens op 1.
+// Maak nooit een draad van de motor los of vast onder spanning.
+//
+// Aansluiten (A4988-module, UNO R4):
+//   VDD              -> 5V,
+//   GND (naast VDD)  -> GND,
+//   STEP             -> GPA0 van de MCP23S17,
+//   DIR              -> GPA1 van de MCP23S17,
+//   ENABLE           -> GPA2 van de MCP23S17,
+//   RESET            -> SLEEP (verbind deze twee met elkaar),
+//   MS1, MS2 en MS3  blijft los,
+//   VMOT             -> motorvoeding + (8 tot 35 V),
+//   GND (naast VMOT) -> motorvoeding - en GND,
+//   1A en 1B         -> eerste spoel van de stappenmotor,
+//   2A en 2B         -> tweede spoel van de stappenmotor.
+//
+// Aansluiten (MCP23S17-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   CS           -> D10 (EXTENDER_MCP23S17_1_CS_PIN),
+//   SCK          -> D13,
+//   SI           -> D11 (MOSI),
+//   SO           -> D12 (MISO),
+//   A0, A1 en A2 -> GND,
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> STEP van de A4988,
+//   GPA1         -> DIR van de A4988,
+//   GPA2         -> ENABLE van de A4988.
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1

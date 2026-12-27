@@ -8,6 +8,28 @@
 // Ook CRITICAL: IN301 verschijnt (activeren mislukt).
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
 //
+// Aansluiten (PCF8574-module voor het keypad, UNO R4):
+//   VCC          -> 5V (via een schakelaar of jumper, om los te koppelen),
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los.
+//
+// Aansluiten (membraankeypad met 4 toetsen, KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4):
+//   toets 1 -> P1 van de PCF8574,
+//   toets 2 -> P0 van de PCF8574,
+//   toets 3 -> P3 van de PCF8574,
+//   toets 4 -> P2 van de PCF8574,
+//   GND     -> GND.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
 // ============================================================================

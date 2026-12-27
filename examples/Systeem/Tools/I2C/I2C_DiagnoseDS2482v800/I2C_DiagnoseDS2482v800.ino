@@ -5,6 +5,26 @@
 // Toont I2C-diagnose van de bridge en zoekt per kanaal naar 1-Wire-devices.
 // Configuratie gebeurt via src/Configuratie/Extenders/ConfigDS2482v800.h: EXTENDER_DS2482_800_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
 //
+// Aansluiten (DS2482-800-module, UNO R4):
+//   VCC             -> 5V,
+//   GND             -> GND,
+//   SDA             -> SDA,
+//   SCL             -> SCL,
+//   AD0, AD1 en AD2 -> GND (adres 0x18),
+//   IO0 tot IO7     -> DQ van de 1-Wire-sensoren die je wilt vinden.
+//
+// Aansluiten (1-Wire-sensor, bv. DS18B20, UNO R4):
+//   GND -> GND,
+//   DQ  -> IO0 van de DS2482v800, met een weerstand van 4,7 kOhm naar 5V,
+//   VDD -> 5V.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigDS2482v800.h:  #define EXTENDER_DS2482_800_AANTAL 1
 //                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18

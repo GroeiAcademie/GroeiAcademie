@@ -3,15 +3,30 @@
 // ============================================================================
 // Doel: echte activering (CH0/CH1-kanaaltags) en analoge metingen controleren.
 // in de bestaande actieve configuratie. DATA_LAYER_CONFIG=DATA_TYPE_NONE.
-// SPI: DIN/SDI -> MOSI; DOUT/SDO -> MISO; SCLK -> SCK; CS volgens ConfigADS7953.h.
-// Verbind de correcte +VA, +VBD, REF en GND volgens het werkelijke modulebord.
 // Controleer elektrische niveaus en voeding vóór inschakelen.
-// Testopstelling: CH0 naar analoge GND, CH1 naar een bekende veilige spanning
-// binnen het ingestelde bereik (bijvoorbeeld een gemeten deel van VREF).
 // Vergelijk CH0/CH1 met de echte spanning en ADC_BITS; beoordeel zelf OK/FOUT.
 // Negatieve proef: voeding UIT, MISO losmaken, inschakelen en START herhalen.
 // Verwacht: activeren FOUT. Ook CS-verkeerd kan afzonderlijk worden beproefd.
 // Nooit bedrading veranderen terwijl de voeding aan staat.
+//
+// Aansluiten (ADS7953-module, UNO R4):
+//   VA   -> 5V,
+//   VBD  -> 5V,
+//   GND  -> GND,
+//   CS   -> D7 (EXTENDER_ADS7953_1_CS_PIN),
+//   SCLK -> D13 (SCK),
+//   DIN  -> D11 (MOSI),
+//   DOUT -> D12 (MISO),
+//   REFP -> externe referentie van 2,5V,
+//   REFM -> GND,
+//   CH0  -> GND,
+//   CH1  -> middelpunt van twee weerstanden van 10 kOhm tussen 3,3V en GND (1,65 V).
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define DATA_LAYER_CONFIG DATA_TYPE_NONE

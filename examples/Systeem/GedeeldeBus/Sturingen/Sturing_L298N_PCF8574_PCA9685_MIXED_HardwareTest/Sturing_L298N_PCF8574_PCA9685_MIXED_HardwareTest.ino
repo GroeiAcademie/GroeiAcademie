@@ -1,12 +1,50 @@
 // ============================================================================
 // Sturing: Sturing_L298N_PCF8574_PCA9685_MIXED_HardwareTest
 // ============================================================================
-// Motor 1: PCF8574 P0/P1 -> L298N IN1/IN2, PCA9685 PWM5 -> ENA.
-// Motor 2: PCF8574 P2/P3 -> L298N IN3/IN4, PCA9685 PWM8 -> ENB.
 // EN(A/B)-jumper(s) verwijderen waar van toepassing; niet beide motoren tegelijk testen.
-// GEDEELDE_BUS_MIXED_PINS 1 in UserConfig.h, beide Extenders ingeschakeld.
-// Logica- en motorvoeding passend aansluiten; GND gemeenschappelijk.
 // Gebruik 1 of 2 voor motorkeuze, daarna de begeleide serietests.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> P0 van de PCF8574,
+//   IN2          -> P1 van de PCF8574,
+//   ENA          -> PWM 5 van de PCA9685 (haal de jumper van ENA weg),
+//   IN3          -> P2 van de PCF8574,
+//   IN4          -> P3 van de PCF8574,
+//   ENB          -> PWM 8 van de PCA9685 (haal de jumper van ENB weg),
+//   OUT1 en OUT2 -> motor 1,
+//   OUT3 en OUT4 -> motor 2,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> IN1 van de L298N,
+//   P1           -> IN2 van de L298N,
+//   P2           -> IN3 van de L298N,
+//   P3           -> IN4 van de L298N.
+//
+// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//   OE    blijft los,
+//   V+    blijft los,
+//   PWM 5 -> ENA van de L298N,
+//   PWM 8 -> ENB van de L298N.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define GEDEELDE_BUS_MIXED_PINS 1

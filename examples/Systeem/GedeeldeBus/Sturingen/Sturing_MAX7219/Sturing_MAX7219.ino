@@ -5,36 +5,32 @@
 // Test voor spiraalbeweging en impulsbediening.
 // Gebruik voor de werkelijke MH-module eerst de officiële MD_MAX72xx_HW_Mapper.
 // De hardwaretypekeuze FC16_HW hieronder is VOORLOPIG en moet visueel worden bevestigd.
-// Bedrading: DIN -> MOSI, CLK -> SCK, CS -> D10, VCC -> modulegeschikte 5V, GND -> GND.
 // Bij 3,3V-logica op een 5V-MAX7219 is mogelijk niveauomzetting nodig.
-// Hardware-SPI-aansluitingen volgens src/Configuratie/UserConfig.h: DIN=MOSI, CLK=SCK, CS=D10.
-// UNO R4 Minima/WiFi: DIN=D11 (MOSI), CLK=D13 (SCK), CS=D10.
-// ESP32 D1 UNO R32: DIN=GPIO23 (D11), CLK=GPIO18 (D13), CS=GPIO5 (D10).
-// ESP32-S3 ARDI-32/DEV: DIN=GPIO11 (D11), CLK=GPIO12 (D13), CS=GPIO10 (D10).
-// RP2040 Cytron Maker UNO: DIN=GPIO11 (D11), CLK=GPIO10 (D13), CS=GPIO13 (D10).
-// UNO Q: DIN=D11, CLK=D13, CS=D10; STM32 F401RE Nucleo: DIN=PA7 (D11), CLK=PA5 (D13), CS=PB6 (D10, standaard).
 // Selecteer de bij jouw MAX7219-module passende MD_MAX72XX-hardwaremapping; FC16_HW is hier nog niet bevestigd.
-// ============================================================================
-
+//
 // De #error hieronder stopt compilatie als STURING_MAX7219_AANTAL niet actief is.
 // In dat geval verschijnt er ook GEEN tekst op Serial.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// MAX7219 matrix VCC -> voor de matrix bedoelde 5V, GND -> Arduino/Extender GND.
+//
 // Bij 3,3V-GPIO/Extender moet logic-HIGH voor de 5V-MAX7219 worden gecontroleerd
 //   (datasheet VIH >= 3,5 V); zo nodig niveauomzetting toepassen.
 // Herken IN versus OUT op de ketenmodule; DIN/CLK/CS naar de IN-connector.
 // Het in de code gebruikte FC16_HW is VOORLOPIG; fysieke oriëntatie testen
 //   met de officiele MD_MAX72xx_HW_Mapper en gekozen matrixmodule.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigMAX7219.h,
-//   STURING_MAX7219_AANTAL >= 1.
-// MAX7219 DIN -> board MOSI; CLK -> board SCK; CS/LOAD -> D10.
-// MISO is niet nodig voor deze MAX7219-driver.
 // Serietest: pixels, hoeken, spiraal, helderheid en RESET/STOP zien.
 // Dit is een fysieke lichttest, niet slechts succesvolle Serial-functieaanroepen.
+//
+// Aansluiten (MAX7219-module, kant met DIN, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   DIN -> D11 (MOSI),
+//   CS  -> D10,
+//   CLK -> D13 (SCK).
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigMAX7219.h:  #define STURING_MAX7219_AANTAL 1

@@ -10,24 +10,6 @@
 // 6. Native #1 + PCF8574-CS
 // 7. Native #1 + Native #2 + PCF8574-CS
 //
-// microSD #1 Native
-// SCK  -> D13
-// MISO -> D12
-// MOSI -> D11
-// CS   -> D10
-//
-// microSD #2 Native
-// SCK  -> D13
-// MISO -> D12
-// MOSI -> D11
-// CS   -> D9
-//
-// microSD #3 via PCF8574
-// SCK  -> D13
-// MISO -> D12
-// MOSI -> D11
-// CS   -> PCF8574 P0
-//
 // Diagnose volgens de officiële SdFat 2.3.1-opbouw:
 // 1. cardBegin(): kaart / SPI
 // 2. volumeBegin(): bestandssysteem
@@ -36,6 +18,52 @@
 // Bij een fout in laag 1 gebruikt de test printSdError().
 // Bij een fout in laag 2 gebruikt de test errorPrint().
 // Na een mislukte cardBegin() of volumeBegin() wordt end() aangeroepen voordat de volgende kaart wordt getest.
+//
+// Aansluiten (microSD-module 1, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   MISO -> D12,
+//   MOSI -> D11,
+//   SCK  -> D13,
+//   CS   -> D10.
+//
+// Aansluiten (microSD-module 2, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   MISO -> D12,
+//   MOSI -> D11,
+//   SCK  -> D13,
+//   CS   -> D9.
+//
+// Aansluiten (microSD-module 3, UNO R4):
+//   GND  -> GND,
+//   VCC  -> 5V,
+//   MISO -> D12,
+//   MOSI -> D11,
+//   SCK  -> D13,
+//   CS   -> P0 van de PCF8574.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> CS van microSD-module 3.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   SdFatConfig.h (library SdFat - Adafruit Fork):  #define SD_CHIP_SELECT_MODE 1

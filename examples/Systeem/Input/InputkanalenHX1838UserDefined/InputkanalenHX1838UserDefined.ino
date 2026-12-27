@@ -19,6 +19,11 @@
 // Lokale keuze voor dit voorbeeld:
 // - gedefinieerd: test via Input.UitVoerenFunctieVolgensMappingMetToetsAanslag().
 // - niet gedefinieerd: test rechtstreeks via Input.OpvragenHuidigeToetsAanslag().
+//
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
 // ============================================================================
 
 #define USER_DEFINED_VIA_MAPPING

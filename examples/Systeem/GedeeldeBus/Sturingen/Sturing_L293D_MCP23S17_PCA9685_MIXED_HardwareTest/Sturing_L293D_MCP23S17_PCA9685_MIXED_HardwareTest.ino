@@ -1,12 +1,56 @@
 // ============================================================================
 // Sturing: Sturing_L293D_MCP23S17_PCA9685_MIXED_HardwareTest
 // ============================================================================
-// MCP23S17 P0 -> L293D IN1, P1 -> IN2; PCA9685 PWM2 -> EN.
 // LET OP: P0/P1 zijn GPIO-pinnen, PWM2 is een PCA9685-kanaal.
 // PCA9685 en GPIO-Extender moeten vooraf succesvol actief zijn.
-// GEDEELDE_BUS_MIXED_PINS 1 instellen in UserConfig.h.
-// L293D motoruitgangen en motorvoeding extern; GND gemeenschappelijk.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
+//   IN1 (pin 2)              -> GPA0 van de MCP23S17,
+//   IN2 (pin 7)              -> GPA1 van de MCP23S17,
+//   1,2EN (pin 1)            -> PWM 2 van de PCA9685,
+//   OUT1 (pin 3)             -> eerste draad van de motor,
+//   OUT2 (pin 6)             -> tweede draad van de motor,
+//   VCC1 (pin 16)            -> 5V,
+//   VCC2 (pin 8)             -> motorvoeding +,
+//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
+//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
+//
+// Aansluiten (MCP23S17-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   CS           -> D10 (EXTENDER_MCP23S17_1_CS_PIN),
+//   SCK          -> D13,
+//   SI           -> D11 (MOSI),
+//   SO           -> D12 (MISO),
+//   A0, A1 en A2 -> GND,
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> IN1 van de L293D,
+//   GPA1         -> IN2 van de L293D.
+//
+// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//   OE    blijft los,
+//   V+    blijft los,
+//   PWM 2 -> 1,2EN van de L293D.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1

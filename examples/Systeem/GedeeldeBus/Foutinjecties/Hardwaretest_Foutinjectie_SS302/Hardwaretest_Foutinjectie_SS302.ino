@@ -8,6 +8,19 @@
 // SIMULATIE: de sketch zet Screen->actief tijdelijk op false; een echte weg naar SS302 bestaat bijna niet.
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = test uitvoeren.
 //
+// Aansluiten (LCD met I2C-module, adres 0x27, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   SDA -> SDA,
+//   SCL -> SCL.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 // ============================================================================

@@ -1,11 +1,18 @@
 // ============================================================================
 // Sturing: Sturing_L298N_Native_PWM_IN_HardwareTest
 // ============================================================================
-// D5 (PWM) -> L298N IN1, D6 (PWM) -> IN2; ENA intern actief.
-// L298N motoruitgangen en externe motorvoeding correct aansluiten.
 // D5 en D6 moeten PWM ondersteunen op het gekozen UNO R4 board.
 // Bij STOP worden IN1/IN2 LOW; ENABLE blijft intern actief.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Aansluiten (L298N-module, UNO R4):
+//   IN1          -> D5,
+//   IN2          -> D6,
+//   ENA          -> 5V, met de jumper op de module (altijd aan),
+//   OUT1 en OUT2 -> motor 1,
+//   12V          -> motorvoeding +,
+//   GND          -> GND en motorvoeding -,
+//   5V           blijft los.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigL298N.h:  #define STURING_L298N_AANTAL 1

@@ -4,9 +4,35 @@
 // De betreffende ENABLE moet op de concrete module intern actief zijn.
 // STOP zet de richtingsingangen LOW. Bij niet-communicerende Extender is een fysieke noodstop nodig.
 // ============================================================================
-// PCF8575 P0 -> L293D IN1, P1 -> IN2; EN intern actief.
-// L293D motoruitgangen en motorvoeding extern; GND gemeenschappelijk.
 // Start beweging uitsluitend met 1 + Enter.
+//
+// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
+//   IN1 (pin 2)              -> P00 van de PCF8575,
+//   IN2 (pin 7)              -> P01 van de PCF8575,
+//   1,2EN (pin 1)            -> 5V (altijd aan),
+//   OUT1 (pin 3)             -> eerste draad van de motor,
+//   OUT2 (pin 6)             -> tweede draad van de motor,
+//   VCC1 (pin 16)            -> 5V,
+//   VCC2 (pin 8)             -> motorvoeding +,
+//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
+//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
+//
+// Aansluiten (PCF8575-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P00          -> IN1 van de L293D,
+//   P01          -> IN2 van de L293D.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8575.h:  #define EXTENDER_PCF8575_AANTAL 1

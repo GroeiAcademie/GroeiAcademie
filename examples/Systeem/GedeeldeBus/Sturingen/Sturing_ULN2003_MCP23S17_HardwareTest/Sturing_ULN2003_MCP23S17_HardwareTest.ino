@@ -4,46 +4,47 @@
 // Begeleide fysieke test van ULN2003 met 28BYJ-48 stappenmotor.
 // Iedere test start met 1 + Enter; STOP + Enter voorkomt nieuwe stapcommando's.
 // De motor draait pas als de test actief is en de sturing daadwerkelijk werkt.
-// GPIO-Extender MCP23S17: GPA0 -> ULN2003 IN1, GPA1 -> IN2,
-// GPA2 -> IN3 en GPA3 -> IN4. Motorstekker -> ULN2003-motorconnector.
-// ULN2003-motorvoeding: geschikte EXTERNE 5V, GND gedeeld met Extender en Arduino.
 // Controleer voeding bij het ULN2003-bord (V+ en GND). Gebruik geen Arduino-5V als motorvoeding.
-// Extender-pinnen horen bij dezelfde GPIO-parent; GEDEELDE_BUS_MIXED_PINS is niet nodig.
-// Actieve configuratie: ConfigULN2003.h (STURING_ULN2003_AANTAL >= 1)
-// en ConfigMCP23S17.h (EXTENDER_MCP23S17_AANTAL >= 1, correct adres/pininstellingen).
-// ============================================================================
-// SPI-aansluiting: SI/DIN -> MOSI, SO -> MISO, SCK -> SCK, CS -> ingestelde CS-pin.
-// VOORBEELD Arduino UNO R4 Minima / WiFi: SI/DIN D11, SO D12, SCK D13,
-// CS D10 ALS EXTENDER_MCP23S17_1_CS_PIN op NP_D10 is geconfigureerd.
-// MCP23S17 VDD -> 5V (indien module geschikt), VSS -> GND, RESET -> HIGH.
-// MCP23S17 adresselectie A0/A1/A2 -> vaste niveaus (bij hardwareadres 0: GND).
 // Let op: adresselectie A0/A1/A2 is NIET hetzelfde als GPA0/GPA1/GPA2.
-// ESP32 D1 UNO R32: MOSI GPIO23, MISO GPIO19, SCK GPIO18; D10 is GPIO5.
-// ESP32-S3 ARDI-32/DEV: MOSI GPIO11, MISO GPIO13, SCK GPIO12; D10 GPIO10.
-// RP2040 Cytron Maker UNO: MOSI GPIO11, MISO GPIO12, SCK GPIO10; D10 GPIO13.
-// STM32 F401RE Nucleo: MOSI PA7, MISO PA6, SCK PA5; CS volgens configuratie.
-// UNO Q: MOSI D11, MISO D12, SCK D13; CS volgens configuratie.
 // Deze test gebruikt rechtstreeks de push-pull-GPIO-uitgangen van de MCP-Extender.
 // Een externe SN74AHCT125N is hiervoor niet vereist; de bedrading moet wel correct zijn.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// 28BYJ-48 motorstekker -> 5-polige motorconnector van ULN2003-driverprint.
-// ULN2003 V+ -> geschikte EXTERNE motorvoeding; GND -> motorvoeding (-).
+//
 // Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Extenderuitgangen -> ULN2003 IN1, IN2, IN3, IN4 volgens onderstaande volgorde.
 // Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
 // Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
 // Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigULN2003.h,
-//   STURING_ULN2003_AANTAL >= 1.
-// MCP23S17 GPA0..GPA3 in indexvolgorde 0,1,2,3 -> ULN2003 IN1,IN2,IN3,IN4.
-// SPI-extender: SI/MOSI, SO/MISO, SCK en de ingestelde CS-pin verbinden.
-// MCP23S17 VDD/GND, RESET en adresselectie volgens de print.
 // MCP GPIO-uitgangen sturen de driver direct; een extra AHCT125 is niet vereist.
-// Extenderconfig: src/Configuratie/Extenders/ConfigMCP23S17.h, echt adres/CS.
+//
+// Aansluiten (ULN2003-module, UNO R4):
+//   IN1          -> GPA0 van de MCP23S17,
+//   IN2          -> GPA1 van de MCP23S17,
+//   IN3          -> GPA2 van de MCP23S17,
+//   IN4          -> GPA3 van de MCP23S17,
+//   +            -> + van een externe voeding van 5V,
+//   -            -> - van de externe voeding, en GND,
+//   motorstekker -> 28BYJ-48-stappenmotor.
+//
+// Aansluiten (MCP23S17-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   CS           -> D10 (EXTENDER_MCP23S17_1_CS_PIN),
+//   SCK          -> D13,
+//   SI           -> D11 (MOSI),
+//   SO           -> D12 (MISO),
+//   A0, A1 en A2 -> GND,
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> IN1 van de ULN2003,
+//   GPA1         -> IN2 van de ULN2003,
+//   GPA2         -> IN3 van de ULN2003,
+//   GPA3         -> IN4 van de ULN2003.
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigMCP23S17.h:  #define EXTENDER_MCP23S17_AANTAL 1

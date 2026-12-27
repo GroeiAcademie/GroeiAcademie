@@ -2,34 +2,41 @@
 // Sturing: ULN2003
 // ============================================================================
 // Compileer- en levenscyclustest voor ULN2003. Geen automatische beweging of schakelactie.
-// Pinnen zijn afgeleid uit de bestaande constructoren en de boardmapping in src/Configuratie/UserConfig.h en SystemConfig.h.
-// PCF8574 P0/P1/P2/P3 -> ULN2003 IN1/IN2/IN3/IN4; externe motorvoeding en GND correct aansluiten.
 // Alternatieve GPIO-parents: PCF8575, MCP23017 (I2C) en MCP23S17 (SPI); dit voorbeeld gebruikt PCF8574.
-// Extender-pinnen worden gekozen uit de parent van het Sturing-object; MIXED is hiervoor niet nodig.
-// I2C-aansluiting: SDA/SCL en GND op dezelfde bus; modulevoeding volgens het werkelijke Extender-bord.
-// UNO R4 Minima/WiFi en UNO Q: SDA/SCL op de gelijknamige boardaansluitingen.
-// ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
-// ESP32-S3 ARDI-32: SDA=GPIO38, SCL=GPIO39; ESP32-S3 DEV: SDA=GPIO8, SCL=GPIO9.
-// RP2040 Cytron Maker UNO: SDA=GPIO20, SCL=GPIO21.
-// STM32 F401RE Nucleo: SDA=PB9, SCL=PB8.
-// ============================================================================
-
-// ============================================================================
-// CONCREET AANSLUITEN EN TESTEN
-// ============================================================================
-// 28BYJ-48 motorstekker -> 5-polige motorconnector van ULN2003-driverprint.
-// ULN2003 V+ -> geschikte EXTERNE motorvoeding; GND -> motorvoeding (-).
+//
 // Arduino-, Extender- en ULN2003-GND gemeenschappelijk; geen motorstroom via GPIO.
-// Extenderuitgangen -> ULN2003 IN1, IN2, IN3, IN4 volgens onderstaande volgorde.
 // Zorg dat de motor mechanisch vrij kan draaien; markeer de motoras.
 // Elke fysieke test pas starten met 1 + Enter; STOP voorkomt nieuwe stappen.
 // Verwacht 1 stap, 4 stappen, achteruit en pauzeren/hervatten.
-// Actieve configuratie: src/Configuratie/Sturingen/ConfigULN2003.h,
-//   STURING_ULN2003_AANTAL >= 1.
-// PCF8574 P0..P3 -> ULN2003 IN1..IN4.
-// I2C: SDA, SCL, VCC op correcte Extender-logica, GND gemeenschappelijk.
-// ConfigPCF8574.h: EXTENDER_PCF8574_AANTAL >= 1.
 // Deze .ino doet enkel componentaanmaak: geen motorbeweging.
+//
+// Aansluiten (ULN2003-module, UNO R4):
+//   IN1          -> P0 van de PCF8574,
+//   IN2          -> P1 van de PCF8574,
+//   IN3          -> P2 van de PCF8574,
+//   IN4          -> P3 van de PCF8574,
+//   +            -> + van een externe voeding van 5V,
+//   -            -> - van de externe voeding, en GND,
+//   motorstekker -> 28BYJ-48-stappenmotor.
+//
+// Aansluiten (PCF8574-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   INT          blijft los,
+//   P0           -> IN1 van de ULN2003,
+//   P1           -> IN2 van de ULN2003,
+//   P2           -> IN3 van de ULN2003,
+//   P3           -> IN4 van de ULN2003.
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
 //
 // Configuratie:
 //   src/Configuratie/Extenders/ConfigPCF8574.h:  #define EXTENDER_PCF8574_AANTAL 1

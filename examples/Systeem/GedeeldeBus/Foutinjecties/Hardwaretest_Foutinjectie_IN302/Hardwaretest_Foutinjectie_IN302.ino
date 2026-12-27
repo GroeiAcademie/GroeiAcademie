@@ -8,6 +8,14 @@
 // OPEN: de LOW-controle (twee metingen, 5 ms ertussen) moet nog op de 11 boards gevalideerd worden (TODO in Input.cpp).
 // Bediening: Serial Monitor op SERIAL_BAUDRATE. toets 1 = uitleg, toets 2 = fase 1 referentie, toets 3 = fase 2 storing, toets 4 = fase 3 herstel.
 //
+// Aansluiten (HX1838-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> D8 (HX1838_ONTVANGER_PIN).
+//
+// Aansluiten (draad), alleen tijdens fase 2:
+//   OUT van de HX1838 -> GND.
+//
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
 // ============================================================================
