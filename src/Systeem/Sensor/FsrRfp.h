@@ -78,7 +78,7 @@ struct FsrRfp : Sensor {
   FsrRfp(GedeeldeBusNode* parent, GedeeldeBusComponent component,
          int sensorPin1, int sensorPin2, int sensorPin3, int sensorPin4,
          HardwareResourceToegang Extender = HardwareResourceToegang::GEDEELD, uint8_t set = 1)
-#if DATA_LAYER_CONFIG == DATA_TYPE_NONE
+#if (DATA_LAYER_CONFIG) == DATA_TYPE_NONE
     : Sensor(parent, { nullptr, 0, exclusief_,
 #if defined(FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2)
                      static_cast<uint8_t>(set == 2 ? FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2 : FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1)

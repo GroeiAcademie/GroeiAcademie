@@ -51,7 +51,7 @@
 //                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
 //   src/Configuratie/Sensoren/ConfigDS18B20.h:      #define SENSOR_DS18B20_AANTAL 1
 //   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
-//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================

@@ -112,7 +112,7 @@ bool Data::aanmelden() {
 #if REDIRECT_SERIAL == REDIRECT_SERIAL_TO_MICROSD
   if ((this->typesActief & (((DATA_LAYER_CONFIG) & ~DATA_TYPE_NONE) | DATA_TYPE_MICROSD_SPI)) != this->typesActief) return false;
 #else
-  if ((this->typesActief & DATA_LAYER_CONFIG) != this->typesActief) return false;
+  if ((this->typesActief & (DATA_LAYER_CONFIG)) != this->typesActief) return false;
 #endif
   if (!GedeeldeBusNode::aanmelden()) return false;
 

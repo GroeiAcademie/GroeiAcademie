@@ -57,7 +57,7 @@
 //   src/Configuratie/Sensoren/ConfigBioAmpEXGPill.h:  #define SENSOR_BIOAMPEXGPILL_AANTAL 1
 //                                                     #define SENSOR_BIOAMPEXGPILL_MEETMETHODE BIOAMPEXGPILL_MEETMETHODE_EEG
 //   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
-//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================

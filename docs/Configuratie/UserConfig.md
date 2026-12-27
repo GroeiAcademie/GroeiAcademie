@@ -151,7 +151,7 @@ Data wordt via `DATA_LAYER_CONFIG` geconfigureerd. Meerdere Data-types kunnen me
 
 ```cpp
 // #define DATA_LAYER_CONFIG DATA_TYPE_NONE
-// #define DATA_LAYER_CONFIG (DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI)
+// #define DATA_LAYER_CONFIG DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI
 ```
 
 Beschikbare huidige types zijn `DATA_TYPE_NONE`, `DATA_TYPE_DIRECT`, `DATA_TYPE_EEPROM_NATIVE`, `DATA_TYPE_EEPROM_I2C`, `DATA_TYPE_FLASH_SPI`, `DATA_TYPE_FRAM_I2C` en `DATA_TYPE_MICROSD_SPI`. Eén naam staat voor een medium samen met zijn aansluiting; gebruik altijd de naam, nooit het getal. `DATA_TYPE_EEPROM_SPI` en `DATA_TYPE_FRAM_SPI` bestaan, maar geven een compileerfout zolang ze niet ondersteund zijn.

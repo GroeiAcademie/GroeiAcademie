@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27: DATA_LAYER_CONFIG met en zonder haakjes
+
+- `Data.cpp` en `FsrRfp.h`: meerdere datatypes met `|` in `DATA_LAYER_CONFIG` werken nu ook zonder haakjes eromheen.
+- 205 sketches en 2 documenten: het voorbeeld van `DATA_LAYER_CONFIG` staat zonder haakjes, zoals in `UserConfig.h`. Enkel commentaar.
+- Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-27: voorbeelden van Data per medium en chip
 
 - `examples/Systeem/Data`: een map per medium, met daarin de sketch met de naam van de chip.

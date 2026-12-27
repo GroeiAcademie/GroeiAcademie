@@ -35,7 +35,7 @@
 // Configuratie:
 //   src/Configuratie/Sensoren/ConfigHW201.h:  #define SENSOR_HW201_AANTAL 1
 //   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
-//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 //   Alleen voor keuze 7, src/Configuratie/Extenders/ConfigADS1115.h: #define EXTENDER_ADS1115_AANTAL 1 en #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48

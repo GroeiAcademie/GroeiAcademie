@@ -50,7 +50,7 @@
 //                                                     #define EXTENDER_SC16IS752_SPI_1_CS_PIN HardwareResourcePin::NP_D9
 //   src/Configuratie/Sensoren/ConfigNeuroSkyTGAM.h:   #define SENSOR_NEUROSKYTGAM_AANTAL 1
 //   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
-//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================

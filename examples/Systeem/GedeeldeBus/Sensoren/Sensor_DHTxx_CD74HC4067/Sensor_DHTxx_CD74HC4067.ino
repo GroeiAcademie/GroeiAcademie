@@ -52,7 +52,7 @@
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:        #define SENSOR_DHT22_AANTAL 1
 //   Bij een DHT11: SENSOR_DHT11_AANTAL 1 in plaats van SENSOR_DHT22_AANTAL 1.
 //   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
-//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
 //     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
 //     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================

@@ -35,7 +35,7 @@ Per medium is er één bestand met alle aansluitingen van dat medium: `BLUETOOTH
 ```cpp
 #define DATA_LAYER_CONFIG DATA_TYPE_NONE
 #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT
-#define DATA_LAYER_CONFIG (DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI)
+#define DATA_LAYER_CONFIG DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI
 ```
 
 Eén bit staat voor een medium samen met zijn aansluiting. Gebruik altijd de naam, nooit het getal. De huidige typewaarden zijn:
