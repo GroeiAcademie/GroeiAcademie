@@ -1,20 +1,21 @@
 // ============================================================================
-// Data: NRF24L01 (zender)
+// Data: RADIO, met de module NRF24L01
 // ============================================================================
 // Elke meting die naar Data gaat, wordt als GB-record van 15 bytes ook draadloos verstuurd.
-// Meetbron in deze test: een DHT11 of DHT22 op D2. Ontvangen: NRF24L01_Ontvanger op een tweede Arduino.
-// Test alle fases, versturen en stoppen, met een menu. Keuze 4 verzendt 5 metingen.
+// Zet deze sketch op twee boards, elk met een NRF24L01: board A verzendt (keuze 5), board B ontvangt (keuze 4).
+// Kies eerst 4 op board B, daarna 5 op board A.
+// Meetbron: een DHT11 of DHT22 op D2 van board A. Board B heeft geen DHT nodig.
 //
 // Aansluiten (NRF24L01-module, 2 rijen van 4 pinnen, UNO R4):
 //   Bovenste rij:
 //     IRQ  blijft los,
 //     MOSI -> D11,
-//     CSN  -> D6 (DATA_LAYER_NRF24L01_SPI_1_CS_PIN),
+//     CSN  -> D6 (DATA_LAYER_RADIO_SPI_1_CS_PIN),
 //     VCC  -> 3,3V (condensator van 10 µF tot 100 µF tussen VCC en GND).
 //   Onderste rij:
 //     MISO -> D12,
 //     SCK  -> D13,
-//     CE   -> D5 (DATA_LAYER_NRF24L01_SPI_1_CE_PIN),
+//     CE   -> D5 (DATA_LAYER_RADIO_SPI_1_CE_PIN),
 //     GND  -> GND.
 //
 // Aansluiten (DHT11- of DHT22-module, UNO R4):
@@ -23,16 +24,16 @@
 //   GND  -> GND.
 //
 // Configuratie:
-//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_NRF24L01_SPI
-//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_NRF24L01_SPI_1_CS_PIN HardwareResourcePin::NP_D6
-//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_NRF24L01_SPI_1_CE_PIN HardwareResourcePin::NP_D5
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_RADIO_SPI
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_RADIO_SPI_1_CS_PIN HardwareResourcePin::NP_D6
+//   src/Configuratie/UserConfig.h:            #define DATA_LAYER_RADIO_SPI_1_CE_PIN HardwareResourcePin::NP_D5
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:  #define SENSOR_DHT11_AANTAL 1   (of SENSOR_DHT22_AANTAL 1, niet beide)
 // ============================================================================
 
 #include <GroeiAcademie.h>
 
-#if !((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  #error Voeg DATA_TYPE_NRF24L01_SPI toe aan DATA_LAYER_CONFIG voor deze test.
+#if !((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  #error Voeg DATA_TYPE_RADIO_SPI toe aan DATA_LAYER_CONFIG voor deze test.
 #endif
 #if SENSOR_DHT11_AANTAL + SENSOR_DHT22_AANTAL != 1
   #error Zet SENSOR_DHT11_AANTAL of SENSOR_DHT22_AANTAL in src/Configuratie/Sensoren/ConfigDHTxx.h op 1 (niet beide) voor deze test.
@@ -55,9 +56,10 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = Geheugen: data opslaan en lezen"));
-  GA_SERIAL.println(F("4 = Metingen verzenden"));
-  GA_SERIAL.println(F("5 = Afmelden"));
+  GA_SERIAL.println(F("3 = Data opslaan en lezen"));
+  GA_SERIAL.println(F("4 = Ontvangen"));
+  GA_SERIAL.println(F("5 = Verzenden"));
+  GA_SERIAL.println(F("6 = Afmelden"));
 }
 
 // Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
@@ -85,8 +87,93 @@ void ShowMeasurements() {
   }
 }
 
-// Keuze 4.
+// Een ontvangen record tonen. false = ongeldig record.
+bool ShowRecord(const uint8_t* record) {
+  uint8_t controle = 0;
+  for (uint8_t index = 0; index < 14; ++index) controle ^= record[index];
+
+  if (record[0] != 0x47 || record[1] != 0x42 || controle != record[14]) {
+    GA_SERIAL.println(F("Ongeldig record"));
+    return false;
+  }
+
+  const uint16_t component = static_cast<uint16_t>(record[2] | (record[3] << 8));
+  GA_SERIAL.print(F("Component 0x"));
+  GA_SERIAL.print(component, HEX);
+  GA_SERIAL.print(F(", channel "));
+  GA_SERIAL.print(record[8]);
+  GA_SERIAL.print(F(": "));
+
+  if (record[9] == 1) {
+    float waarde;
+    memcpy(&waarde, record + 10, 4);
+    GA_SERIAL.println(waarde);
+  } else if (record[9] == 2) {
+    uint32_t waarde;
+    memcpy(&waarde, record + 10, 4);
+    GA_SERIAL.println(waarde);
+  } else {
+    int32_t waarde;
+    memcpy(&waarde, record + 10, 4);
+    GA_SERIAL.println(waarde);
+  }
+
+  return true;
+}
+
+// Heeft de tester een toets ingedrukt? Het regeleinde van de Serial Monitor telt niet mee.
+bool StopRequested() {
+  while (GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+    if (choice != '\r' && choice != '\n') return true;
+  }
+
+  return false;
+}
+
+// Keuze 4: elk ontvangen record tonen, tot de tester een toets indrukt.
+void TestReceive() {
+  DataRADIOviaSPI* radio = Data->RADIOviaSPI[0];
+  radio->RF24::openReadingPipe(1, reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
+  radio->RF24::startListening();
+  GA_SERIAL.println(F("Ontvangen... Druk een toets om te stoppen."));
+
+  uint32_t receivedCount = 0;
+  bool gelukt = true;
+
+  while (!StopRequested()) {
+    if (radio->RF24::available()) {
+      uint8_t record[15];
+      radio->RF24::read(record, sizeof(record));
+      receivedCount++;
+
+      if (!ShowRecord(record)) gelukt = false;
+    }
+
+    yield();
+  }
+
+  // Terug naar verzenden, zoals na Activeren().
+  radio->RF24::stopListening();
+  radio->RF24::openWritingPipe(reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
+
+  GA_SERIAL.print(F("Ontvangen records: "));
+  GA_SERIAL.println(receivedCount);
+
+  if (receivedCount == 0) {
+    GA_SERIAL.println(F("RESULTAAT ontvangen: NIET GETEST, geen record ontvangen"));
+  } else {
+    ToonResultaat(F("RESULTAAT ontvangen"), gelukt);
+  }
+}
+
+// Keuze 5: 5 metingen verzenden.
 void TestStreaming() {
+  if (sensor == nullptr) {
+    GA_SERIAL.println(F("DHT: niet aangesloten"));
+    return;
+  }
+
   Data->StreamingStart();
   const bool started = Data->streamingActief;
   ToonResultaat(F("StreamingStart"), started);
@@ -101,8 +188,8 @@ void TestStreaming() {
   ToonResultaat(F("StreamingStop"), stopped);
 
   // VrijgevenRuntime(): na de stop is de radio weer vrij voor een andere node.
-  const bool reserved = Data->NRF24L01viaSPI[0]->ReserveerRuntime(Data);
-  const bool released = Data->NRF24L01viaSPI[0]->VrijgevenRuntime(Data);
+  const bool reserved = Data->RADIOviaSPI[0]->ReserveerRuntime(Data);
+  const bool released = Data->RADIOviaSPI[0]->VrijgevenRuntime(Data);
   ToonResultaat(F("ReserveerRuntime en VrijgevenRuntime"), reserved && released);
 
   ToonResultaat(F("RESULTAAT verzenden"), started && stopped && reserved && released);
@@ -110,6 +197,11 @@ void TestStreaming() {
 
 // Keuze 3: een meting via Data in het geheugen opslaan en teruglezen.
 void TestDataDirect() {
+  if (sensor == nullptr) {
+    GA_SERIAL.println(F("DHT: niet aangesloten"));
+    return;
+  }
+
 #if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
   if (Data == nullptr) {
     GA_SERIAL.println(F("Data: niet actief"));
@@ -147,7 +239,7 @@ void TestDataDirect() {
 
   gelukt = gelukt && !isnan(channel1);
 
-  ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+  ToonResultaat(F("RESULTAAT data opslaan en lezen"), gelukt);
 #else
   GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
 #endif
@@ -163,17 +255,19 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 5.
+// Keuze 6.
 void TestAfmelden() {
   bool gelukt = true;
 
-  const bool sensorSignedOff = sensor->afmelden();
-  ToonResultaat(F("Sensor afmelden"), sensorSignedOff);
-  gelukt = gelukt && sensorSignedOff;
+  if (sensor != nullptr) {
+    const bool sensorSignedOff = sensor->afmelden();
+    ToonResultaat(F("Sensor afmelden"), sensorSignedOff);
+    gelukt = gelukt && sensorSignedOff;
 
-  if (sensorSignedOff) {
-    // afmelden() heeft de sensor verwijderd.
-    sensor = nullptr;
+    if (sensorSignedOff) {
+      // afmelden() heeft de sensor verwijderd.
+      sensor = nullptr;
+    }
   }
 
   if (Data != nullptr) {
@@ -203,8 +297,8 @@ void setup() {
 
   GA_SERIAL.println(F("TEST: NRF24L01"));
 
-  if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_TYPE_NRF24L01_SPI);
-  const bool radioFound = Data != nullptr && Data->NRF24L01viaSPI[0] != nullptr;
+  if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_TYPE_RADIO_SPI);
+  const bool radioFound = Data != nullptr && Data->RADIOviaSPI[0] != nullptr;
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), radioFound);
 
   if (radioFound) {
@@ -212,7 +306,8 @@ void setup() {
     ToonResultaat(F("Sensor aanmelden/controleren/inpluggen/activeren"), sensor != nullptr);
   }
 
-  if (sensor != nullptr) {
+  // Zonder DHT kan het board nog altijd ontvangen.
+  if (radioFound) {
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));
@@ -220,15 +315,16 @@ void setup() {
 }
 
 void loop() {
-  if (Data != nullptr && sensor != nullptr && GA_SERIAL.available() > 0) {
+  if (Data != nullptr && GA_SERIAL.available() > 0) {
     const char choice = static_cast<char>(GA_SERIAL.read());
 
     switch (choice) {
       case '1': ShowHelp(); break;
       case '2': TestDiagnose(); break;
       case '3': TestDataDirect(); break;
-      case '4': TestStreaming(); break;
-      case '5': TestAfmelden(); break;
+      case '4': TestReceive(); break;
+      case '5': TestStreaming(); break;
+      case '6': TestAfmelden(); break;
       default: break;
     }
   }

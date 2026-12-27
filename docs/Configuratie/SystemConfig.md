@@ -133,17 +133,21 @@ De huidige Screen-code gebruikt lifecyclegebonden codes in de reeksen `CS001/101
 De vaste Data-keuzewaarden zijn vóór `UserConfig.h` beschikbaar:
 
 ```cpp
-#define DATA_TYPE_NONE          0x0001
-#define DATA_TYPE_DIRECT        0x0002
-#define DATA_TYPE_EEPROM_NATIVE 0x0004
-#define DATA_TYPE_EEPROM_I2C    0x0008
-#define DATA_TYPE_EEPROM_SPI    0x0010   // nog niet ondersteund in v2.0.0
-// 0x0020 vrij: FLASH via I2C
-#define DATA_TYPE_FLASH_SPI     0x0040
-#define DATA_TYPE_FRAM_I2C      0x0080
-#define DATA_TYPE_FRAM_SPI      0x0100   // nog niet ondersteund in v2.0.0
-// 0x0200 vrij: microSD via I2C
-#define DATA_TYPE_MICROSD_SPI   0x0400
+#define DATA_TYPE_NONE           0x0001
+#define DATA_TYPE_DIRECT         0x0002
+#define DATA_TYPE_BLUETOOTH_UART 0x0004
+#define DATA_TYPE_EEPROM_NATIVE  0x0008
+#define DATA_TYPE_EEPROM_I2C     0x0010
+#define DATA_TYPE_EEPROM_SPI     0x0020   // nog niet ondersteund in v2.0.0
+// 0x0040 vrij: FLASH via I2C
+#define DATA_TYPE_FLASH_SPI      0x0080
+#define DATA_TYPE_FRAM_I2C       0x0100
+#define DATA_TYPE_FRAM_SPI       0x0200   // nog niet ondersteund in v2.0.0
+// 0x0400 vrij: microSD via I2C
+#define DATA_TYPE_MICROSD_SPI    0x0800
+// 0x1000 vrij: RADIO native
+// 0x2000 vrij: RADIO via I2C
+#define DATA_TYPE_RADIO_SPI      0x4000
 ```
 
 `DATA_LAYER_CONFIG` bepaalt welke Data-types in deze build aanwezig zijn. Meerdere types worden gecombineerd met `|`. De standaardwaarde is `DATA_TYPE_NONE`. `DATA_TYPE_EEPROM_SPI` en `DATA_TYPE_FRAM_SPI` geven een `#error` zolang ze niet ondersteund zijn.

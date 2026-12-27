@@ -18,18 +18,19 @@
 // Per medium een vaste volgorde: NATIVE, I2C, SPI. Een combinatie die niet bestaat, krijgt geen naam: het nummer blijft vrij.
 #define DATA_TYPE_NONE                     0x0001
 #define DATA_TYPE_DIRECT                   0x0002
-#define DATA_TYPE_EEPROM_NATIVE            0x0004
-#define DATA_TYPE_EEPROM_I2C               0x0008
-#define DATA_TYPE_EEPROM_SPI               0x0010   // nog niet ondersteund in v2.0.0
-// 0x0020 vrij: FLASH via I2C bestaat niet als gangbare chip
-#define DATA_TYPE_FLASH_SPI                0x0040
-#define DATA_TYPE_FRAM_I2C                 0x0080
-#define DATA_TYPE_FRAM_SPI                 0x0100   // nog niet ondersteund in v2.0.0
-// 0x0200 vrij: microSD via I2C bestaat niet (de SD-specificatie kent geen I2C)
-#define DATA_TYPE_MICROSD_SPI              0x0400
-// 0x0800 vrij: NRF24L01 native bestaat niet
-// 0x1000 vrij: NRF24L01 via I2C bestaat niet
-#define DATA_TYPE_NRF24L01_SPI             0x2000   // radiomodule: elk record ook draadloos doorsturen
+#define DATA_TYPE_BLUETOOTH_UART           0x0004   // Bluetoothmodule: elk record ook draadloos doorsturen
+#define DATA_TYPE_EEPROM_NATIVE            0x0008
+#define DATA_TYPE_EEPROM_I2C               0x0010
+#define DATA_TYPE_EEPROM_SPI               0x0020   // nog niet ondersteund in v2.0.0
+// 0x0040 vrij: FLASH via I2C bestaat niet als gangbare chip
+#define DATA_TYPE_FLASH_SPI                0x0080
+#define DATA_TYPE_FRAM_I2C                 0x0100
+#define DATA_TYPE_FRAM_SPI                 0x0200   // nog niet ondersteund in v2.0.0
+// 0x0400 vrij: microSD via I2C bestaat niet (de SD-specificatie kent geen I2C)
+#define DATA_TYPE_MICROSD_SPI              0x0800
+// 0x1000 vrij: RADIO native bestaat niet
+// 0x2000 vrij: RADIO via I2C bestaat niet
+#define DATA_TYPE_RADIO_SPI                0x4000   // radiomodule: elk record ook draadloos doorsturen
 
 // GPIO: General Purpose Input/Output, programmeerbare pin op een computerchip of printplaat waarvan de functie via software kan worden ingesteld.
 #define GPIO0    0
@@ -414,7 +415,7 @@
 // Op de Nucleo maakt het sketch Serial1 zelf aan, want de STM32-core maakt standaard alleen Serial aan.
 // Dat gebeurt als Uart Serial1(...), en vraagt dus STM32duino 3.0.0 of nieuwer.
 #define GA_SENSOR_SERIAL Serial1
-// Het voorbeeld HC05 (Data) gebruikt dezelfde UART en dezelfde pinnen.
+// DATA_TYPE_BLUETOOTH_UART (Data) gebruikt dezelfde UART en dezelfde pinnen: niet samen met een sensor op deze poort.
 // GA_SENSOR_SERIAL_PIN_RX en GA_SENSOR_SERIAL_PIN_TX zijn per pin te overschrijven vanuit UserConfig.h.
 #if BOARD_VERSION == BOARD_ESP32_D1_UNO_R32 || BOARD_VERSION == BOARD_ESP32S3_DEV
   #ifndef GA_SENSOR_SERIAL_PIN_RX
@@ -1877,6 +1878,27 @@
 // ============================================================================
 
 // ============================================================================
+// DATA: BLUETOOTH
+// ============================================================================
+#ifndef DATA_LAYER_BLUETOOTH_UART_AANTAL
+  #if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+    #define DATA_LAYER_BLUETOOTH_UART_AANTAL 1
+  #else
+    #define DATA_LAYER_BLUETOOTH_UART_AANTAL 0
+  #endif
+#endif
+
+// ============================================================================
+// DEFAULT: BLUETOOTH #1
+// ============================================================================
+#if DATA_LAYER_BLUETOOTH_UART_AANTAL >= 1
+  #ifndef DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE
+    #define DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE 9600   // gelijk aan de instelling van de module
+  #endif
+#endif
+
+
+// ============================================================================
 // DATA: EEPROM NATIVE
 // ============================================================================
 // Ruimte in bytes die Data krijgt in de native EEPROM van het board. Ze begint na het blok van HX1838 (HX1838_EEPROM_NATIVE_SIZE).
@@ -2021,31 +2043,31 @@
 
 
 // ============================================================================
-// DATA: NRF24L01 (radiomodule)
+// DATA: RADIO
 // ============================================================================
-#ifndef DATA_LAYER_NRF24L01_SPI_AANTAL
-  #if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-    #define DATA_LAYER_NRF24L01_SPI_AANTAL 1
+#ifndef DATA_LAYER_RADIO_SPI_AANTAL
+  #if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+    #define DATA_LAYER_RADIO_SPI_AANTAL 1
   #else
-    #define DATA_LAYER_NRF24L01_SPI_AANTAL 0
+    #define DATA_LAYER_RADIO_SPI_AANTAL 0
   #endif
 #endif
 
 // ============================================================================
-// DEFAULT: NRF24L01 #1
+// DEFAULT: RADIO #1
 // ============================================================================
-#if DATA_LAYER_NRF24L01_SPI_AANTAL >= 1
-  #ifndef DATA_LAYER_NRF24L01_SPI_1_CS_PIN
-    #define DATA_LAYER_NRF24L01_SPI_1_CS_PIN HardwareResourcePin::NONE
+#if DATA_LAYER_RADIO_SPI_AANTAL >= 1
+  #ifndef DATA_LAYER_RADIO_SPI_1_CS_PIN
+    #define DATA_LAYER_RADIO_SPI_1_CS_PIN HardwareResourcePin::NONE
   #endif
-  #ifndef DATA_LAYER_NRF24L01_SPI_1_CE_PIN
-    #define DATA_LAYER_NRF24L01_SPI_1_CE_PIN HardwareResourcePin::NONE
+  #ifndef DATA_LAYER_RADIO_SPI_1_CE_PIN
+    #define DATA_LAYER_RADIO_SPI_1_CE_PIN HardwareResourcePin::NONE
   #endif
-  #ifndef DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL
-    #define DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL 76     // radiokanaal 0..125 (2400 MHz + kanaal)
+  #ifndef DATA_LAYER_RADIO_SPI_1_RF_CHANNEL
+    #define DATA_LAYER_RADIO_SPI_1_RF_CHANNEL 76     // radiokanaal 0..125 (2400 MHz + kanaal)
   #endif
-  #ifndef DATA_LAYER_NRF24L01_SPI_1_ADRES
-    #define DATA_LAYER_NRF24L01_SPI_1_ADRES "GROEI"     // precies 5 tekens; zender en ontvanger gebruiken hetzelfde adres
+  #ifndef DATA_LAYER_RADIO_SPI_1_ADRES
+    #define DATA_LAYER_RADIO_SPI_1_ADRES "GROEI"     // precies 5 tekens; zender en ontvanger gebruiken hetzelfde adres
   #endif
 #endif
 
@@ -2229,7 +2251,7 @@
   #error DATA_TYPE_EEPROM_SPI en DATA_TYPE_FRAM_SPI worden nog niet ondersteund in v2.0.0.
 #endif
 
-#if ((DATA_LAYER_CONFIG) & ~(DATA_TYPE_NONE | DATA_TYPE_DIRECT | DATA_TYPE_EEPROM_NATIVE | DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & ~(DATA_TYPE_NONE | DATA_TYPE_DIRECT | DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_EEPROM_NATIVE | DATA_TYPE_EEPROM_I2C | DATA_TYPE_FLASH_SPI | DATA_TYPE_FRAM_I2C | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
   #error DATA_LAYER_CONFIG bevat een onbekend datatype.
 #endif
 
@@ -2239,6 +2261,19 @@
 
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_NONE) && (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
   #error DATA_TYPE_NONE kan niet met een ander datatype worden gecombineerd.
+#endif
+
+
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART) && DATA_LAYER_BLUETOOTH_UART_AANTAL < 1
+  #error DATA_TYPE_BLUETOOTH_UART vereist DATA_LAYER_BLUETOOTH_UART_AANTAL >= 1.
+#endif
+
+#if !((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART) && DATA_LAYER_BLUETOOTH_UART_AANTAL > 0
+  #error DATA_LAYER_BLUETOOTH_UART_AANTAL > 0 vereist DATA_TYPE_BLUETOOTH_UART in DATA_LAYER_CONFIG.
+#endif
+
+#if DATA_LAYER_BLUETOOTH_UART_AANTAL > 1
+  #error DATA_LAYER_BLUETOOTH_UART_AANTAL ondersteunt momenteel maximaal 1 instantie.
 #endif
 
 
@@ -2306,20 +2341,20 @@
 #endif
 
 
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI) && DATA_LAYER_NRF24L01_SPI_AANTAL < 1
-  #error DATA_TYPE_NRF24L01_SPI vereist DATA_LAYER_NRF24L01_SPI_AANTAL >= 1.
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI) && DATA_LAYER_RADIO_SPI_AANTAL < 1
+  #error DATA_TYPE_RADIO_SPI vereist DATA_LAYER_RADIO_SPI_AANTAL >= 1.
 #endif
 
-#if !((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI) && DATA_LAYER_NRF24L01_SPI_AANTAL > 0
-  #error DATA_LAYER_NRF24L01_SPI_AANTAL > 0 vereist DATA_TYPE_NRF24L01_SPI in DATA_LAYER_CONFIG.
+#if !((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI) && DATA_LAYER_RADIO_SPI_AANTAL > 0
+  #error DATA_LAYER_RADIO_SPI_AANTAL > 0 vereist DATA_TYPE_RADIO_SPI in DATA_LAYER_CONFIG.
 #endif
 
-#if DATA_LAYER_NRF24L01_SPI_AANTAL > 1
-  #error DATA_LAYER_NRF24L01_SPI_AANTAL ondersteunt momenteel maximaal 1 instantie.
+#if DATA_LAYER_RADIO_SPI_AANTAL > 1
+  #error DATA_LAYER_RADIO_SPI_AANTAL ondersteunt momenteel maximaal 1 instantie.
 #endif
 
-#if DATA_LAYER_NRF24L01_SPI_AANTAL >= 1 && (DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL < 0 || DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL > 125)
-  #error DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL moet tussen 0 en 125 liggen.
+#if DATA_LAYER_RADIO_SPI_AANTAL >= 1 && (DATA_LAYER_RADIO_SPI_1_RF_CHANNEL < 0 || DATA_LAYER_RADIO_SPI_1_RF_CHANNEL > 125)
+  #error DATA_LAYER_RADIO_SPI_1_RF_CHANNEL moet tussen 0 en 125 liggen.
 #endif
 
 

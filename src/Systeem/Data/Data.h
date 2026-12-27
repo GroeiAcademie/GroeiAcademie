@@ -11,6 +11,10 @@ struct Data;
 #if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE || REDIRECT_SERIAL == REDIRECT_SERIAL_TO_MICROSD
 
 // Eén bestand per medium, met alle aansluitingen van dat medium.
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  #include "BLUETOOTH.h"
+#endif
+
 #if ((DATA_LAYER_CONFIG) & (DATA_TYPE_EEPROM_NATIVE | DATA_TYPE_EEPROM_I2C))
   #include "EEPROM.h"
 #endif
@@ -27,8 +31,8 @@ struct Data;
   #include "microSD.h"
 #endif
 
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  #include "NRF24L01.h"
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  #include "RADIO.h"
 #endif
 
 // Eén per channel; het geheugen van de QueueOrStack geeft de sensor op.
@@ -86,7 +90,7 @@ struct Data : GedeeldeBusNode {
   void DiscardBufferFLASH(uint8_t teller);    // de wachtende records van één FLASH-plaats weggooien, als de chip verdwijnt
 #endif
   // Getypeerd record met sensor- en kanaalidentiteit.
-#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
   void StreamingWrite(const Sensor& sensor, uint8_t numberChannel, const SensorQueueOrStack& channel);
 #endif
   bool StreamingRead(const Sensor& sensor, uint8_t numberChannel, SensorQueueOrStack& channel);
@@ -110,6 +114,9 @@ struct Data : GedeeldeBusNode {
 #endif
 
   // Per medium de lijst van zijn chips (N7). nullptr = niet aangemaakt of afgemeld; de chip wist zijn plaats zelf in zijn destructor (N3 b).
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  struct DataBLUETOOTHviaUART* BLUETOOTHviaUART[DATA_LAYER_BLUETOOTH_UART_AANTAL] = {};
+#endif
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_EEPROM_NATIVE) && BOARD_VERSION != BOARD_UNO_Q
   struct DataEEPROMviaNative* EEPROMviaNative = nullptr;
 #endif
@@ -130,8 +137,8 @@ struct Data : GedeeldeBusNode {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI) || REDIRECT_SERIAL == REDIRECT_SERIAL_TO_MICROSD
   struct DataMICROSDviaSPI* MICROSDviaSPI[DATA_LAYER_MICROSD_SPI_AANTAL] = {};
 #endif
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  struct DataNRF24L01viaSPI* NRF24L01viaSPI[DATA_LAYER_NRF24L01_SPI_AANTAL] = {};
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  struct DataRADIOviaSPI* RADIOviaSPI[DATA_LAYER_RADIO_SPI_AANTAL] = {};
 #endif
 };
 

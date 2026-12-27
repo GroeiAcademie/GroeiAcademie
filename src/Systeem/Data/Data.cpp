@@ -125,6 +125,19 @@ bool Data::aanmelden() {
   }
 #endif
 
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (this->typesActief & DATA_TYPE_BLUETOOTH_UART) {
+    #if DATA_LAYER_BLUETOOTH_UART_AANTAL >= 1
+      {
+        struct DataBLUETOOTHviaUART* kanaal = new struct DataBLUETOOTHviaUART(this, GA_SENSOR_SERIAL_PIN_TX, GA_SENSOR_SERIAL_PIN_RX, HardwareResourceToegang::GEDEELD);
+        kanaal->componentCreated = true;
+        if (kanaal->aanmelden()) BLUETOOTHviaUART[0] = kanaal;
+        else delete kanaal;
+      }
+    #endif
+  }
+#endif
+
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_EEPROM_NATIVE) && BOARD_VERSION != BOARD_UNO_Q
   if (this->typesActief & DATA_TYPE_EEPROM_NATIVE) {
     struct DataEEPROMviaNative* kanaal = new struct DataEEPROMviaNative(this);
@@ -256,13 +269,13 @@ bool Data::aanmelden() {
   }
 #endif
 
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  if (this->typesActief & DATA_TYPE_NRF24L01_SPI) {
-    #if DATA_LAYER_NRF24L01_SPI_AANTAL >= 1
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (this->typesActief & DATA_TYPE_RADIO_SPI) {
+    #if DATA_LAYER_RADIO_SPI_AANTAL >= 1
       {
-        struct DataNRF24L01viaSPI* kanaal = new struct DataNRF24L01viaSPI(this, static_cast<HardwareResourcePin>(DATA_LAYER_NRF24L01_SPI_1_CS_PIN), static_cast<HardwareResourcePin>(DATA_LAYER_NRF24L01_SPI_1_CE_PIN), HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, HardwareResourceToegang::GEDEELD);
+        struct DataRADIOviaSPI* kanaal = new struct DataRADIOviaSPI(this, static_cast<HardwareResourcePin>(DATA_LAYER_RADIO_SPI_1_CS_PIN), static_cast<HardwareResourcePin>(DATA_LAYER_RADIO_SPI_1_CE_PIN), HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, HardwareResourceToegang::GEDEELD);
         kanaal->componentCreated = true;
-        if (kanaal->aanmelden()) NRF24L01viaSPI[0] = kanaal;
+        if (kanaal->aanmelden()) RADIOviaSPI[0] = kanaal;
         else delete kanaal;
       }
     #endif
@@ -553,7 +566,7 @@ void Sensor::WriteQueueOrStack(uint8_t numberChannel, int value) {
   if (::Data == nullptr || QueueOrStack == nullptr || numberChannel == 0 || numberChannel > numberOfChannels) return;
   SensorQueueOrStack& channel = QueueOrStack[numberChannel - 1];
   ::Data->WriteQueueOrStack(channel, value);
-#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
   ::Data->StreamingWrite(*this, numberChannel, channel);
 #endif
 }
@@ -562,7 +575,7 @@ void Sensor::WriteQueueOrStack(uint8_t numberChannel, float value) {
   if (::Data == nullptr || QueueOrStack == nullptr || numberChannel == 0 || numberChannel > numberOfChannels) return;
   SensorQueueOrStack& channel = QueueOrStack[numberChannel - 1];
   ::Data->WriteQueueOrStack(channel, value);
-#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
   ::Data->StreamingWrite(*this, numberChannel, channel);
 #endif
 }
@@ -571,7 +584,7 @@ void Sensor::WriteQueueOrStack(uint8_t numberChannel, uint32_t value) {
   if (::Data == nullptr || QueueOrStack == nullptr || numberChannel == 0 || numberChannel > numberOfChannels) return;
   SensorQueueOrStack& channel = QueueOrStack[numberChannel - 1];
   ::Data->WriteQueueOrStack(channel, value);
-#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
   ::Data->StreamingWrite(*this, numberChannel, channel);
 #endif
 }
@@ -731,6 +744,14 @@ void Data::StreamingStart() {
     return;
   }
   bool flashGereserveerd = false;
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (this->typesActief & DATA_TYPE_BLUETOOTH_UART) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
+      struct DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+      if (kanaal != nullptr && kanaal->actief && kanaal->ReserveerRuntime(this)) flashGereserveerd = true;   // Bluetooth telt als streamingmedium
+    }
+  }
+#endif
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   streamingWriteFailed = false;   // alleen een nieuwe streaming begint zonder fout
   if (this->typesActief & DATA_TYPE_FLASH_SPI) {
@@ -739,10 +760,10 @@ void Data::StreamingStart() {
     }
   }
 #endif
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  if (this->typesActief & DATA_TYPE_NRF24L01_SPI) {
-    for (uint8_t teller = 0; teller < DATA_LAYER_NRF24L01_SPI_AANTAL; teller++) {
-      struct DataNRF24L01viaSPI* kanaal = NRF24L01viaSPI[teller];
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (this->typesActief & DATA_TYPE_RADIO_SPI) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
+      struct DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
       if (kanaal != nullptr && kanaal->actief && kanaal->ReserveerRuntime(this)) flashGereserveerd = true;   // de radio telt als streamingmedium
     }
   }
@@ -757,7 +778,7 @@ void Data::StreamingStart() {
 // kanaal, valueType, 4 waardebytes, XOR. Oud GA-formaat blijft in SENSOR.DAT
 // herkenbaar zodat het overslaan van eerdere records geen uitlijning verbreekt.
 // Bestaande FsrRfp-logbestanden blijven ongemoeid.
-#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_NRF24L01_SPI))
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI | DATA_TYPE_RADIO_SPI))
 void Data::StreamingWrite(const Sensor& sensor, uint8_t numberChannel, const SensorQueueOrStack& channel) {
   if ((!streamingActief && !recordingActief) || numberChannel == 0 || channel.valueType > 2) return;
   const uint32_t id = sensor.vasteRouteIdentiteit;   // één keer berekend in Sensor::activeren()
@@ -777,6 +798,16 @@ void Data::StreamingWrite(const Sensor& sensor, uint8_t numberChannel, const Sen
     memcpy(record + 10, &channel.lastValueUInt32, 4);
   }
   for (uint8_t index = 0; index < 14; ++index) record[14] ^= record[index];
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (streamingActief && (typesActief & DATA_TYPE_BLUETOOTH_UART)) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; ++teller) {
+      DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+      if (kanaal == nullptr || !kanaal->actief || !kanaal->IsRuntimeEigenaar(this)) continue;
+      // Hetzelfde GB-record als in FLASH en SENSOR.DAT.
+      kanaal->poort->write(record, sizeof(record));
+    }
+  }
+#endif
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   if (streamingActief && (typesActief & DATA_TYPE_FLASH_SPI)) {
     for (uint8_t teller = 0; teller < DATA_LAYER_FLASH_SPI_AANTAL; ++teller) {
@@ -832,10 +863,10 @@ void Data::StreamingWrite(const Sensor& sensor, uint8_t numberChannel, const Sen
     }
   }
 #endif
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  if (streamingActief && (typesActief & DATA_TYPE_NRF24L01_SPI)) {
-    for (uint8_t teller = 0; teller < DATA_LAYER_NRF24L01_SPI_AANTAL; ++teller) {
-      DataNRF24L01viaSPI* kanaal = NRF24L01viaSPI[teller];
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (streamingActief && (typesActief & DATA_TYPE_RADIO_SPI)) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; ++teller) {
+      DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
       if (kanaal == nullptr || !kanaal->actief || !kanaal->IsRuntimeEigenaar(this)) continue;
       // Hetzelfde GB-record als in FLASH en SENSOR.DAT; zonder auto-ack wacht dit niet op een ontvanger.
       kanaal->RF24::write(record, sizeof(record));
@@ -938,6 +969,12 @@ bool Data::StreamingRead(const Sensor& sensor, uint8_t numberChannel, SensorQueu
 }
 
 void Data::StreamingStop() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
+    DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+    if (kanaal != nullptr) kanaal->VrijgevenRuntime(this);
+  }
+#endif
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
   for (uint8_t teller = 0; teller < DATA_LAYER_FLASH_SPI_AANTAL; teller++) {
     // Een gestarte chip die intussen uitviel, verdween of zijn eigendom verloor: de streaming is niet volledig.
@@ -951,9 +988,9 @@ void Data::StreamingStop() {
     kanaal->VrijgevenRuntime(this);
   }
 #endif
-#if ((DATA_LAYER_CONFIG) & DATA_TYPE_NRF24L01_SPI)
-  for (uint8_t teller = 0; teller < DATA_LAYER_NRF24L01_SPI_AANTAL; teller++) {
-    DataNRF24L01viaSPI* kanaal = NRF24L01viaSPI[teller];
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
+    DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
     if (kanaal != nullptr) kanaal->VrijgevenRuntime(this);
   }
 #endif

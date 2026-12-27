@@ -147,12 +147,13 @@ uint8_t MetingSensorTijdensRuntimeVerwerken(ToestandTijdensRuntime& toestand, bo
   /*                                */ \
   /* DATA ------------------------- */ \
   X(GC_DATA,                      0x14) /* GedeeldeBusComponent::GC_DATA */ \
-  X(DATA_DIRECT,                  0x15) /* GedeeldeBusComponent::DATA_DIRECT */ \
-  X(DATA_EEPROM,                  0x16) /* GedeeldeBusComponent::DATA_EEPROM */ \
-  X(DATA_FLASH,                   0x17) /* GedeeldeBusComponent::DATA_FLASH */ \
-  X(DATA_FRAM,                    0x18) /* GedeeldeBusComponent::DATA_FRAM */ \
-  X(DATA_MICROSD,                 0x19) /* GedeeldeBusComponent::DATA_MICROSD */ \
-  X(DATA_NRF24L01,                0x1A) /* GedeeldeBusComponent::DATA_NRF24L01 */ \
+  X(DATA_DIRECT,                   0x15) /* GedeeldeBusComponent::DATA_DIRECT */ \
+  X(DATA_BLUETOOTH,                0x16) /* GedeeldeBusComponent::DATA_BLUETOOTH */ \
+  X(DATA_EEPROM,                   0x17) /* GedeeldeBusComponent::DATA_EEPROM */ \
+  X(DATA_FLASH,                    0x18) /* GedeeldeBusComponent::DATA_FLASH */ \
+  X(DATA_FRAM,                     0x19) /* GedeeldeBusComponent::DATA_FRAM */ \
+  X(DATA_MICROSD,                  0x1A) /* GedeeldeBusComponent::DATA_MICROSD */ \
+  X(DATA_RADIO,                    0x1B) /* GedeeldeBusComponent::DATA_RADIO */ \
   /*                                */ \
   /* EXTENDER --------------------- */ \
   X(GC_EXTENDER,                  0x20) /* GedeeldeBusComponent::GC_EXTENDER */ \

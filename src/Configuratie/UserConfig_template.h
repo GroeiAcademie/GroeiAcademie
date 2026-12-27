@@ -97,12 +97,13 @@
 // Mogelijke waarden (gebruik altijd de naam, nooit het getal):
 // DATA_TYPE_NONE          geen Data-class
 // DATA_TYPE_DIRECT        direct via Data-class (laatste waarde en QueueOrStack per channel)
+// DATA_TYPE_BLUETOOTH_UART Bluetoothmodule via UART (records draadloos doorsturen)
 // DATA_TYPE_EEPROM_NATIVE de native EEPROM van het board (niet op de UNO Q)
 // DATA_TYPE_EEPROM_I2C    EEPROM-chip via I2C
 // DATA_TYPE_FLASH_SPI     FLASH-chip via SPI
 // DATA_TYPE_FRAM_I2C      FRAM-chip via I2C
 // DATA_TYPE_MICROSD_SPI   microSD-kaart via SPI
-// DATA_TYPE_NRF24L01_SPI  NRF24L01-radiomodule via SPI (records draadloos doorsturen)
+// DATA_TYPE_RADIO_SPI     radiomodule via SPI (records draadloos doorsturen)
 // DATA_TYPE_EEPROM_SPI en DATA_TYPE_FRAM_SPI bestaan, maar worden nog niet ondersteund in v2.0.0.
 // Combineer meerdere datatypes met |.
 //
@@ -599,6 +600,22 @@
 // ============================================================================
 
 // ============================================================================
+// DATA: BLUETOOTH
+// ============================================================================
+// Elk record dat naar Data gaat, wordt ook draadloos verstuurd.
+// De module zit op GA_SENSOR_SERIAL_PIN_RX en GA_SENSOR_SERIAL_PIN_TX.
+#ifndef DATA_LAYER_BLUETOOTH_UART_AANTAL
+// #define DATA_LAYER_BLUETOOTH_UART_AANTAL 0  // standaard waarde: 1 wanneer DATA_TYPE_BLUETOOTH_UART actief is, anders 0; maximaal 1
+#endif
+
+// ============================================================================
+// DEFAULT: BLUETOOTH #1
+// ============================================================================
+#ifndef DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE
+// #define DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE 9600  // standaard waarde: 9600; gelijk aan de instelling van de module
+#endif
+
+// ============================================================================
 // DATA: EEPROM NATIVE
 // ============================================================================
 #ifndef DATA_LAYER_EEPROM_NATIVE_SIZE
@@ -728,21 +745,21 @@
 // #define DATA_LAYER_MICROSD_SPI_1_CS_PIN ExtenderPCF8574::ExtenderPins::EP_P0             // CS-pin op die Extender
 #endif
 
-// NRF24L01 (radiomodule): elk record dat naar Data gaat, wordt ook draadloos verstuurd. CS kan niet via een Extender.
-#ifndef DATA_LAYER_NRF24L01_SPI_AANTAL
-// #define DATA_LAYER_NRF24L01_SPI_AANTAL 0  // standaard waarde: 1 wanneer DATA_TYPE_NRF24L01_SPI actief is, anders 0; maximaal 1
+// RADIO: elk record dat naar Data gaat, wordt ook draadloos verstuurd. CS kan niet via een Extender.
+#ifndef DATA_LAYER_RADIO_SPI_AANTAL
+// #define DATA_LAYER_RADIO_SPI_AANTAL 0  // standaard waarde: 1 wanneer DATA_TYPE_RADIO_SPI actief is, anders 0; maximaal 1
 #endif
-#ifndef DATA_LAYER_NRF24L01_SPI_1_CS_PIN
-// #define DATA_LAYER_NRF24L01_SPI_1_CS_PIN HardwareResourcePin::NONE  // standaard waarde: HardwareResourcePin::NONE  // EXCLUSIEF (CSN)
+#ifndef DATA_LAYER_RADIO_SPI_1_CS_PIN
+// #define DATA_LAYER_RADIO_SPI_1_CS_PIN HardwareResourcePin::NONE  // standaard waarde: HardwareResourcePin::NONE  // EXCLUSIEF (CSN)
 #endif
-#ifndef DATA_LAYER_NRF24L01_SPI_1_CE_PIN
-// #define DATA_LAYER_NRF24L01_SPI_1_CE_PIN HardwareResourcePin::NONE  // standaard waarde: HardwareResourcePin::NONE  // EXCLUSIEF (Chip Enable)
+#ifndef DATA_LAYER_RADIO_SPI_1_CE_PIN
+// #define DATA_LAYER_RADIO_SPI_1_CE_PIN HardwareResourcePin::NONE  // standaard waarde: HardwareResourcePin::NONE  // EXCLUSIEF (Chip Enable)
 #endif
-#ifndef DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL
-// #define DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL 76  // standaard waarde: 76; radiokanaal 0 t/m 125
+#ifndef DATA_LAYER_RADIO_SPI_1_RF_CHANNEL
+// #define DATA_LAYER_RADIO_SPI_1_RF_CHANNEL 76  // standaard waarde: 76; radiokanaal 0 t/m 125
 #endif
-#ifndef DATA_LAYER_NRF24L01_SPI_1_ADRES
-// #define DATA_LAYER_NRF24L01_SPI_1_ADRES "GROEI"  // standaard waarde: "GROEI"; precies 5 tekens, gelijk aan de ontvanger
+#ifndef DATA_LAYER_RADIO_SPI_1_ADRES
+// #define DATA_LAYER_RADIO_SPI_1_ADRES "GROEI"  // standaard waarde: "GROEI"; precies 5 tekens, gelijk aan de ontvanger
 #endif
 
 

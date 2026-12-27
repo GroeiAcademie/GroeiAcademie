@@ -15,15 +15,16 @@ DATA_TYPE_NONE
 Native
 └─ Data
    ├─ DIRECT
-   ├─ EEPROM   : NATIVE
-   ├─ EEPROM   : I2C
-   ├─ FLASH    : SPI
-   ├─ FRAM     : I2C
-   ├─ microSD  : SPI
-   └─ NRF24L01 : SPI
+   ├─ BLUETOOTH : UART
+   ├─ EEPROM    : NATIVE
+   ├─ EEPROM    : I2C
+   ├─ FLASH     : SPI
+   ├─ FRAM      : I2C
+   ├─ microSD   : SPI
+   └─ RADIO     : SPI
 ```
 
-Per medium is er één bestand met alle aansluitingen van dat medium: `EEPROM.h/.cpp`, `FLASH.h/.cpp`, `FRAM.h/.cpp`, `microSD.h/.cpp` en `NRF24L01.h/.cpp`. `RedirectSerial.h/.cpp` bevat de optionele omleiding van `GA_SERIAL` naar microSD.
+Per medium is er één bestand met alle aansluitingen van dat medium: `BLUETOOTH.h/.cpp`, `EEPROM.h/.cpp`, `FLASH.h/.cpp`, `FRAM.h/.cpp`, `microSD.h/.cpp` en `RADIO.h/.cpp`. `RedirectSerial.h/.cpp` bevat de optionele omleiding van `GA_SERIAL` naar microSD.
 
 `DIRECT` is geen opslagmedium, maar wel een kind van Data (`struct DataDIRECT`, component `DATA_DIRECT`, zonder claims). `DIRECT` gebruikt de Data-class voor real-time doorgeven. Elk channel van een sensor bewaart zijn eigen laatst gemeten waarde (`lastValue`). Met een QueueOrStack-grootte groter dan `0` bewaart Data daarnaast waarden in RAM per sensor-channel (FIFO: oudste eerst, of LIFO: nieuwste eerst; de sensor kiest per channel). Dit werkt ook wanneer andere Data-types dan DIRECT zijn geselecteerd.
 
@@ -40,20 +41,21 @@ Per medium is er één bestand met alle aansluitingen van dat medium: `EEPROM.h/
 Eén bit staat voor een medium samen met zijn aansluiting. Gebruik altijd de naam, nooit het getal. De huidige typewaarden zijn:
 
 ```cpp
-#define DATA_TYPE_NONE          0x0001
-#define DATA_TYPE_DIRECT        0x0002
-#define DATA_TYPE_EEPROM_NATIVE 0x0004
-#define DATA_TYPE_EEPROM_I2C    0x0008
-#define DATA_TYPE_EEPROM_SPI    0x0010   // nog niet ondersteund in v2.0.0
-// 0x0020 vrij: FLASH via I2C
-#define DATA_TYPE_FLASH_SPI     0x0040
-#define DATA_TYPE_FRAM_I2C      0x0080
-#define DATA_TYPE_FRAM_SPI      0x0100   // nog niet ondersteund in v2.0.0
-// 0x0200 vrij: microSD via I2C
-#define DATA_TYPE_MICROSD_SPI   0x0400
-// 0x0800 vrij: NRF24L01 native
-// 0x1000 vrij: NRF24L01 via I2C
-#define DATA_TYPE_NRF24L01_SPI  0x2000
+#define DATA_TYPE_NONE           0x0001
+#define DATA_TYPE_DIRECT         0x0002
+#define DATA_TYPE_BLUETOOTH_UART 0x0004
+#define DATA_TYPE_EEPROM_NATIVE  0x0008
+#define DATA_TYPE_EEPROM_I2C     0x0010
+#define DATA_TYPE_EEPROM_SPI     0x0020   // nog niet ondersteund in v2.0.0
+// 0x0040 vrij: FLASH via I2C
+#define DATA_TYPE_FLASH_SPI      0x0080
+#define DATA_TYPE_FRAM_I2C       0x0100
+#define DATA_TYPE_FRAM_SPI       0x0200   // nog niet ondersteund in v2.0.0
+// 0x0400 vrij: microSD via I2C
+#define DATA_TYPE_MICROSD_SPI    0x0800
+// 0x1000 vrij: RADIO native
+// 0x2000 vrij: RADIO via I2C
+#define DATA_TYPE_RADIO_SPI      0x4000
 ```
 
 `DATA_TYPE_NONE` kan niet met een ander Data-type worden gecombineerd. `DATA_TYPE_EEPROM_SPI` en `DATA_TYPE_FRAM_SPI` geven een compileerfout zolang ze niet ondersteund zijn. `typesActief` in Data is daarom 16 bits.
@@ -98,6 +100,20 @@ De QueueOrStack-grootte en de keuze FIFO of LIFO horen bij de sensor. Voor ander
 Test op `ReadQueueOrStackStatus(...) >= 0` om te weten of er een waarde klaar is: `1` betekent dat de QueueOrStack vol is en dat de volgende `WriteQueueOrStack(...)` de oudste waarde overschrijft.
 
 Niet als afzonderlijke QueueOrStack-bewerking voorzien: een waarde lezen zonder ze weg te nemen (peek), de QueueOrStack expliciet leegmaken en RAM-inhoud behouden na stroomuitval. `int`, `float` en `uint32_t` zijn wél ondersteund; gebruik voor de laatste twee `ReadQueueOrStackFloat()` en `ReadQueueOrStackUInt32()`. Een lege QueueOrStack geeft via de passende typefunctie de laatst bewaarde waarde terug. `ReadQueueOrStackValue()` is de `int`-interface; bij `float` en `uint32_t` geeft die een geconverteerde laatste waarde terug, zonder de getypeerde buffer leeg te maken.
+
+## BLUETOOTH
+
+Compatibel met de module HC-05. De HC-05 is een Bluetoothmodule via UART (struct `DataBLUETOOTHviaUART`). Net als RADIO is hij een streamingmedium: na `StreamingStart()` wordt elk GB-record van 15 bytes ook draadloos verstuurd. Een tweede Arduino met een gekoppelde HC-05 ontvangt de records (voorbeeld `HC05`, dezelfde sketch op beide boards).
+
+```cpp
+#define DATA_LAYER_CONFIG DATA_TYPE_BLUETOOTH_UART
+DATA_LAYER_BLUETOOTH_UART_AANTAL        // 0 of 1
+DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE    // standaard 9600, gelijk aan de instelling van de module
+```
+
+- De module zit op `GA_SENSOR_SERIAL`, met de pinnen `GA_SENSOR_SERIAL_PIN_RX` en `GA_SENSOR_SERIAL_PIN_TX`. Ze staat in `Data->BLUETOOTHviaUART[]`. Een sensor op dezelfde pinnen wordt geweigerd.
+- `Activeren()` start de seriële poort. De HC-05 geeft geen antwoord, dus een ontbrekende module wordt niet gemeld.
+- Geen ontvangstbevestiging in het FrameWork.
 
 ## EEPROM
 
@@ -234,29 +250,25 @@ Met een DS3231-klok (`SENSOR_DS3231_AANTAL 1`) krijgen `SENSOR.DAT` en elk ander
 
 Records bewaren de componentcode van de sensor. Opnames met andere componentcodes dan de huidige zijn niet terug te lezen.
 
-## NRF24L01
+## RADIO
 
-De NRF24L01 is een radiomodule (2,4 GHz) via SPI (struct `DataNRF24L01viaSPI`, erft van `RF24`). Hij is een streamingmedium: na `StreamingStart()` wordt elk GB-record dat naar FLASH of `SENSOR.DAT` gaat, ook als één pakket van 15 bytes draadloos verstuurd. Een tweede Arduino ontvangt de records (voorbeeld `NRF24L01_Ontvanger`).
+Compatibel met de module NRF24L01. De NRF24L01 is een radiomodule (2,4 GHz) via SPI (struct `DataRADIOviaSPI`, erft van `RF24`). Hij is een streamingmedium: na `StreamingStart()` wordt elk GB-record dat naar FLASH of `SENSOR.DAT` gaat, ook als één pakket van 15 bytes draadloos verstuurd. Een tweede Arduino ontvangt de records (voorbeeld `NRF24L01`, dezelfde sketch op beide boards).
 
 ```cpp
-#define DATA_LAYER_CONFIG DATA_TYPE_NRF24L01_SPI
-DATA_LAYER_NRF24L01_SPI_AANTAL          // 0 of 1
-DATA_LAYER_NRF24L01_SPI_1_CS_PIN        // CSN: selecteert de module
-DATA_LAYER_NRF24L01_SPI_1_CE_PIN        // CE: zet zenden en ontvangen aan of uit
-DATA_LAYER_NRF24L01_SPI_1_RF_CHANNEL    // radiokanaal 0..125 (standaard 76)
-DATA_LAYER_NRF24L01_SPI_1_ADRES         // precies 5 tekens (standaard "GROEI")
+#define DATA_LAYER_CONFIG DATA_TYPE_RADIO_SPI
+DATA_LAYER_RADIO_SPI_AANTAL          // 0 of 1
+DATA_LAYER_RADIO_SPI_1_CS_PIN        // CSN: selecteert de module
+DATA_LAYER_RADIO_SPI_1_CE_PIN        // CE: zet zenden en ontvangen aan of uit
+DATA_LAYER_RADIO_SPI_1_RF_CHANNEL    // radiokanaal 0..125 (standaard 76)
+DATA_LAYER_RADIO_SPI_1_ADRES         // precies 5 tekens (standaard "GROEI")
 ```
 
-- SCK, MISO en MOSI komen uit de boardconfiguratie. De module staat in `Data->NRF24L01viaSPI[]`.
+- SCK, MISO en MOSI komen uit de boardconfiguratie. De module staat in `Data->RADIOviaSPI[]`.
 - CS kan niet via een Extender: de RF24-library schakelt CSN en CE zelf.
 - Best-effort: geen ontvangstbevestiging (auto-ack uit) en dus **geen ontvangstgarantie**. Een meting wacht nooit op een ontvanger; een verloren pakket wordt niet opnieuw verstuurd en de zender merkt het niet. De terugkeerwaarde van `RF24::write()` wordt niet gebruikt.
 - `RF24::write()` wacht tot het pakket verzonden is (berekend: minder dan 1 ms voor 15 bytes, niet gemeten). De hardwaretest meet de gemiddelde en de maximale duur bij langdurige belasting.
 - Voeding 3,3 V met een condensator van 10 µF tot 100 µF over de voeding: de module trekt korte stroompieken.
 - Externe library: `RF24`.
-
-## HC-05
-
-De HC-05 (Bluetooth) gebruikt een seriële UART en heeft geen eigen Data-klasse. Het voorbeeld `examples/Systeem/Data/HC05/` gebruikt `GA_SENSOR_SERIAL` met de hieronder vermelde boardpinnen. Ook een geschikte UART-Extender biedt de benodigde seriële interface via `GetExtenderStream()` en `StartExtenderUART()`; het meegeleverde HC-05-voorbeeld demonstreert de native UART-route.
 
 ## RAM-QueueOrStack
 
@@ -288,7 +300,7 @@ Bij `DATA_TYPE_NONE` is er geen Data-class in de sensorroute en blijft de direct
 
 ## Recordformaat en getypeerde waarden
 
-`StreamingWrite()` schrijft hetzelfde **GB-record van 15 bytes** naar FLASH, `SENSOR.DAT` op microSD en (indien geconfigureerd) de NRF24L01: twee magic bytes `GB`, twee bytes componentcode, vier bytes vaste route-identiteit, één kanaalnummer, één waardetype (`0=int32`, `1=float32`, `2=uint32`), vier waardebytes en één XOR-controlebyte. Het record heeft geen tijdstempel. `RecordRead()` kan oudere GA-records van 12 bytes herkennen en overslaan, maar gebruikt hun tijdelijke runtime-ID niet als geldige identificatie voor de actuele sensor.
+`StreamingWrite()` schrijft hetzelfde **GB-record van 15 bytes** naar FLASH, `SENSOR.DAT` op microSD en (indien geconfigureerd) BLUETOOTH en RADIO: twee magic bytes `GB`, twee bytes componentcode, vier bytes vaste route-identiteit, één kanaalnummer, één waardetype (`0=int32`, `1=float32`, `2=uint32`), vier waardebytes en één XOR-controlebyte. Het record heeft geen tijdstempel. `RecordRead()` kan oudere GA-records van 12 bytes herkennen en overslaan, maar gebruikt hun tijdelijke runtime-ID niet als geldige identificatie voor de actuele sensor.
 
 Een sensor bewaart de actuele waarden getypeerd. `ReadQueueOrStackFloat()` en `ReadQueueOrStackUInt32()` lezen de bijbehorende QueueOrStack. Voor opgeslagen waarden zijn er getypeerde sensoroverloads `StreamingRead(uint8_t numberChannel, float& value)` en `StreamingRead(uint8_t numberChannel, uint32_t& value)`, en dezelfde twee vormen van `RecordRead()`. Deze geven `true` wanneer een geldig record van het gevraagde type gevonden is. De bestaande `int`-vorm retourneert de gevonden integerwaarde of de laatste integerwaarde van het channel als er geen match is; voor een niet-integer-type geeft die vorm geen getypeerde waarde terug.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27: RADIO en BLUETOOTH
+
+- NRF24L01 heet als medium voortaan RADIO: `DATA_TYPE_RADIO_SPI`, `DATA_LAYER_RADIO_SPI_...`, `DataRADIOviaSPI`, `RADIOviaSPI`, `DATA_RADIO`, `RADIO.h/.cpp`. De werking blijft gelijk. Pas eigen instellingen in `UserConfig.h` aan.
+- Nieuw medium BLUETOOTH voor de HC-05: `DATA_TYPE_BLUETOOTH_UART`, met hetzelfde GB-record van 15 bytes als RADIO.
+- Componentcodes van Data: eerst `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). De waarden van `DATA_TYPE_...` volgen dezelfde volgorde.
+- `NRF24L01.ino` en `HC05.ino` ontvangen en verzenden, dezelfde sketch op beide boards. `NRF24L01_Ontvanger.ino` vervalt.
+- Niet gecompileerd en niet op hardware getest.
+
 ## 2026-12-26: PCA9685-uitgang altijd uit na de test
 
 - `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook wanneer het schrijven of teruglezen mislukt.

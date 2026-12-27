@@ -125,7 +125,7 @@ call :EXPECT_FAIL
 
 set "TEST_INO=examples\Systeem\Input\InputkanalenHX1838\InputkanalenHX1838.ino"
 set "TEST_NAAM=DATA_LAYER_CONFIG bevat een onbekend datatype"
-set "TEST_FLAGS=-DDATA_LAYER_CONFIG=0x0800"
+set "TEST_FLAGS=-DDATA_LAYER_CONFIG=0x10000"
 set "VERWACHTE_FOUT=DATA_LAYER_CONFIG bevat een onbekend datatype."
 call :EXPECT_FAIL
 
