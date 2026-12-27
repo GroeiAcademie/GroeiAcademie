@@ -1,44 +1,87 @@
 // ============================================================================
 // Sensor: MS3625
 // ============================================================================
-// MS3625: MEMS-microfoon via I2S, compatibel met de INMP441 (omnidirectioneel). Boards: zie INMP441_MS3625.h.
-// De meetcode is die van de klasse INMP441_MS3625; de componentcode MS3625 houdt de fysieke module herkenbaar.
-// BCLK = D3, WS = D4, SD = D5 op de shieldheader; L/R naar GND (linkerkanaal), VDD 3,3 V. Pas de pinnen aan aan de eigen bedrading.
+// Test alle fases, de meetfuncties en Data van de MS3625, met een menu.
+// ============================================================================
+// Aansluiten (MS3625-module, UNO R4):
+//   VDD -> 3,3V,
+//   GND -> GND,
+//   SCK -> D3,
+//   WS  -> D4,
+//   SD  -> D5,
+//   L/R -> GND (linkerkanaal).
+//
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+//   VCC    -> 3,3V,
+//   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO     -> D12 (MISO),
+//   GND    -> GND,
+//   CLK    -> D13 (SCK),
+//   DI     -> D11 (MOSI).
+//
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+//   GND    -> GND,
+//   VCC    -> 5V,
+//   MISO   -> D12,
+//   MOSI   -> D11,
+//   SCK    -> D13,
+//   CS     -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// MOSI, MISO en SCK op andere boards, alleen voor keuze 3 en 6:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+// ============================================================================
+// Configuratie:
+//   src/Configuratie/Sensoren/ConfigMS3625.h:  #define SENSOR_MS3625_AANTAL 1
+//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 // ============================================================================
 
 #include <GroeiAcademie.h>
+
 #if SENSOR_MS3625_AANTAL != 1
 #error Zet SENSOR_MS3625_AANTAL in src/Configuratie/Sensoren/ConfigMS3625.h op 1 voor deze test.
 #endif
-#if DATA_LAYER_CONFIG != DATA_TYPE_NONE && DATA_LAYER_CONFIG != DATA_TYPE_DIRECT
-#error DATA_LAYER_CONFIG moet DATA_TYPE_NONE of DATA_TYPE_DIRECT zijn voor deze hardwaretest.
-#endif
+
 INMP441_MS3625* microfoon = nullptr;
-void setup() {
-  GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
-  while (!GA_SERIAL) { ; }
-  #else
-  const unsigned long startTijd = millis();
-  while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
-  GA_SERIAL.println(F("TEST: Sensor_MS3625"));
-#if DATA_LAYER_CONFIG != DATA_TYPE_NONE
-  if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_LAYER_CONFIG);
-  GA_SERIAL.println(Data ? F("DATA: OK") : F("DATA: FOUT"));
-  if (Data == nullptr) return;
-#else
-  GA_SERIAL.println(F("LET OP: extra meetkanalen vereisen DATA_TYPE_DIRECT in UserConfig.h."));
-#endif
-  const bool parentOK = Native.aanmelden() && Native.controleren() && Native.inpluggen() && Native.activeren();
-  GA_SERIAL.println(parentOK ? F("PARENT: OK") : F("PARENT: FOUT"));
-  if (!parentOK) return;
-  microfoon = GedeeldeBusNewComponent<INMP441_MS3625>(&Native, GedeeldeBusComponent::MS3625,
-    HardwareResourcePin::NP_D3, HardwareResourcePin::NP_D4, HardwareResourcePin::NP_D5);
-  GA_SERIAL.println(microfoon ? F("LIFECYCLE: OK") : F("LIFECYCLE: FOUT"));
+
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
 }
-void loop() {
-  if (!microfoon) return;
+
+void ShowConnectedStorage() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->FLASHviaSPI[0] != nullptr ? F("FLASH: aangesloten") : F("FLASH: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->MICROSDviaSPI[0] != nullptr ? F("microSD: aangesloten") : F("microSD: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
+  GA_SERIAL.println(F("7 = Afmelden"));
+}
+
+// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+void ShowMeasurements() {
   int32_t samples[64];
   // Doorlopend lezen: zo vult LeesSamples() het venster van het geluidsniveau op het ritme van de microfoon.
   const size_t aantal = microfoon->LeesSamples(samples, 64);
@@ -62,4 +105,353 @@ void loop() {
   GA_SERIAL.print(F("Via Data, piek-tot-piek: "));
   GA_SERIAL.println(microfoon->ReadQueueOrStackValue(3));
 #endif
+}
+
+// Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
+bool ReadOneMeasurement() {
+  int32_t samples[64];
+  return microfoon->LeesSamples(samples, 64) > 0;
+}
+
+// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+void TestMeasurement() {
+  GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
+  const unsigned long showStartMS = millis();
+
+  while (millis() - showStartMS < 10000UL) {
+    ShowMeasurements();
+    yield();
+  }
+
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("LeesSamples"), gelukt);
+
+  // Een kwart seconde geluid: zo vult LeesSamples() het venster van het geluidsniveau.
+  int32_t samples[64];
+  size_t sampleCount = 0;
+  const unsigned long loopStartMS = millis();
+  while (millis() - loopStartMS < 250UL) { sampleCount += microfoon->LeesSamples(samples, 64); }
+
+  ToonResultaat(F("LeesSamples"), sampleCount > 0);
+  gelukt = gelukt && sampleCount > 0;
+
+  // ReadSoundLevelRootMeanSquare().
+  float soundLevelRootMeanSquare = NAN;
+  const bool soundLevelRootMeanSquareSucceeded = microfoon->ReadSoundLevelRootMeanSquare(soundLevelRootMeanSquare);
+  ToonResultaat(F("ReadSoundLevelRootMeanSquare"), soundLevelRootMeanSquareSucceeded);
+  GA_SERIAL.print(F("gemiddelde geluidssterkte (RMS): "));
+  GA_SERIAL.println(soundLevelRootMeanSquare);
+  gelukt = gelukt && soundLevelRootMeanSquareSucceeded;
+
+  // ReadSoundLevelPeakToPeak().
+  int32_t soundLevelPeakToPeak = 0;
+  const bool soundLevelPeakToPeakSucceeded = microfoon->ReadSoundLevelPeakToPeak(soundLevelPeakToPeak);
+  ToonResultaat(F("ReadSoundLevelPeakToPeak"), soundLevelPeakToPeakSucceeded);
+  GA_SERIAL.print(F("piek tot piek: "));
+  GA_SERIAL.println(soundLevelPeakToPeak);
+  gelukt = gelukt && soundLevelPeakToPeakSucceeded;
+
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
+}
+
+// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+void TestDataDirect() {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data == nullptr) {
+    GA_SERIAL.println(F("Data: niet actief"));
+    return;
+  }
+
+  // Eerst de oude metingen uit de QueueOrStack halen, zodat de volgende waarde de nieuwe meting is.
+  while (microfoon->ReadQueueOrStackStatus(1) >= 0) { (void)microfoon->ReadQueueOrStackValue(1); }
+
+  // Een geslaagde meting schrijft de sensor zelf naar Data met WriteQueueOrStack().
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("Meting"), gelukt);
+
+  const int8_t queueStatus = microfoon->ReadQueueOrStackStatus(1);
+  ToonResultaat(F("WriteQueueOrStack en ReadQueueOrStackStatus"), queueStatus >= 0);
+  gelukt = gelukt && queueStatus >= 0;
+
+  GA_SERIAL.print(F("ReadQueueOrStackValue, laatste I2S-woord: "));
+  GA_SERIAL.println(microfoon->ReadQueueOrStackValue(1));
+
+  const float channel2 = microfoon->ReadQueueOrStackFloat(2);
+  GA_SERIAL.print(F("ReadQueueOrStackFloat, gemiddelde geluidssterkte (RMS): "));
+
+  if (isnan(channel2)) {
+    GA_SERIAL.println(F("nog geen waarde"));
+  } else {
+    GA_SERIAL.println(channel2);
+  }
+
+  GA_SERIAL.print(F("ReadQueueOrStackValue, piek tot piek: "));
+  GA_SERIAL.println(microfoon->ReadQueueOrStackValue(3));
+
+  ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#else
+  GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+void TestDataFLASH() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("FLASH: niet aangesloten"));
+    return;
+  }
+
+  // StreamingStart() zoekt de eerste vrije plaats op de hele chip: dat kan lang duren.
+  GA_SERIAL.println(F("FLASH: vrije plaats zoeken, even wachten..."));
+  Data->StreamingStart();
+  bool gelukt = Data->flashStreamingStarted[0];
+  ToonResultaat(F("StreamingStart"), gelukt);
+
+  // Een merkteken op de plaats van de laatste waarde: verdwijnt het, dan is er tijdens de opname een nieuwe waarde gemeten.
+  // Dat werkt ook met een QueueOrStack van grootte 0. Het merkteken is geen geldig kommagetal (NaN).
+  const uint32_t noNewValueMarker = 0x7FC0DEADUL;
+  const uint32_t previousValueChannel2 = microfoon->QueueOrStack[1].lastValueUInt32;
+  microfoon->QueueOrStack[1].lastValueUInt32 = noNewValueMarker;
+
+  // Een halve seconde geluid: zo komt ook het geluidsniveau in de opname.
+  int32_t recordSamples[64];
+  const unsigned long recordStartMS = millis();
+  while (millis() - recordStartMS < 500UL) { (void)microfoon->LeesSamples(recordSamples, 64); }
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  const bool channel2Measured = microfoon->QueueOrStack[1].lastValueUInt32 != noNewValueMarker;
+  if (!channel2Measured) microfoon->QueueOrStack[1].lastValueUInt32 = previousValueChannel2;
+
+  Data->StreamingStop();
+  const bool stopped = !Data->streamingActief && !Data->streamingWriteFailed;
+  ToonResultaat(F("StreamingStop zonder schrijffout"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = microfoon->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->StreamingRead(*microfoon, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("StreamingRead via Data = laatste meting"), readBack);
+
+  const bool sensorReadBack = microfoon->StreamingRead(1) == lastMeasurement.lastValue;
+  ToonResultaat(F("StreamingRead via MS3625 = laatste meting"), sensorReadBack);
+
+  // Kanaal 2 heeft een ander type (float): ook dat teruglezen.
+  bool channel2ReadBack = true;
+
+  if (channel2Measured) {
+    const SensorQueueOrStack lastChannel2 = microfoon->QueueOrStack[1];
+    SensorQueueOrStack readBackChannel2 = lastChannel2;
+    readBackChannel2.lastValueUInt32 = ~lastChannel2.lastValueUInt32;
+    channel2ReadBack = Data->StreamingRead(*microfoon, 2, readBackChannel2) && readBackChannel2.lastValueUInt32 == lastChannel2.lastValueUInt32;
+    ToonResultaat(F("StreamingRead via Data, gemiddelde geluidssterkte (RMS) = laatste waarde"), channel2ReadBack);
+
+    float channel2Value = NAN;
+    const bool channel2SensorReadBack = microfoon->StreamingRead(2, channel2Value) && channel2Value == lastChannel2.lastValueFloat;
+    ToonResultaat(F("StreamingRead via MS3625, gemiddelde geluidssterkte (RMS) = laatste waarde"), channel2SensorReadBack);
+    channel2ReadBack = channel2ReadBack && channel2SensorReadBack;
+  } else {
+    GA_SERIAL.println(F("gemiddelde geluidssterkte (RMS): NIET GETEST, tijdens de opname niet gemeten"));
+  }
+
+  const bool storageCorrect = gelukt && stopped && readBack && sensorReadBack && channel2ReadBack;
+
+  if (storageCorrect && !channel2Measured) {
+    GA_SERIAL.println(F("RESULTAAT FLASH: NIET GETEST, geen gemiddelde geluidssterkte (RMS) gemeten"));
+  } else {
+    ToonResultaat(F("RESULTAAT FLASH"), storageCorrect);
+  }
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 6: opnemen op microSD (SENSOR.DAT), stoppen en de laatste meting teruglezen.
+void TestDataMicroSD() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  Data->RecordingStart();
+  bool gelukt = Data->recordingActief;
+  ToonResultaat(F("RecordingStart"), gelukt);
+
+  // Een merkteken op de plaats van de laatste waarde: verdwijnt het, dan is er tijdens de opname een nieuwe waarde gemeten.
+  // Dat werkt ook met een QueueOrStack van grootte 0. Het merkteken is geen geldig kommagetal (NaN).
+  const uint32_t noNewValueMarker = 0x7FC0DEADUL;
+  const uint32_t previousValueChannel2 = microfoon->QueueOrStack[1].lastValueUInt32;
+  microfoon->QueueOrStack[1].lastValueUInt32 = noNewValueMarker;
+
+  // Een halve seconde geluid: zo komt ook het geluidsniveau in de opname.
+  int32_t recordSamples[64];
+  const unsigned long recordStartMS = millis();
+  while (millis() - recordStartMS < 500UL) { (void)microfoon->LeesSamples(recordSamples, 64); }
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  const bool channel2Measured = microfoon->QueueOrStack[1].lastValueUInt32 != noNewValueMarker;
+  if (!channel2Measured) microfoon->QueueOrStack[1].lastValueUInt32 = previousValueChannel2;
+
+  const bool stopped = Data->RecordingStop();
+  ToonResultaat(F("RecordingStop"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = microfoon->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->RecordRead(*microfoon, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("RecordRead via Data = laatste meting"), readBack);
+
+  const bool sensorReadBack = microfoon->RecordRead(1) == lastMeasurement.lastValue;
+  ToonResultaat(F("RecordRead via MS3625 = laatste meting"), sensorReadBack);
+
+  // Kanaal 2 heeft een ander type (float): ook dat teruglezen.
+  bool channel2ReadBack = true;
+
+  if (channel2Measured) {
+    const SensorQueueOrStack lastChannel2 = microfoon->QueueOrStack[1];
+    SensorQueueOrStack readBackChannel2 = lastChannel2;
+    readBackChannel2.lastValueUInt32 = ~lastChannel2.lastValueUInt32;
+    channel2ReadBack = Data->RecordRead(*microfoon, 2, readBackChannel2) && readBackChannel2.lastValueUInt32 == lastChannel2.lastValueUInt32;
+    ToonResultaat(F("RecordRead via Data, gemiddelde geluidssterkte (RMS) = laatste waarde"), channel2ReadBack);
+
+    float channel2Value = NAN;
+    const bool channel2SensorReadBack = microfoon->RecordRead(2, channel2Value) && channel2Value == lastChannel2.lastValueFloat;
+    ToonResultaat(F("RecordRead via MS3625, gemiddelde geluidssterkte (RMS) = laatste waarde"), channel2SensorReadBack);
+    channel2ReadBack = channel2ReadBack && channel2SensorReadBack;
+  } else {
+    GA_SERIAL.println(F("gemiddelde geluidssterkte (RMS): NIET GETEST, tijdens de opname niet gemeten"));
+  }
+
+  const bool storageCorrect = gelukt && stopped && readBack && sensorReadBack && channel2ReadBack;
+
+  if (storageCorrect && !channel2Measured) {
+    GA_SERIAL.println(F("RESULTAAT microSD: NIET GETEST, geen gemiddelde geluidssterkte (RMS) gemeten"));
+  } else {
+    ToonResultaat(F("RESULTAAT microSD"), storageCorrect);
+  }
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (microfoon != nullptr) microfoon->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 7: eerst de sensor, daarna Data.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool sensorSignedOff = microfoon->afmelden();
+  ToonResultaat(F("MS3625 afmelden"), sensorSignedOff);
+  gelukt = gelukt && sensorSignedOff;
+
+  if (sensorSignedOff) {
+    // afmelden() heeft de sensor verwijderd.
+    microfoon = nullptr;
+  }
+
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data != nullptr) {
+    const bool dataSignedOff = Data->afmelden();
+    ToonResultaat(F("Data afmelden"), dataSignedOff);
+    gelukt = gelukt && dataSignedOff;
+
+    if (dataSignedOff) {
+      // afmelden() heeft Data verwijderd.
+      Data = nullptr;
+    }
+  }
+#endif
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
+void setup() {
+  GA_SERIAL.begin(SERIAL_BAUDRATE);
+
+  #if defined(DEBUG)
+  while (!GA_SERIAL) { ; }
+  #else
+  const unsigned long startTijd = millis();
+  while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
+  #endif
+
+  GA_SERIAL.println(F("TEST: Sensor_MS3625"));
+
+  bool gelukt = Native.aanmelden();
+  ToonResultaat(F("Board aanmelden"), gelukt);
+
+  if (gelukt) {
+    gelukt = Native.controleren();
+    ToonResultaat(F("Board controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = Native.inpluggen();
+    ToonResultaat(F("Board inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = Native.activeren();
+    ToonResultaat(F("Board activeren"), gelukt);
+  }
+
+  GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&Native);
+
+  if (gelukt) {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+    if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_LAYER_CONFIG);
+    ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
+#endif
+
+    microfoon = GedeeldeBusNewComponent<INMP441_MS3625>(&Native, GedeeldeBusComponent::MS3625, HardwareResourcePin::NP_D3, HardwareResourcePin::NP_D4, HardwareResourcePin::NP_D5);
+    ToonResultaat(F("MS3625 aanmelden/controleren/inpluggen/activeren"), microfoon != nullptr);
+  }
+
+  if (microfoon != nullptr) {
+    ShowConnectedStorage();
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
+}
+
+void loop() {
+  if (microfoon != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowConnectedStorage(); ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestDataFLASH(); break;
+      case '4': TestDataDirect(); break;
+      case '5': TestMeasurement(); break;
+      case '6': TestDataMicroSD(); break;
+      case '7': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

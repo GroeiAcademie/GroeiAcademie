@@ -3,6 +3,9 @@
 // ============================================================================
 // Driver-/lifecycletest voor ExtenderPCA9685.
 // Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
+// Test alle fases en PWM van de PCA9685, met een menu.
+// Keuze 4 zet alle uitgangen uit: de LED moet dan uitgaan.
+// Keuze 3 zet elke uitgang even half aan: sluit alleen de LED aan, geen motor.
 //
 // Aansluiten (PCA9685-module, adres 0x40, UNO R4):
 //   GND  -> GND,
@@ -11,6 +14,9 @@
 //   SDA  -> SDA,
 //   VCC  -> 5V,
 //   V+   blijft los.
+//
+// Aansluiten (LED met weerstand van 220 Ω, PCA9685-module), alleen voor keuze 3:
+//   PWM van uitgang 0 -> weerstand -> lange poot van de LED, korte poot van de LED -> GND.
 //
 // SDA en SCL op andere boards:
 //   UNO R4 Minima/WiFi: fysieke SDA- en SCL-header (bij R4 Minima ook A4=SDA, A5=SCL); UNO Q: board-SDA/SCL.
@@ -36,25 +42,129 @@ ExtenderPCA9685 extender(&Native, GedeeldeBusComponent::PWM_PCA9685, I2C_ADDRESS
 ExtenderPCA9685 extender(&Native, GedeeldeBusComponent::PWM_PCA9685, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0);
 #endif
 
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = PWM-uitgangen aan- en uitzetten"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Keuze 3: PWM op uitgang 0, daarna alle uitgangen.
+void TestPWM() {
+  const bool available = extender.ComponentBeschikbaarTijdensRuntime();
+  ToonResultaat(F("ComponentBeschikbaarTijdensRuntime"), available);
+
+  uint16_t frequency = 0;
+  const bool frequencyRead = extender.ReadExtenderPWMFrequency(frequency);
+  ToonResultaat(F("ReadExtenderPWMFrequency"), frequencyRead);
+  GA_SERIAL.print(F("PWM-frequentie (Hz): "));
+  GA_SERIAL.println(frequency);
+
+  const bool halfWritten = extender.WriteExtenderPWM(static_cast<uint8_t>(ExtenderPCA9685::ExtenderPins::EP_PWM0), 2048);
+  ToonResultaat(F("WriteExtenderPWM 2048, half aan"), halfWritten);
+  delay(1000);
+
+  const bool offWritten = extender.WriteExtenderPWM(static_cast<uint8_t>(ExtenderPCA9685::ExtenderPins::EP_PWM0), 0);
+  ToonResultaat(F("WriteExtenderPWM 0, uit"), offWritten);
+  delay(1000);
+
+  // Daarna elke uitgang: half aan, het register teruglezen en weer uit.
+  bool allOutputsCorrect = true;
+
+  for (uint8_t output = 0; output < 16; output++) {
+    uint16_t onTime = 0;
+    uint16_t offTime = 0;
+    const bool outputWritten = extender.WriteExtenderPWM(output, 2048);
+    const bool outputRead = extender.getPWM(output, &onTime, &offTime) == 0 && onTime == 0 && offTime == 2048;
+    const bool outputOff = extender.WriteExtenderPWM(output, 0);
+    const bool outputCorrect = outputWritten && outputRead && outputOff;
+    GA_SERIAL.print(F("PWM"));
+    GA_SERIAL.print(output);
+    GA_SERIAL.println(outputCorrect ? F(", register: OK") : F(", register: FOUT"));
+
+    if (!outputCorrect) allOutputsCorrect = false;
+  }
+
+  // Dezelfde uitgang via de functie van de library. Ze blijft half aan: keuze 4 zet ze uit via StopSturing().
+  const bool librarySucceeded = extender.setPWM(0, 0, 0) == 0 && extender.setPWM(0, 0, 2048) == 0;
+  ToonResultaat(F("setPWM"), librarySucceeded);
+
+  // Zoals een sensor: het resultaat van de toegang doorgeven aan de runtimecontrole.
+  const bool accessSucceeded = extender.ResultaatComponentToegangTijdensRuntimeVerwerken(librarySucceeded);
+  ToonResultaat(F("ResultaatComponentToegangTijdensRuntimeVerwerken"), accessSucceeded);
+
+  ToonResultaat(F("RESULTAAT PWM"), available && frequencyRead && halfWritten && offWritten && allOutputsCorrect && librarySucceeded && accessSucceeded);
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  extender.Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 4.
+void TestAfmelden() {
+  ToonResultaat(F("RESULTAAT afmelden"), extender.afmelden());
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
+
   #if defined(DEBUG)
   while (!GA_SERIAL) { ; }
   #else
-  unsigned long startTijd = millis();
+  const unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
   #endif
+
   GA_SERIAL.println(F("TEST: Extender_PCA9685"));
-  bool gelukt = extender.aanmelden() && extender.controleren() && extender.inpluggen() && extender.activeren();
-  if (gelukt) gelukt = (extender.setPWM(0, 0, 0) == 0);
+
+  bool gelukt = extender.aanmelden();
+  ToonResultaat(F("aanmelden"), gelukt);
+
+  if (gelukt) {
+    gelukt = extender.controleren();
+    ToonResultaat(F("controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.inpluggen();
+    ToonResultaat(F("inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.activeren();
+    ToonResultaat(F("activeren"), gelukt);
+  }
+
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
-  GA_SERIAL.println(gelukt ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
+  ToonResultaat(F("RESULTAAT"), gelukt);
+
+  if (gelukt) {
+    ShowHelp();
+  }
 }
-// Runtime-herstel bij een eigen oproep van de library: zelf ComponentBeschikbaarTijdensRuntime() en
-// ResultaatComponentToegangTijdensRuntimeVerwerken() oproepen. Dan herstelt de PCA9685 vanzelf na een los contact.
+
 void loop() {
-  if (!extender.ComponentBeschikbaarTijdensRuntime()) return;
-  const bool gelukt = (extender.setPWM(0, 0, 2048) == 0);
-  extender.ResultaatComponentToegangTijdensRuntimeVerwerken(gelukt);
-  delay(1000);
+  if (extender.aangemeld && extender.ingeplugd && GA_SERIAL.available() > 0) {
+    switch (GA_SERIAL.read()) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestPWM(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

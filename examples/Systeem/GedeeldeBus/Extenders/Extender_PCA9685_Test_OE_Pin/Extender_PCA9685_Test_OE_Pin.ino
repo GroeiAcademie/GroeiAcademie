@@ -43,6 +43,77 @@ ExtenderPCA9685 extender(&Native, GedeeldeBusComponent::PWM_PCA9685, I2C_ADDRESS
 
 int vorigeOePin = -1;   // -1 = nog niets gemeld
 
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("Test: de OE-pin zet de LED uit wanneer de PCA9685 uitvalt, en weer aan na het herstel."));
+  GA_SERIAL.println(F("Jij: maak SDA los en sluit SDA weer aan wanneer het gevraagd wordt. Kijk naar de LED."));
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = Meting"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  extender.Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 3: de OE-pin volgen terwijl SDA losgemaakt en weer aangesloten wordt.
+void TestMeasurement() {
+  vorigeOePin = -1;
+  bool switchedOff = false;
+  bool recovered = false;
+  unsigned long startMS = millis();
+
+  while (!recovered && millis() - startMS < 60000UL) {
+    extender.WriteExtenderPWM(0, 2048);   // met runtime-herstel (D042)
+    const int oePin = digitalRead(EXTENDER_PCA9685_1_OE_PIN);
+
+    if (oePin != vorigeOePin) {
+      GA_SERIAL.print(extender.actief ? F("PCA9685 actief: ja, ") : F("PCA9685 actief: nee, "));
+
+      if (oePin == HIGH) {
+        GA_SERIAL.println(F("OE-pin HIGH: de LED is uit. Sluit SDA weer aan."));
+        switchedOff = true;
+      } else if (!switchedOff) {
+        GA_SERIAL.println(F("OE-pin LOW: de LED brandt. Maak SDA los."));
+      } else {
+        GA_SERIAL.println(F("OE-pin LOW: de LED brandt. HERSTEL BEVESTIGD."));
+        recovered = true;
+      }
+
+      vorigeOePin = oePin;
+      startMS = millis();
+    }
+
+    delay(200);
+  }
+
+  ToonResultaat(F("RESULTAAT Meting"), recovered);
+}
+
+// Keuze 4.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool extenderSignedOff = extender.afmelden();
+  ToonResultaat(F("PCA9685 afmelden"), extenderSignedOff);
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt && extenderSignedOff);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
   #if defined(DEBUG)
@@ -55,20 +126,25 @@ void setup() {
 
   const bool gelukt = extender.aanmelden() && extender.controleren() && extender.inpluggen() && extender.activeren();
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
-  GA_SERIAL.println(gelukt ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
+  ToonResultaat(F("PCA9685 aanmelden/controleren/inpluggen/activeren"), gelukt);
+
+  if (gelukt) {
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
 }
 
 void loop() {
-  extender.WriteExtenderPWM(0, 2048);   // met runtime-herstel (D042)
-  const int oePin = digitalRead(EXTENDER_PCA9685_1_OE_PIN);
+  if (extender.aangemeld && extender.ingeplugd && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
 
-  if (oePin != vorigeOePin) {
-    GA_SERIAL.print(extender.actief ? F("PCA9685 actief: ja, ") : F("PCA9685 actief: nee, "));
-    if (oePin == HIGH) GA_SERIAL.println(F("OE-pin HIGH: de LED is uit. Sluit SDA weer aan."));
-    else if (vorigeOePin == -1) GA_SERIAL.println(F("OE-pin LOW: de LED brandt. Maak SDA los."));
-    else GA_SERIAL.println(F("OE-pin LOW: de LED brandt. HERSTEL BEVESTIGD."));
-    vorigeOePin = oePin;
+    switch (choice) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
   }
-
-  delay(200);
 }

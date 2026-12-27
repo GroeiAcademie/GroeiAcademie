@@ -1,72 +1,146 @@
-// Sensor: PIEZO via ADS7953 + MAX14830SPI: signaal -> ADS7953 CH0, DO (comparator) -> MAX14830SPI GPIO0 (MIXED).
-// Stroom van de hulppin fysiek controleren tegen de uitgangsstroom van de Extender.
-// Test tot en met de meting in loop(). Compilatie en hardwarewerking zijn nog niet bewezen.
+// ============================================================================
+// Sensor: PIEZO via ADS7953 en MAX14830
+// ============================================================================
+// Test alle fases, de meetfuncties en Data van de PIEZO, met een menu.
+// Let op: deze Extender werkt op 3,3V. Gebruik bij een board van 5V een niveauomzetter.
+// ============================================================================
+// Aansluiten (PIEZO-module, UNO R4):
+//   +  -> 5V,
+//   G  -> GND,
+//   AO -> CH0 van de ADS7953,
+//   DO -> GPIO0 van de MAX14830.
+//
+// Aansluiten (ADS7953-module, UNO R4):
+//   VA   -> 5V,
+//   VBD  -> 5V,
+//   GND  -> GND,
+//   CS   -> D7 (EXTENDER_ADS7953_1_CS_PIN),
+//   SCLK -> D13 (SCK),
+//   DIN  -> D11 (MOSI),
+//   DOUT -> D12 (MISO),
+//   REFP -> externe referentie van 2,5V,
+//   REFM -> GND,
+//   CH0  -> AO van de PIEZO.
+//
+// Aansluiten (MAX14830-module, SPI, UNO R4):
+//   VCC   -> 3,3V,
+//   GND   -> GND,
+//   CS    -> D9 (EXTENDER_MAX14830_SPI_1_CS_PIN),
+//   SCLK  -> D13 (SCK),
+//   DIN   -> D11 (MOSI),
+//   DOUT  -> D12 (MISO),
+//   IRQ   blijft los,
+//   GPIO0 -> DO van de PIEZO.
+//
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+//   VCC    -> 3,3V,
+//   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO     -> D12 (MISO),
+//   GND    -> GND,
+//   CLK    -> D13 (SCK),
+//   DI     -> D11 (MOSI).
+//
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+//   GND    -> GND,
+//   VCC    -> 5V,
+//   MISO   -> D12,
+//   MOSI   -> D11,
+//   SCK    -> D13,
+//   CS     -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+// ============================================================================
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigADS7953.h:      #define EXTENDER_ADS7953_REFERENTIE_MILLIVOLT 2500
+//                                                    #define EXTENDER_ADS7953_VOEDING_MILLIVOLT 5000
+//                                                    #define EXTENDER_ADS7953_AANTAL 1
+//                                                    #define EXTENDER_ADS7953_1_CS_PIN HardwareResourcePin::NP_D7
+//   src/Configuratie/Extenders/ConfigMAX14830SPI.h:  #define EXTENDER_MAX14830_BRONKLOK_HZ 3686400
+//                                                    #define EXTENDER_MAX14830_BRONKLOK_KRISTAL 1
+//                                                    #define EXTENDER_MAX14830_SPI_AANTAL 1
+//                                                    #define EXTENDER_MAX14830_SPI_1_CS_PIN HardwareResourcePin::NP_D9
+//   src/Configuratie/Sensoren/ConfigPIEZO.h:         #define SENSOR_PIEZO_AANTAL 1
+//   src/Configuratie/UserConfig.h:                   #define GEDEELDE_BUS_MIXED_PINS 1
+//   3686400 is een voorbeeld: zet hier de frequentie van het kristal op jouw module.
+//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+// ============================================================================
 
 #include <GroeiAcademie.h>
 
 #if SENSOR_PIEZO_AANTAL != 1
   #error Zet SENSOR_PIEZO_AANTAL in src/Configuratie/Sensoren/ConfigPIEZO.h op 1 voor deze test.
 #endif
+
 #if EXTENDER_ADS7953_AANTAL == 0
   #error Zet EXTENDER_ADS7953_AANTAL in src/Configuratie/Extenders/ConfigADS7953.h op minstens 1 voor deze test.
 #endif
+
 #if EXTENDER_MAX14830_SPI_AANTAL == 0
   #error Zet EXTENDER_MAX14830_SPI_AANTAL in src/Configuratie/Extenders/ConfigMAX14830SPI.h op minstens 1 voor deze test.
 #endif
+
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.
 #endif
+
 #if EXTENDER_ADS7953_VOEDING_MILLIVOLT == 0
   #error Zet EXTENDER_ADS7953_VOEDING_MILLIVOLT op de werkelijke +VA (2700..5250 mV): het bereik van deze sensor vraagt 2xVREF.
 #endif
-#if DATA_LAYER_CONFIG != DATA_TYPE_NONE
-  #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.
-#endif
 
 #if EXTENDER_ADS7953_AANTAL == 1
-ExtenderADS7953 extender(
-  &Native,
-  GedeeldeBusComponent::ADC_ADS7953,
-  EXTENDER_ADS7953_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI
-);
+ExtenderADS7953 extender(&Native, GedeeldeBusComponent::ADC_ADS7953, EXTENDER_ADS7953_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI);
 #else
-ExtenderADS7953 extender(
-  &Native,
-  GedeeldeBusComponent::ADC_ADS7953,
-  HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0
-);
+ExtenderADS7953 extender(&Native, GedeeldeBusComponent::ADC_ADS7953, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0);
 #endif
 
 #if EXTENDER_MAX14830_SPI_AANTAL == 1
-ExtenderMAX14830SPI extenderMAX14830SPI(
-  &Native,
-  GedeeldeBusComponent::UART_MAX14830,
-  EXTENDER_MAX14830_SPI_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, EXTENDER_MAX14830_SPI_1_IRQ
-);
+ExtenderMAX14830SPI extenderMAX14830SPI(&Native, GedeeldeBusComponent::UART_MAX14830, EXTENDER_MAX14830_SPI_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, EXTENDER_MAX14830_SPI_1_IRQ);
 #else
-ExtenderMAX14830SPI extenderMAX14830SPI(
-  &Native,
-  GedeeldeBusComponent::UART_MAX14830,
-  HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0
-);
+ExtenderMAX14830SPI extenderMAX14830SPI(&Native, GedeeldeBusComponent::UART_MAX14830, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0);
 #endif
 
 PIEZO* sensor = nullptr;
 
-void setup() {
-  GA_SERIAL.begin(SERIAL_BAUDRATE);
-  while (!GA_SERIAL) { ; }
-  GA_SERIAL.println(F("TEST: Sensor_PIEZO_ADS7953_MAX14830SPI_MIXED"));
-  const bool gelukt = extender.aanmelden() && extender.controleren() && extender.inpluggen() && extender.activeren() &&
-                      extenderMAX14830SPI.aanmelden() && extenderMAX14830SPI.controleren() && extenderMAX14830SPI.inpluggen() && extenderMAX14830SPI.activeren();
-  GA_SERIAL.println(gelukt ? F("EXTENDERS: OK") : F("EXTENDERS: FOUT"));
-  if (!gelukt) return;
-  sensor = GedeeldeBusNewComponent<PIEZO>(&extender, GedeeldeBusComponent::PIEZO, static_cast<uint8_t>(ExtenderADS7953::ExtenderPins::EP_CH0), &extenderMAX14830SPI, static_cast<uint8_t>(ExtenderMAX14830SPI::ExtenderPins::EP_GPIO0), HardwareResourceToegang::GEDEELD);
-  GA_SERIAL.println(sensor ? F("LIFECYCLE: OK") : F("LIFECYCLE: FOUT"));
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
 }
 
-void loop() {
-  if (sensor == nullptr) return;
+void ShowConnectedStorage() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->FLASHviaSPI[0] != nullptr ? F("FLASH: aangesloten") : F("FLASH: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->MICROSDviaSPI[0] != nullptr ? F("microSD: aangesloten") : F("microSD: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
+  GA_SERIAL.println(F("7 = Afmelden"));
+}
+
+// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+void ShowMeasurements() {
   // Hulppin(nen) via de tweede Extender.
   {
     static unsigned long laatsteRapport = 0;
@@ -89,4 +163,309 @@ void loop() {
     GA_SERIAL.println(F("ADC-UITLEESFOUT: geen geldige nieuwe meetwaarde (bereik, referentie en verbinding controleren)."));
   }
   // Een geslaagde ruwe uitlezing bewijst nog geen kalibratie of correcte fysieke meetfrequentie.
+}
+
+// Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
+bool ReadOneMeasurement() {
+  int32_t waarde = 0;
+  return sensor->RawAnalogRead(waarde);
+}
+
+// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+void TestMeasurement() {
+  GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
+  const unsigned long showStartMS = millis();
+
+  while (millis() - showStartMS < 10000UL) {
+    ShowMeasurements();
+    yield();
+  }
+
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("RawAnalogRead"), gelukt);
+
+  // Meetcyclus in stappen: starten, klaar, ophalen.
+  const bool started = sensor->StartAnalogRead();
+  ToonResultaat(F("StartAnalogRead"), started);
+  gelukt = gelukt && started;
+
+  if (started) {
+    const unsigned long startMS = millis();
+    while (!sensor->IsAnalogReadKlaar() && millis() - startMS <= 150UL) { yield(); }
+
+    const bool ready = sensor->IsAnalogReadKlaar();
+    ToonResultaat(F("IsAnalogReadKlaar"), ready);
+
+    // 0 is in rust een gewone waarde, maar ook het antwoord bij een fout: daarom telt 0 hier niet als fout.
+    const int measuredValue = sensor->GetAnalogRead();
+    GA_SERIAL.print(F("GetAnalogRead: "));
+    GA_SERIAL.println(measuredValue);
+    gelukt = gelukt && ready;
+
+    const uint16_t rangeMillivolt = sensor->parent->GetExtenderReadAnalogEffectiefBereikMillivolt();
+    ToonResultaat(F("GetExtenderReadAnalogEffectiefBereikMillivolt"), rangeMillivolt > 0);
+    GA_SERIAL.print(F("Spanning (mV): "));
+    GA_SERIAL.println(static_cast<float>(measuredValue) * rangeMillivolt / static_cast<float>(ADC_MAX));
+    gelukt = gelukt && rangeMillivolt > 0;
+  }
+
+  // ReadPeakSinceLastRead().
+  int32_t peakSinceLastRead = 0;
+  const bool peakSinceLastReadSucceeded = sensor->ReadPeakSinceLastRead(peakSinceLastRead);
+  ToonResultaat(F("ReadPeakSinceLastRead"), peakSinceLastReadSucceeded);
+  GA_SERIAL.print(F("hoogste piek: "));
+  GA_SERIAL.println(peakSinceLastRead);
+  gelukt = gelukt && peakSinceLastReadSucceeded;
+
+  // ReadTapDetected().
+  bool tapDetected = false;
+  const bool tapDetectedSucceeded = sensor->ReadTapDetected(tapDetected);
+  ToonResultaat(F("ReadTapDetected"), tapDetectedSucceeded);
+  GA_SERIAL.print(F("tik (0 of 1): "));
+  GA_SERIAL.println(tapDetected);
+  gelukt = gelukt && tapDetectedSucceeded;
+
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
+}
+
+// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+void TestDataDirect() {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data == nullptr) {
+    GA_SERIAL.println(F("Data: niet actief"));
+    return;
+  }
+
+  // Eerst de oude metingen uit de QueueOrStack halen, zodat de volgende waarde de nieuwe meting is.
+  while (sensor->ReadQueueOrStackStatus(1) >= 0) { (void)sensor->ReadQueueOrStackValue(1); }
+
+  // Een geslaagde meting schrijft de sensor zelf naar Data met WriteQueueOrStack().
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("Meting"), gelukt);
+
+  const int8_t queueStatus = sensor->ReadQueueOrStackStatus(1);
+  ToonResultaat(F("WriteQueueOrStack en ReadQueueOrStackStatus"), queueStatus >= 0);
+  gelukt = gelukt && queueStatus >= 0;
+
+  GA_SERIAL.print(F("ReadQueueOrStackValue, ruwe waarde: "));
+  GA_SERIAL.println(sensor->ReadQueueOrStackValue(1));
+
+  ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#else
+  GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+void TestDataFLASH() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("FLASH: niet aangesloten"));
+    return;
+  }
+
+  // StreamingStart() zoekt de eerste vrije plaats op de hele chip: dat kan lang duren.
+  GA_SERIAL.println(F("FLASH: vrije plaats zoeken, even wachten..."));
+  Data->StreamingStart();
+  bool gelukt = Data->flashStreamingStarted[0];
+  ToonResultaat(F("StreamingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  Data->StreamingStop();
+  const bool stopped = !Data->streamingActief && !Data->streamingWriteFailed;
+  ToonResultaat(F("StreamingStop zonder schrijffout"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->StreamingRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("StreamingRead via Data = laatste meting"), readBack);
+
+  const bool sensorReadBack = sensor->StreamingRead(1) == lastMeasurement.lastValue;
+  ToonResultaat(F("StreamingRead via PIEZO = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT FLASH"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 6: opnemen op microSD (SENSOR.DAT), stoppen en de laatste meting teruglezen.
+void TestDataMicroSD() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  Data->RecordingStart();
+  bool gelukt = Data->recordingActief;
+  ToonResultaat(F("RecordingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  const bool stopped = Data->RecordingStop();
+  ToonResultaat(F("RecordingStop"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->RecordRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("RecordRead via Data = laatste meting"), readBack);
+
+  const bool sensorReadBack = sensor->RecordRead(1) == lastMeasurement.lastValue;
+  ToonResultaat(F("RecordRead via PIEZO = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT microSD"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (sensor != nullptr) sensor->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 7: eerst de sensor, daarna Data, als laatste de Extender.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool sensorSignedOff = sensor->afmelden();
+  ToonResultaat(F("PIEZO afmelden"), sensorSignedOff);
+  gelukt = gelukt && sensorSignedOff;
+
+  if (sensorSignedOff) {
+    // afmelden() heeft de sensor verwijderd.
+    sensor = nullptr;
+  }
+
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data != nullptr) {
+    const bool dataSignedOff = Data->afmelden();
+    ToonResultaat(F("Data afmelden"), dataSignedOff);
+    gelukt = gelukt && dataSignedOff;
+
+    if (dataSignedOff) {
+      // afmelden() heeft Data verwijderd.
+      Data = nullptr;
+    }
+  }
+#endif
+
+  const bool extenderMAX14830SPISignedOff = extenderMAX14830SPI.afmelden();
+  ToonResultaat(F("MAX14830 afmelden"), extenderMAX14830SPISignedOff);
+  gelukt = gelukt && extenderMAX14830SPISignedOff;
+
+  const bool extenderSignedOff = extender.afmelden();
+  ToonResultaat(F("ADS7953 afmelden"), extenderSignedOff);
+  gelukt = gelukt && extenderSignedOff;
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
+void setup() {
+  GA_SERIAL.begin(SERIAL_BAUDRATE);
+
+  #if defined(DEBUG)
+  while (!GA_SERIAL) { ; }
+  #else
+  const unsigned long startTijd = millis();
+  while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
+  #endif
+
+  GA_SERIAL.println(F("TEST: Sensor_PIEZO_ADS7953_MAX14830SPI_MIXED"));
+
+  bool gelukt = extender.aanmelden();
+  ToonResultaat(F("ADS7953 aanmelden"), gelukt);
+
+  if (gelukt) {
+    gelukt = extender.controleren();
+    ToonResultaat(F("ADS7953 controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.inpluggen();
+    ToonResultaat(F("ADS7953 inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.activeren();
+    ToonResultaat(F("ADS7953 activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMAX14830SPI.aanmelden();
+    ToonResultaat(F("MAX14830 aanmelden"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMAX14830SPI.controleren();
+    ToonResultaat(F("MAX14830 controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMAX14830SPI.inpluggen();
+    ToonResultaat(F("MAX14830 inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMAX14830SPI.activeren();
+    ToonResultaat(F("MAX14830 activeren"), gelukt);
+  }
+
+  GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extenderMAX14830SPI);
+
+  if (gelukt) {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+    if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_LAYER_CONFIG);
+    ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
+#endif
+
+    sensor = GedeeldeBusNewComponent<PIEZO>(&extender, GedeeldeBusComponent::PIEZO, static_cast<uint8_t>(ExtenderADS7953::ExtenderPins::EP_CH0), &extenderMAX14830SPI, static_cast<uint8_t>(ExtenderMAX14830SPI::ExtenderPins::EP_GPIO0), HardwareResourceToegang::GEDEELD);
+    ToonResultaat(F("PIEZO aanmelden/controleren/inpluggen/activeren"), sensor != nullptr);
+  }
+
+  if (sensor != nullptr) {
+    ShowConnectedStorage();
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
+}
+
+void loop() {
+  if (sensor != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowConnectedStorage(); ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestDataFLASH(); break;
+      case '4': TestDataDirect(); break;
+      case '5': TestMeasurement(); break;
+      case '6': TestDataMicroSD(); break;
+      case '7': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

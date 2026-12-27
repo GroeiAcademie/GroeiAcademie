@@ -1,18 +1,40 @@
 // ============================================================================
-// Extender: MAX14830_SPI
+// Extender: MAX14830 SPI
 // ============================================================================
-// Basistest voor ExtenderMAX14830SPI.
-// Deze test valideert alleen de GedeeldeBus-stappen: aanmelden() -> controleren().
-// inpluggen() en activeren() worden getest via een echte client/sensor.
-// Configuratie gebeurt via UserConfig.h, src/Configuratie/Extenders/ConfigMAX14830I2C.h en src/Configuratie/Extenders/ConfigMAX14830SPI.h.
-// SPI-parent/Extender: DIN/SDI -> MOSI, DOUT/SDO -> MISO, CLK/SCK -> SCK; CS volgens de bestaande constructor/configuratie.
-// UNO R4 Minima/WiFi: MOSI=D11 (COPI), MISO=D12 (CIPO), SCK=D13; CS via de geconfigureerde pin.
-// ESP32 D1 UNO R32: MOSI=GPIO23, MISO=GPIO19, SCK=GPIO18 (bestaand FrameWork-profiel).
-// ESP32-S3 ARDI-32/DEV: MOSI=GPIO11, MISO=GPIO13, SCK=GPIO12 (FrameWork-profiel).
-// RP2040 Cytron Maker UNO: MOSI=GPIO11, MISO=GPIO12, SCK=GPIO10.
-// STM32 F401RE Nucleo: MOSI=PA7, MISO=PA6, SCK=PA5 (FrameWork-profiel).
-// Module-VCC en GND volgens het gebruikte bord; SPI-niveaus en eventuele levelshifting controleren.
-// CS-keuze in deze sketch: EXTENDER_MAX14830_SPI_1_CS_PIN.
+// Test alle fases, de digitale pinnen, UART en 1-Wire van de MAX14830 SPI, met een menu.
+// Let op: de MAX14830 werkt op 3,3V. Gebruik bij een board van 5V een niveauomzetter.
+// Zet bij EXTENDER_MAX14830_BRONKLOK_HZ de frequentie van het kristal op jouw module. 3686400 is een voorbeeld.
+// Verbind voor keuze 5 elke TX met zijn eigen RX, met 4 draden. Haal de draad van TX0 weg voor keuze 3.
+// Keuze 3 vraagt TX0 en RX0 samen op DQ via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V.
+// De test van de digitale pinnen (keuze 4) zet elke pin even laag en hoog: sluit daar niets op aan.
+// ============================================================================
+// Aansluiten (MAX14830-module, SPI, UNO R4):
+//   VCC   -> 3,3V,
+//   GND   -> GND,
+//   CS    -> D9 (EXTENDER_MAX14830_SPI_1_CS_PIN),
+//   SCLK  -> D13 (SCK),
+//   DIN   -> D11 (MOSI),
+//   DOUT  -> D12 (MISO),
+//   IRQ   blijft los,
+//   TX0   -> RX0 (alleen voor keuze 5),
+//   TX1   -> RX1 (alleen voor keuze 5),
+//   TX2   -> RX2 (alleen voor keuze 5),
+//   TX3   -> RX3 (alleen voor keuze 5),
+//   GPIO0 blijft los.
+//
+// MOSI, MISO en SCK op andere boards:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+// ============================================================================
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMAX14830SPI.h:  #define EXTENDER_MAX14830_BRONKLOK_HZ 3686400
+//                                                    #define EXTENDER_MAX14830_BRONKLOK_KRISTAL 1
+//                                                    #define EXTENDER_MAX14830_SPI_AANTAL 1
+//                                                    #define EXTENDER_MAX14830_SPI_1_CS_PIN HardwareResourcePin::NP_D9
+//   src/Configuratie/UserConfig.h:                   #define GEDEELDE_BUS_MIXED_PINS 1
+//   GEDEELDE_BUS_MIXED_PINS is alleen nodig voor de test van de digitale pinnen.
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -26,44 +48,232 @@
 #endif
 
 #if EXTENDER_MAX14830_SPI_AANTAL == 1
-ExtenderMAX14830SPI extender(
-  &Native,
-  GedeeldeBusComponent::UART_MAX14830,
-  EXTENDER_MAX14830_SPI_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, EXTENDER_MAX14830_SPI_1_IRQ
-);
+ExtenderMAX14830SPI extender(&Native, GedeeldeBusComponent::UART_MAX14830, EXTENDER_MAX14830_SPI_1_CS_PIN, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, EXTENDER_MAX14830_SPI_1_IRQ);
 #else
-ExtenderMAX14830SPI extender(
-  &Native,
-  GedeeldeBusComponent::UART_MAX14830,
-  HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0
-);
+ExtenderMAX14830SPI extender(&Native, GedeeldeBusComponent::UART_MAX14830, HardwareResourcePin::NP_SCK, HardwareResourcePin::NP_MISO, HardwareResourcePin::NP_MOSI, 0);
 #endif
+
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = 1-Wire via UART 0"));
+  GA_SERIAL.println(F("4 = Digitale pinnen schrijven en lezen"));
+  GA_SERIAL.println(F("5 = UART: data verzenden en ontvangen (verbind TX0 met RX0 tot TX3 met RX3)"));
+  GA_SERIAL.println(F("6 = Afmelden"));
+}
+
+// Keuze 4: digitale pinnen.
+void TestPins() {
+#if GEDEELDE_BUS_EXTENDER_GPIO_ACTIEF
+  const uint8_t pin = static_cast<uint8_t>(ExtenderMAX14830SPI::ExtenderPins::EP_GPIO0);
+
+  const bool outputSet = extender.SetExtenderPinMode(pin, OUTPUT);
+  ToonResultaat(F("SetExtenderPinMode OUTPUT"), outputSet);
+
+  const bool lowWritten = extender.WriteExtenderPin(pin, LOW);
+  ToonResultaat(F("WriteExtenderPin LOW"), lowWritten);
+
+  const bool lowRead = extender.ReadExtenderPin(pin) == LOW;
+  ToonResultaat(F("ReadExtenderPin = LOW"), lowRead);
+
+  const bool highWritten = extender.WriteExtenderPin(pin, HIGH);
+  ToonResultaat(F("WriteExtenderPin HIGH"), highWritten);
+
+  const bool highRead = extender.ReadExtenderPin(pin) == HIGH;
+  ToonResultaat(F("ReadExtenderPin = HIGH"), highRead);
+
+  // Weer als ingang achterlaten.
+  const bool inputSet = extender.SetExtenderPinMode(pin, INPUT);
+  ToonResultaat(F("SetExtenderPinMode INPUT"), inputSet);
+
+  // Daarna elke pin: laag en hoog zetten, teruglezen en weer als ingang achterlaten.
+  bool allPinsCorrect = true;
+
+  for (uint8_t index = 0; index < 16; index++) {
+    const uint8_t testPin = pin + index;
+    const bool pinOutput = extender.SetExtenderPinMode(testPin, OUTPUT);
+    const bool pinLow = extender.WriteExtenderPin(testPin, LOW) && extender.ReadExtenderPin(testPin) == LOW;
+    const bool pinHigh = extender.WriteExtenderPin(testPin, HIGH) && extender.ReadExtenderPin(testPin) == HIGH;
+    const bool pinInput = extender.SetExtenderPinMode(testPin, INPUT);
+    const bool pinCorrect = pinOutput && pinLow && pinHigh && pinInput;
+    GA_SERIAL.print(F("GPIO"));
+    GA_SERIAL.print(index);
+    GA_SERIAL.println(pinCorrect ? F(": OK") : F(": FOUT"));
+
+    if (!pinCorrect) allPinsCorrect = false;
+  }
+
+  ToonResultaat(F("RESULTAAT pinnen"), outputSet && lowWritten && lowRead && highWritten && highRead && inputSet && allPinsCorrect);
+#else
+  GA_SERIAL.println(F("Pinnen: niet ingesteld, zet GEDEELDE_BUS_MIXED_PINS op 1 in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 5: UART, verbind elke TX met zijn eigen RX (TX0 met RX0 tot TX3 met RX3).
+// Eén UART-kanaal: twee bytes versturen en via de draad terug ontvangen.
+bool TestUARTchannel(uint8_t channel) {
+  GA_SERIAL.print(F("UART-kanaal "));
+  GA_SERIAL.println(channel);
+
+  const bool uartStarted = extender.StartExtenderUART(channel, 9600UL);
+  ToonResultaat(F("StartExtenderUART"), uartStarted);
+
+  Stream* stream = extender.GetExtenderStream(channel);
+  ToonResultaat(F("GetExtenderStream"), stream != nullptr);
+
+  if (!uartStarted || stream == nullptr) {
+    return false;
+  }
+
+  // Hoogstens 128 oude bytes weggooien, zodat alleen de echo van deze test overblijft.
+  for (uint8_t teller = 0; teller < 128 && stream->available() > 0; teller++) { (void)stream->read(); }
+
+  const bool written = stream->write(static_cast<uint8_t>(0x55)) == 1 && stream->write(static_cast<uint8_t>(0xAA)) == 1;
+  ToonResultaat(F("write, 2 bytes"), written);
+
+  stream->flush();
+  GA_SERIAL.println(F("flush: uitgevoerd"));
+  delay(20);
+
+  const bool twoAvailable = stream->available() == 2;
+  ToonResultaat(F("available = 2"), twoAvailable);
+
+  const bool peekCorrect = stream->peek() == 0x55;
+  ToonResultaat(F("peek = eerste byte"), peekCorrect);
+
+  const int firstByte = stream->read();
+  const int secondByte = stream->read();
+  const bool readCorrect = firstByte == 0x55 && secondByte == 0xAA;
+  ToonResultaat(F("read = verstuurde bytes"), readCorrect);
+
+  return written && twoAvailable && peekCorrect && readCorrect;
+}
+
+void TestUART() {
+  bool gelukt = true;
+
+  for (uint8_t channel = 0; channel < 4; channel++) {
+    if (!TestUARTchannel(channel)) gelukt = false;
+  }
+
+  ToonResultaat(F("RESULTAAT UART"), gelukt);
+}
+
+// Keuze 3: 1-Wire via UART 0.
+void TestOneWire() {
+  const bool channelSelected = extender.ExtenderOneWireSelectChannel(0);
+  ToonResultaat(F("ExtenderOneWireSelectChannel"), channelSelected);
+
+  const bool searchReset = extender.ExtenderOneWireSearchReset();
+  ToonResultaat(F("ExtenderOneWireSearchReset"), searchReset);
+
+  uint8_t foundAddress[8] = {0};
+  const bool found = extender.ExtenderOneWireSearch(foundAddress);
+  ToonResultaat(F("ExtenderOneWireSearch"), found);
+
+  const bool present = extender.ExtenderOneWireReset();
+  ToonResultaat(F("ExtenderOneWireReset"), present);
+
+  // 0x33 = READ ROM: de sensor stuurt zijn eigen adres terug. Dat moet gelijk zijn aan het gevonden adres.
+  const bool commandWritten = extender.ExtenderOneWireWriteByte(0x33);
+  ToonResultaat(F("ExtenderOneWireWriteByte"), commandWritten);
+
+  uint8_t readAddress[8] = {0};
+  bool bytesRead = true;
+
+  for (uint8_t index = 0; index < 8; index++) {
+    if (!extender.ExtenderOneWireReadByte(&readAddress[index])) bytesRead = false;
+  }
+
+  ToonResultaat(F("ExtenderOneWireReadByte"), bytesRead);
+
+  bool addressEqual = found && bytesRead;
+  GA_SERIAL.print(F("Adres van het 1-Wire-apparaat: "));
+
+  for (uint8_t index = 0; index < 8; index++) {
+    if (readAddress[index] < 0x10) GA_SERIAL.print('0');
+    GA_SERIAL.print(readAddress[index], HEX);
+    GA_SERIAL.print(' ');
+    if (readAddress[index] != foundAddress[index]) addressEqual = false;
+  }
+
+  GA_SERIAL.println();
+  ToonResultaat(F("Gelezen adres = gevonden adres"), addressEqual);
+
+  ToonResultaat(F("RESULTAAT 1-Wire"), channelSelected && searchReset && found && present && commandWritten && addressEqual);
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  extender.Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 6.
+void TestAfmelden() {
+  ToonResultaat(F("RESULTAAT afmelden"), extender.afmelden());
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
+
   #if defined(DEBUG)
   while (!GA_SERIAL) { ; }
   #else
-  unsigned long startTijd = millis();
+  const unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
   #endif
+
   GA_SERIAL.println(F("TEST: Extender_MAX14830_SPI"));
 
-  GA_SERIAL.println(F("=== ExtenderMAX14830SPI aanmelden/controleren-test ==="));
-
   bool gelukt = extender.aanmelden();
-  GA_SERIAL.print(F("aanmelden: "));
-  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+  ToonResultaat(F("aanmelden"), gelukt);
 
   if (gelukt) {
     gelukt = extender.controleren();
-    GA_SERIAL.print(F("controleren: "));
-    GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+    ToonResultaat(F("controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.inpluggen();
+    ToonResultaat(F("inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.activeren();
+    ToonResultaat(F("activeren"), gelukt);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
-  GA_SERIAL.println(gelukt ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
+  ToonResultaat(F("RESULTAAT"), gelukt);
+
+  if (gelukt) {
+    ShowHelp();
+  }
 }
 
 void loop() {
+  if (extender.aangemeld && extender.ingeplugd && GA_SERIAL.available() > 0) {
+    switch (GA_SERIAL.read()) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestOneWire(); break;
+      case '4': TestPins(); break;
+      case '5': TestUART(); break;
+      case '6': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

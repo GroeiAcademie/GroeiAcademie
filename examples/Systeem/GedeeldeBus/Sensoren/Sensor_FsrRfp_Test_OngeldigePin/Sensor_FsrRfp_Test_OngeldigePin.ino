@@ -49,6 +49,112 @@ void ToonToestandADS1115() {
   GA_SERIAL.println(static_cast<int>(extenderADS1115.toestandTijdensRuntime.huidigFoutniveau));
 }
 
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("Test: ingang 7 bestaat niet en geeft 0. Sensor 1 meet daarna gewoon verder."));
+  GA_SERIAL.println(F("Jij: druk op sensor 1 en laat weer los wanneer het gevraagd wordt."));
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = Meting"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Eén keer op de sensor drukken en weer loslaten. Pas als de waarde minstens 10% van het meetbereik verandert, is er iets gemeten.
+bool MeasurePressAndRelease(struct FsrRfp& sensor) {
+  const long minimumChange = static_cast<long>(ADC_MAX / 10UL);
+  int32_t restValue = 0;
+
+  if (!sensor.RawAnalogRead(sensor.sensorPin[0], restValue)) {
+    ToonResultaat(F("Meting zonder druk"), false);
+    return false;
+  }
+
+  GA_SERIAL.println(F("Druk op sensor 1."));
+  int32_t waarde = restValue;
+  bool pressed = false;
+  unsigned long startMS = millis();
+
+  while (!pressed && millis() - startMS < 30000UL) {
+    pressed = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) >= minimumChange;
+    yield();
+  }
+
+  GA_SERIAL.print(F("Waarde: "));
+  GA_SERIAL.print(restValue);
+  GA_SERIAL.print(F(" -> "));
+  GA_SERIAL.println(waarde);
+  ToonResultaat(F("Drukken"), pressed);
+
+  if (!pressed) {
+    return false;
+  }
+
+  GA_SERIAL.println(F("Laat sensor 1 los."));
+  const int32_t pressedValue = waarde;
+  bool released = false;
+  startMS = millis();
+
+  while (!released && millis() - startMS < 30000UL) {
+    released = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) < minimumChange;
+    yield();
+  }
+
+  GA_SERIAL.print(F("Waarde: "));
+  GA_SERIAL.print(pressedValue);
+  GA_SERIAL.print(F(" -> "));
+  GA_SERIAL.println(waarde);
+  ToonResultaat(F("Loslaten"), released);
+  return released;
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (sensorFsrRfpSet1 != nullptr) sensorFsrRfpSet1->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 3: eerst de ongeldige ingang, daarna drukken op sensor 1.
+void TestMeasurement() {
+  int32_t waarde = 0;
+  const bool invalidRead = sensorFsrRfpSet1->RawAnalogRead(7, waarde);
+  GA_SERIAL.print(F("Ongeldige ingang 7 (verwacht 0): "));
+  GA_SERIAL.println(waarde);
+  ToonToestandADS1115();
+  bool gelukt = !invalidRead && waarde == 0 && static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten) == 0;
+  ToonResultaat(F("Ongeldige ingang geweigerd, zonder fout"), gelukt);
+
+  if (!MeasurePressAndRelease(*sensorFsrRfpSet1)) gelukt = false;
+
+  ToonToestandADS1115();
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
+}
+
+// Keuze 4: eerst de sensor, daarna Data, als laatste de Extender.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  if (sensorFsrRfpSet1 != nullptr) {
+    const bool signedOff = sensorFsrRfpSet1->afmelden();
+    ToonResultaat(F("Sensor afmelden"), signedOff);
+    gelukt = gelukt && signedOff;
+
+    if (signedOff) {
+      // afmelden() heeft de sensor verwijderd.
+      sensorFsrRfpSet1 = nullptr;
+    }
+  }
+
+  const bool extenderSignedOff = extenderADS1115.afmelden();
+  ToonResultaat(F("ADS1115 afmelden"), extenderSignedOff);
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt && extenderSignedOff);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
   #if defined(DEBUG)
@@ -62,17 +168,24 @@ void setup() {
   GA_SERIAL.println(F("=== FsrRfp test ongeldige pin (T2-2) ==="));
   sensorFsrRfpSet1 = GedeeldeBusNewComponent<struct FsrRfp>(&extenderADS1115, GedeeldeBusComponent::FsrRfp);
   ToonResultaat(F("Sensor aanmelden/controleren/inpluggen/activeren"), sensorFsrRfpSet1 != nullptr);
-  if (sensorFsrRfpSet1 == nullptr) GA_SERIAL.println(F("RESULTAAT: FOUT"));
+
+  if (sensorFsrRfpSet1 != nullptr) {
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
 }
 
 void loop() {
-  if (sensorFsrRfpSet1 == nullptr) return;
-  GA_SERIAL.print(F("Ongeldige ingang 7 (verwacht 0): "));
-  GA_SERIAL.println(sensorFsrRfpSet1->RawAnalogRead(7));
-  ToonToestandADS1115();
-  GA_SERIAL.print(F("Geldige ingang sensor 1 (verwacht een meting): "));
-  GA_SERIAL.println(sensorFsrRfpSet1->RawAnalogRead(sensorFsrRfpSet1->sensorPin[0]));
-  ToonToestandADS1115();
-  GA_SERIAL.println();
-  delay(1000);
+  if (sensorFsrRfpSet1 != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

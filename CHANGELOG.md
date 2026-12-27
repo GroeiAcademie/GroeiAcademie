@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-26: PCA9685-uitgang altijd uit na de test
+
+- `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook wanneer het schrijven of teruglezen mislukt.
+- `Extender_DS2482v800.ino` en `Extender_TCA9548A.ino`: de beschrijving bovenaan zegt wat op het eerste kanaal en wat op alle kanalen getest wordt.
+- Niet gecompileerd en niet op hardware getest.
+
+## 2026-12-26: voorbeelden testen alle kanalen
+
+- Keuze G in de voorbeelden met een menu roept `Diagnose()` op. De voorbeelden zijn zo klaar voor een ingevulde `Diagnose()`.
+- De 16 sketches `Extender_<naam>.ino` testen elk kanaal, elke pin en elke PWM-uitgang.
+- 93 sensorsketches: `RESULTAAT FLASH` en `RESULTAAT microSD` tonen `NIET GETEST` wanneer een waarde tijdens de opname niet gemeten werd, ook met een QueueOrStack van grootte 0.
+- Nieuw getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()`, en bij de MCU6701 ook het kommagetal uit FLASH en microSD.
+- Niet gecompileerd en niet op hardware getest.
+
+## 2026-12-26: volledige cyclus in de voorbeelden
+
+- 238 bestaande sketches voor Sensoren, Extenders en Data uitgebreid, zonder nieuwe sketches: elke fase van aanmelden tot afmelden, de meetcyclus en de functies die nog ontbraken.
+- Keuzemenu via de seriële monitor. Bij sensoren zijn FLASH (F) en microSD (M) optioneel.
+- In 93 sensorsketches lezen F en M ook één kanaal terug van elk ander type (int, float of uint32_t) dan kanaal 1.
+- Sensorsketches weigeren `DATA_LAYER_CONFIG` niet meer wanneer die niet op `DATA_TYPE_NONE` staat.
+- Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven zo vrij.
+- Niet gecompileerd en niet op hardware getest.
+
 ## 2026-11-09: Sturingen × Extenders, herstel en testregister
 
 - A4988 Native `StopSturing()`: geen onjuiste GPIO-13-grens; `NONE`/dubbele pinnen blijven afgeschermd.

@@ -100,6 +100,11 @@ void loop() {
     GA_SERIAL.print(pin);
     GA_SERIAL.print(F("; ruwe waarde op ADC_BITS-schaal: "));
     GA_SERIAL.println(waarde);
+    const uint16_t rangeMillivolt = extender->GetExtenderReadAnalogEffectiefBereikMillivolt();
+    GA_SERIAL.print(F("GetExtenderReadAnalogEffectiefBereikMillivolt: "));
+    GA_SERIAL.println(rangeMillivolt);
+    GA_SERIAL.print(F("Spanning (mV): "));
+    GA_SERIAL.println(static_cast<float>(waarde) * rangeMillivolt / static_cast<float>(ADC_MAX));
     GA_SERIAL.println(F("Vergelijk met de werkelijk aangeboden spanning; geen automatische fysieke OK."));
     return;
   }

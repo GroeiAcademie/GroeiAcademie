@@ -50,6 +50,82 @@ void ToonToestandADS1115() {
   GA_SERIAL.println(static_cast<int>(extenderADS1115.toestandTijdensRuntime.huidigFoutniveau));
 }
 
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("Test: de ADS1115 valt weg nadat een meting gestart is. Dat geeft 0 en precies 1 fout."));
+  GA_SERIAL.println(F("Jij: maak de ADS1115 los binnen 5 seconden wanneer het gevraagd wordt."));
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = Meting"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (sensorFsrRfpSet1 != nullptr) sensorFsrRfpSet1->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 3: een meting starten, de ADS1115 losmaken en het resultaat ophalen.
+void TestMeasurement() {
+  const bool started = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
+  ToonResultaat(F("Meting starten"), started);
+
+  if (!started) {
+    ToonToestandADS1115();
+    GA_SERIAL.println(F("Sluit de ADS1115 aan en kies opnieuw 3."));
+    ToonResultaat(F("RESULTAAT Meting"), false);
+    return;
+  }
+
+  const int errorsBefore = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
+  GA_SERIAL.println(F("Maak nu de ADS1115 los (5 s)..."));
+  delay(5000);
+
+  const unsigned long startMS = millis();
+  while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - startMS <= 150UL) { yield(); }
+
+  const int waarde = sensorFsrRfpSet1->GetAnalogRead();
+  GA_SERIAL.print(F("GetAnalogRead (verwacht 0): "));
+  GA_SERIAL.println(waarde);
+  ToonToestandADS1115();
+  const int errorsAfter = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
+
+  if (errorsAfter == 0) {
+    GA_SERIAL.println(F("RESULTAAT Meting: NIET GETEST, de ADS1115 was nog aangesloten"));
+    return;
+  }
+
+  ToonResultaat(F("RESULTAAT Meting"), waarde == 0 && errorsAfter == errorsBefore + 1);
+  GA_SERIAL.println(F("Sluit de ADS1115 weer aan."));
+}
+
+// Keuze 4: eerst de sensor, daarna Data, als laatste de Extender.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  if (sensorFsrRfpSet1 != nullptr) {
+    const bool signedOff = sensorFsrRfpSet1->afmelden();
+    ToonResultaat(F("Sensor afmelden"), signedOff);
+    gelukt = gelukt && signedOff;
+
+    if (signedOff) {
+      // afmelden() heeft de sensor verwijderd.
+      sensorFsrRfpSet1 = nullptr;
+    }
+  }
+
+  const bool extenderSignedOff = extenderADS1115.afmelden();
+  ToonResultaat(F("ADS1115 afmelden"), extenderSignedOff);
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt && extenderSignedOff);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
   #if defined(DEBUG)
@@ -63,23 +139,24 @@ void setup() {
   GA_SERIAL.println(F("=== FsrRfp test ophalen na verlies van de ADC (T2-5) ==="));
   sensorFsrRfpSet1 = GedeeldeBusNewComponent<struct FsrRfp>(&extenderADS1115, GedeeldeBusComponent::FsrRfp);
   ToonResultaat(F("Sensor aanmelden/controleren/inpluggen/activeren"), sensorFsrRfpSet1 != nullptr);
-  if (sensorFsrRfpSet1 == nullptr) GA_SERIAL.println(F("RESULTAAT: FOUT"));
+
+  if (sensorFsrRfpSet1 != nullptr) {
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
 }
 
 void loop() {
-  if (sensorFsrRfpSet1 == nullptr) return;
-  ToonToestandADS1115();
-  const bool gestart = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
-  GA_SERIAL.print(F("Start: "));
-  GA_SERIAL.println(gestart ? F("gestart") : F("niet gestart (bezet, uitgeschakeld of fout)"));
-  if (!gestart) { delay(1000); return; }
-  GA_SERIAL.println(F("Maak nu de ADS1115 los (5 s)..."));
-  delay(5000);
-  const unsigned long begin = millis();
-  while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - begin <= 150) { yield(); }
-  GA_SERIAL.print(F("GetAnalogRead (0 als de ADS1115 los is): "));
-  GA_SERIAL.println(sensorFsrRfpSet1->GetAnalogRead());
-  ToonToestandADS1115();
-  GA_SERIAL.println();
-  delay(1000);
+  if (sensorFsrRfpSet1 != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

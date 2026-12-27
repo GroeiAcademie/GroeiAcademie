@@ -31,6 +31,48 @@ void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
   GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
 }
 
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("Test: de sensor FsrRfp wordt op een PCF8574 geweigerd, want die kan niet analoog meten."));
+  GA_SERIAL.println(F("Jij: niets doen, alleen het resultaat bekijken."));
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = Meting"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  extenderPCF8574.Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 3: de sensor op de verkeerde Extender aanmelden.
+void TestMeasurement() {
+  if (sensorFsrRfpSet1 == nullptr) {
+    sensorFsrRfpSet1 = GedeeldeBusNewComponent<struct FsrRfp>(&extenderPCF8574, GedeeldeBusComponent::FsrRfp, 0, 1, 2, 3,
+        HardwareResourceToegang::GEDEELD, 1);
+  }
+
+  ToonResultaat(F("FsrRfp op PCF8574 geweigerd (verwacht)"), sensorFsrRfpSet1 == nullptr);
+  ToonResultaat(F("RESULTAAT Meting"), sensorFsrRfpSet1 == nullptr);
+}
+
+// Keuze 4.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool extenderSignedOff = extenderPCF8574.afmelden();
+  ToonResultaat(F("PCF8574 afmelden"), extenderSignedOff);
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt && extenderSignedOff);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
   #if defined(DEBUG)
@@ -46,11 +88,23 @@ void setup() {
   ToonResultaat(F("PCF8574 aanmelden/controleren/inpluggen/activeren"), extenderGelukt);
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extenderPCF8574);
 
-  sensorFsrRfpSet1 = GedeeldeBusNewComponent<struct FsrRfp>(&extenderPCF8574, GedeeldeBusComponent::FsrRfp, 0, 1, 2, 3,
-      HardwareResourceToegang::GEDEELD, 1);
-  ToonResultaat(F("FsrRfp op PCF8574 geweigerd (verwacht)"), sensorFsrRfpSet1 == nullptr);
-  GA_SERIAL.println(sensorFsrRfpSet1 == nullptr ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
+  if (extenderGelukt) {
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
 }
 
 void loop() {
+  if (extenderPCF8574.aangemeld && extenderPCF8574.ingeplugd && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestMeasurement(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }

@@ -1,66 +1,141 @@
-// Sensor: HW201 via MCP23017 + ADS1115: OUT (DO) -> MCP23017 GPA0, AO -> ADS1115 AIN0 (MIXED).
-// Test tot en met de meting in loop(). Compilatie en hardwarewerking zijn nog niet bewezen.
+// ============================================================================
+// Sensor: HW201 via MCP23017 en ADS1115
+// ============================================================================
+// Test alle fases, de meetfuncties en Data van de HW201, met een menu.
+// ============================================================================
+// Aansluiten (HW201-module, UNO R4):
+//   VCC -> 5V,
+//   GND -> GND,
+//   OUT -> GPA0 van de MCP23017,
+//   AO  -> A0 van de ADS1115.
+//
+// Aansluiten (MCP23017-module, UNO R4):
+//   VCC          -> 5V,
+//   GND          -> GND,
+//   SCL          -> SCL,
+//   SDA          -> SDA,
+//   A0, A1 en A2 -> GND (adres 0x20),
+//   RESET        -> 5V (altijd hoog),
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   GPA0         -> OUT van de HW201.
+//
+// Aansluiten (ADS1115-module, UNO R4):
+//   VDD  -> 5V,
+//   GND  -> GND,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   ADDR -> GND (adres 0x48),
+//   ALRT blijft los,
+//   A0   -> AO van de HW201.
+//
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+//   VCC    -> 3,3V,
+//   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO     -> D12 (MISO),
+//   GND    -> GND,
+//   CLK    -> D13 (SCK),
+//   DI     -> D11 (MOSI).
+//
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+//   GND    -> GND,
+//   VCC    -> 5V,
+//   MISO   -> D12,
+//   MOSI   -> D11,
+//   SCK    -> D13,
+//   CS     -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards, alleen voor keuze 3 en 6:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+// ============================================================================
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigMCP23017.h:  #define EXTENDER_MCP23017_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_MCP23017_1 0x20
+//   src/Configuratie/Extenders/ConfigADS1115.h:   #define EXTENDER_ADS1115_AANTAL 1
+//                                                 #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
+//   src/Configuratie/Sensoren/ConfigHW201.h:      #define SENSOR_HW201_AANTAL 1
+//   src/Configuratie/UserConfig.h:                #define GEDEELDE_BUS_MIXED_PINS 1
+//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+// ============================================================================
 
 #include <GroeiAcademie.h>
 
 #if SENSOR_HW201_AANTAL != 1
   #error Zet SENSOR_HW201_AANTAL in src/Configuratie/Sensoren/ConfigHW201.h op 1 voor deze test.
 #endif
+
 #if EXTENDER_MCP23017_AANTAL == 0
   #error Zet EXTENDER_MCP23017_AANTAL in src/Configuratie/Extenders/ConfigMCP23017.h op minstens 1 voor deze test.
 #endif
+
 #if EXTENDER_ADS1115_AANTAL == 0
   #error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1 voor deze test.
 #endif
+
 #if !GEDEELDE_BUS_MIXED_PINS
   #error Zet GEDEELDE_BUS_MIXED_PINS op 1 in UserConfig.h voor deze test.
 #endif
-#if DATA_LAYER_CONFIG != DATA_TYPE_NONE
-  #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.
-#endif
 
 #if EXTENDER_MCP23017_AANTAL == 1
-ExtenderMCP23017 extenderMCP23017(
-  &Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23017,
-  I2C_ADDRESS_EXTENDER_MCP23017_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_MCP23017_1_INTA, EXTENDER_MCP23017_1_INTB, EXTENDER_MCP23017_1_RESET
-);
+ExtenderMCP23017 extenderMCP23017(&Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23017, I2C_ADDRESS_EXTENDER_MCP23017_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_MCP23017_1_INTA, EXTENDER_MCP23017_1_INTB, EXTENDER_MCP23017_1_RESET);
 #else
-ExtenderMCP23017 extenderMCP23017(
-  &Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23017,
-  HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0
-);
+ExtenderMCP23017 extenderMCP23017(&Native, GedeeldeBusComponent::DIGITAL_PINS_MCP23017, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0);
 #endif
 
 #if EXTENDER_ADS1115_AANTAL == 1
-ExtenderADS1115 extenderADS1115(
-  &Native,
-  GedeeldeBusComponent::ADC_ADS1115,
-  I2C_ADDRESS_EXTENDER_ADS1115_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_ADS1115_1_ALERT_RDY
-);
+ExtenderADS1115 extenderADS1115(&Native, GedeeldeBusComponent::ADC_ADS1115, I2C_ADDRESS_EXTENDER_ADS1115_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_ADS1115_1_ALERT_RDY);
 #else
-ExtenderADS1115 extenderADS1115(
-  &Native,
-  GedeeldeBusComponent::ADC_ADS1115,
-  HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0
-);
+ExtenderADS1115 extenderADS1115(&Native, GedeeldeBusComponent::ADC_ADS1115, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0);
 #endif
 
 HW201* sensor = nullptr;
 
-void setup() {
-  GA_SERIAL.begin(SERIAL_BAUDRATE);
-  while (!GA_SERIAL) { ; }
-  GA_SERIAL.println(F("TEST: Sensor_HW201_MCP23017_ADS1115_MIXED"));
-  const bool gelukt = extenderMCP23017.aanmelden() && extenderMCP23017.controleren() && extenderMCP23017.inpluggen() && extenderMCP23017.activeren() &&
-                      extenderADS1115.aanmelden() && extenderADS1115.controleren() && extenderADS1115.inpluggen() && extenderADS1115.activeren();
-  GA_SERIAL.println(gelukt ? F("EXTENDERS: OK") : F("EXTENDERS: FOUT"));
-  if (!gelukt) return;
-  sensor = GedeeldeBusNewComponent<HW201>(&extenderMCP23017, GedeeldeBusComponent::HW201, static_cast<HardwareResourcePin>(static_cast<uint8_t>(ExtenderMCP23017::ExtenderPins::EP_GPA0)), &extenderADS1115, static_cast<uint8_t>(ExtenderADS1115::ExtenderPins::EP_AIN0));
-  GA_SERIAL.println(sensor ? F("LIFECYCLE: OK") : F("LIFECYCLE: FOUT"));
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
 }
 
-void loop() {
-  if (sensor == nullptr) return;
+void ShowConnectedStorage() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->FLASHviaSPI[0] != nullptr ? F("FLASH: aangesloten") : F("FLASH: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->MICROSDviaSPI[0] != nullptr ? F("microSD: aangesloten") : F("microSD: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
+  GA_SERIAL.println(F("7 = Afmelden"));
+}
+
+// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+void ShowMeasurements() {
   static unsigned long laatsteRapport = 0;
   if (millis() - laatsteRapport < 200UL) return;
   laatsteRapport = millis();
@@ -77,5 +152,286 @@ void loop() {
     GA_SERIAL.println(waarde);
   } else {
     GA_SERIAL.println(F("Detectie OUT: UITLEESFOUT"));
+  }
+}
+
+// Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
+bool ReadOneMeasurement() {
+  float waarde = NAN;
+  const unsigned long startMS = millis();
+
+  while (millis() - startMS < 1000UL) {
+    if (sensor->LeesHoofdwaarde(waarde)) return true;
+    yield();
+  }
+
+  return false;
+}
+
+// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+void TestMeasurement() {
+  GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
+  const unsigned long showStartMS = millis();
+
+  while (millis() - showStartMS < 10000UL) {
+    ShowMeasurements();
+    yield();
+  }
+
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("LeesHoofdwaarde"), gelukt);
+
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
+}
+
+// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+void TestDataDirect() {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data == nullptr) {
+    GA_SERIAL.println(F("Data: niet actief"));
+    return;
+  }
+
+  // Eerst de oude metingen uit de QueueOrStack halen, zodat de volgende waarde de nieuwe meting is.
+  while (sensor->ReadQueueOrStackStatus(1) >= 0) { (void)sensor->ReadQueueOrStackFloat(1); }
+
+  // Een geslaagde meting schrijft de sensor zelf naar Data met WriteQueueOrStack().
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("Meting"), gelukt);
+
+  const int8_t queueStatus = sensor->ReadQueueOrStackStatus(1);
+  ToonResultaat(F("WriteQueueOrStack en ReadQueueOrStackStatus"), queueStatus >= 0);
+  gelukt = gelukt && queueStatus >= 0;
+
+  const float channel1 = sensor->ReadQueueOrStackFloat(1);
+  GA_SERIAL.print(F("ReadQueueOrStackFloat, voorwerp (0 of 1): "));
+
+  if (isnan(channel1)) {
+    GA_SERIAL.println(F("nog geen waarde"));
+  } else {
+    GA_SERIAL.println(channel1);
+  }
+
+  gelukt = gelukt && !isnan(channel1);
+
+  ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#else
+  GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+void TestDataFLASH() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("FLASH: niet aangesloten"));
+    return;
+  }
+
+  // StreamingStart() zoekt de eerste vrije plaats op de hele chip: dat kan lang duren.
+  GA_SERIAL.println(F("FLASH: vrije plaats zoeken, even wachten..."));
+  Data->StreamingStart();
+  bool gelukt = Data->flashStreamingStarted[0];
+  ToonResultaat(F("StreamingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  Data->StreamingStop();
+  const bool stopped = !Data->streamingActief && !Data->streamingWriteFailed;
+  ToonResultaat(F("StreamingStop zonder schrijffout"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->StreamingRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("StreamingRead via Data = laatste meting"), readBack);
+
+  float sensorValue = NAN;
+  const bool sensorReadBack = sensor->StreamingRead(1, sensorValue) && sensorValue == lastMeasurement.lastValueFloat;
+  ToonResultaat(F("StreamingRead via HW201 = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT FLASH"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 6: opnemen op microSD (SENSOR.DAT), stoppen en de laatste meting teruglezen.
+void TestDataMicroSD() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  Data->RecordingStart();
+  bool gelukt = Data->recordingActief;
+  ToonResultaat(F("RecordingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 5; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("5 metingen"), gelukt);
+
+  const bool stopped = Data->RecordingStop();
+  ToonResultaat(F("RecordingStop"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->RecordRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("RecordRead via Data = laatste meting"), readBack);
+
+  float sensorValue = NAN;
+  const bool sensorReadBack = sensor->RecordRead(1, sensorValue) && sensorValue == lastMeasurement.lastValueFloat;
+  ToonResultaat(F("RecordRead via HW201 = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT microSD"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (sensor != nullptr) sensor->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 7: eerst de sensor, daarna Data, als laatste de Extender.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool sensorSignedOff = sensor->afmelden();
+  ToonResultaat(F("HW201 afmelden"), sensorSignedOff);
+  gelukt = gelukt && sensorSignedOff;
+
+  if (sensorSignedOff) {
+    // afmelden() heeft de sensor verwijderd.
+    sensor = nullptr;
+  }
+
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data != nullptr) {
+    const bool dataSignedOff = Data->afmelden();
+    ToonResultaat(F("Data afmelden"), dataSignedOff);
+    gelukt = gelukt && dataSignedOff;
+
+    if (dataSignedOff) {
+      // afmelden() heeft Data verwijderd.
+      Data = nullptr;
+    }
+  }
+#endif
+
+  const bool extenderADS1115SignedOff = extenderADS1115.afmelden();
+  ToonResultaat(F("ADS1115 afmelden"), extenderADS1115SignedOff);
+  gelukt = gelukt && extenderADS1115SignedOff;
+
+  const bool extenderMCP23017SignedOff = extenderMCP23017.afmelden();
+  ToonResultaat(F("MCP23017 afmelden"), extenderMCP23017SignedOff);
+  gelukt = gelukt && extenderMCP23017SignedOff;
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
+void setup() {
+  GA_SERIAL.begin(SERIAL_BAUDRATE);
+
+  #if defined(DEBUG)
+  while (!GA_SERIAL) { ; }
+  #else
+  const unsigned long startTijd = millis();
+  while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
+  #endif
+
+  GA_SERIAL.println(F("TEST: Sensor_HW201_MCP23017_ADS1115_MIXED"));
+
+  bool gelukt = extenderMCP23017.aanmelden();
+  ToonResultaat(F("MCP23017 aanmelden"), gelukt);
+
+  if (gelukt) {
+    gelukt = extenderMCP23017.controleren();
+    ToonResultaat(F("MCP23017 controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMCP23017.inpluggen();
+    ToonResultaat(F("MCP23017 inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderMCP23017.activeren();
+    ToonResultaat(F("MCP23017 activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderADS1115.aanmelden();
+    ToonResultaat(F("ADS1115 aanmelden"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderADS1115.controleren();
+    ToonResultaat(F("ADS1115 controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderADS1115.inpluggen();
+    ToonResultaat(F("ADS1115 inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extenderADS1115.activeren();
+    ToonResultaat(F("ADS1115 activeren"), gelukt);
+  }
+
+  GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extenderADS1115);
+
+  if (gelukt) {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+    if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_LAYER_CONFIG);
+    ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
+#endif
+
+    sensor = GedeeldeBusNewComponent<HW201>(&extenderMCP23017, GedeeldeBusComponent::HW201, static_cast<HardwareResourcePin>(static_cast<uint8_t>(ExtenderMCP23017::ExtenderPins::EP_GPA0)), &extenderADS1115, static_cast<uint8_t>(ExtenderADS1115::ExtenderPins::EP_AIN0));
+    ToonResultaat(F("HW201 aanmelden/controleren/inpluggen/activeren"), sensor != nullptr);
+  }
+
+  if (sensor != nullptr) {
+    ShowConnectedStorage();
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
+}
+
+void loop() {
+  if (sensor != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowConnectedStorage(); ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestDataFLASH(); break;
+      case '4': TestDataDirect(); break;
+      case '5': TestMeasurement(); break;
+      case '6': TestDataMicroSD(); break;
+      case '7': TestAfmelden(); break;
+      default: break;
+    }
   }
 }

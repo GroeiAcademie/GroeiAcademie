@@ -1,18 +1,69 @@
-// Sensor: DS18B20 via DS2482v800, 1-Wire-kanaal IO0.
+// ============================================================================
+// Sensor: DS18B20 via DS2482v800
+// ============================================================================
+// Test alle fases, de meetfuncties en Data van de DS18B20, met een menu.
 // Officieel Adafruit_DS248x-bridgecontract wordt binnen de bestaande FrameWork-driver gebruikt.
-// DS18B20 DQ naar IO0, volgens de officiële DS18B20-voedings- en pull-up-eisen.
-// Een fysieke Sensor op IO0 is noodzakelijk voor een geslaagde Activeren().
+// ============================================================================
+// Aansluiten (DS18B20, UNO R4):
+//   GND -> GND,
+//   DQ  -> IO0 van de DS2482v800, met een weerstand van 4,7 kOhm naar 5V,
+//   VDD -> 5V.
+//
+// Aansluiten (DS2482-800-module, UNO R4):
+//   VCC             -> 5V,
+//   GND             -> GND,
+//   SDA             -> SDA,
+//   SCL             -> SCL,
+//   AD0, AD1 en AD2 -> GND (adres 0x18),
+//   IO0             -> DQ van de DS18B20.
+//
+// Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 3:
+//   VCC    -> 3,3V,
+//   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   DO     -> D12 (MISO),
+//   GND    -> GND,
+//   CLK    -> D13 (SCK),
+//   DI     -> D11 (MOSI).
+//
+// Aansluiten (MicroSD Card Adapter: HW-125, UNO R4), alleen voor keuze 6:
+//   GND    -> GND,
+//   VCC    -> 5V,
+//   MISO   -> D12,
+//   MOSI   -> D11,
+//   SCK    -> D13,
+//   CS     -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//
+// SDA en SCL op andere boards:
+//   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
+//   ESP32-S3 ARDI-32:         SDA = GPIO38, SCL = GPIO39
+//   ESP32-S3 DEV:             SDA = GPIO8,  SCL = GPIO9
+//   RP2040 Cytron Maker UNO:  SDA = GPIO20, SCL = GPIO21
+//   STM32 F401RE Nucleo:      SDA = PB9,    SCL = PB8
+//
+// MOSI, MISO en SCK op andere boards, alleen voor keuze 3 en 6:
+//   ESP32 D1 UNO R32:         MOSI = GPIO23, MISO = GPIO19, SCK = GPIO18
+//   ESP32-S3 ARDI-32 en DEV:  MOSI = GPIO11, MISO = GPIO13, SCK = GPIO12
+//   RP2040 Cytron Maker UNO:  MOSI = GPIO11, MISO = GPIO12, SCK = GPIO10
+//   STM32 F401RE Nucleo:      MOSI = PA7,    MISO = PA6,    SCK = PA5
+// ============================================================================
+// Configuratie:
+//   src/Configuratie/Extenders/ConfigDS2482v800.h:  #define EXTENDER_DS2482_800_AANTAL 1
+//                                                   #define I2C_ADDRESS_EXTENDER_DS2482_800_1 0x18
+//   src/Configuratie/Sensoren/ConfigDS18B20.h:      #define SENSOR_DS18B20_AANTAL 1
+//   src/Configuratie/UserConfig.h, alleen voor keuze 3, 4 en 6:
+//     #define DATA_LAYER_CONFIG (DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI)
+//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
+//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+// ============================================================================
 
 #include <GroeiAcademie.h>
 
 #if SENSOR_DS18B20_AANTAL != 1
   #error Zet SENSOR_DS18B20_AANTAL in src/Configuratie/Sensoren/ConfigDS18B20.h op 1 voor deze test.
 #endif
+
 #if EXTENDER_DS2482_800_AANTAL == 0
   #error Zet EXTENDER_DS2482_800_AANTAL in src/Configuratie/Extenders/ConfigDS2482v800.h op minstens 1 voor deze test.
-#endif
-#if DATA_LAYER_CONFIG != DATA_TYPE_NONE
-  #error Zet DATA_LAYER_CONFIG op DATA_TYPE_NONE voor deze test.
 #endif
 
 #if EXTENDER_DS2482_800_AANTAL == 1
@@ -23,20 +74,39 @@ ExtenderDS2482v800 extender(&Native, GedeeldeBusComponent::ONE_WIRE_DS2482v800, 
 
 DS18B20* sensor = nullptr;
 
-void setup() {
-  GA_SERIAL.begin(SERIAL_BAUDRATE);
-  while (!GA_SERIAL) { ; }
-  GA_SERIAL.println(F("TEST: Sensor_DS18B20_DS2482v800"));
-  GA_SERIAL.println(F("MEETTEST: Verwarm de probe licht en controleer temperatuurevolutie."));
-  const bool parentOK = extender.aanmelden() && extender.controleren() && extender.inpluggen() && extender.activeren();
-  GA_SERIAL.println(parentOK ? F("EXTENDER: OK") : F("EXTENDER: FOUT"));
-  if (!parentOK) return;
-  sensor = GedeeldeBusNewComponent<DS18B20>(&extender, GedeeldeBusComponent::DS18B20, static_cast<HardwareResourcePin>(static_cast<uint8_t>(ExtenderDS2482v800::ExtenderPins::EP_IO0)));
-  GA_SERIAL.println(sensor ? F("SENSOR: OK") : F("SENSOR: FOUT"));
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
 }
 
-void loop() {
-  if (sensor == nullptr) return;
+void ShowConnectedStorage() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->FLASHviaSPI[0] != nullptr ? F("FLASH: aangesloten") : F("FLASH: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  GA_SERIAL.println(Data != nullptr && Data->MICROSDviaSPI[0] != nullptr ? F("microSD: aangesloten") : F("microSD: niet aangesloten"));
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = FLASH: data opslaan en lezen"));
+  GA_SERIAL.println(F("4 = Geheugen: data opslaan en lezen"));
+  GA_SERIAL.println(F("5 = Meting"));
+  GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
+  GA_SERIAL.println(F("7 = Afmelden"));
+}
+
+// De metingen van deze sketch: keuze 5 herhaalt dit 10 seconden.
+void ShowMeasurements() {
   if (!sensor->temperatuurmetingGestart && !sensor->StartTemperatuurmeting()) {
     GA_SERIAL.println(F("Temperatuurmeting starten: FOUT"));
     return;
@@ -48,5 +118,281 @@ void loop() {
     GA_SERIAL.println(waarde);
   } else {
     GA_SERIAL.println(F("Temperatuur-uitlezing: FOUT"));
+  }
+}
+
+// Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
+bool ReadOneMeasurement() {
+  if (!sensor->temperatuurmetingGestart && !sensor->StartTemperatuurmeting()) return false;
+
+  const unsigned long startMS = millis();
+  while (!sensor->IsTemperatuurmetingKlaar() && millis() - startMS <= 1000UL) { yield(); }
+
+  float waarde = NAN;
+  return sensor->IsTemperatuurmetingKlaar() && sensor->LeesHoofdwaarde(waarde);
+}
+
+// Keuze 5: 10 seconden meten, daarna alle meetfuncties.
+void TestMeasurement() {
+  GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
+  const unsigned long showStartMS = millis();
+
+  while (millis() - showStartMS < 10000UL) {
+    ShowMeasurements();
+    yield();
+  }
+
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("LeesHoofdwaarde"), gelukt);
+
+  // Meetcyclus in stappen: starten, klaar, ophalen.
+  const bool started = sensor->temperatuurmetingGestart || sensor->StartTemperatuurmeting();
+  ToonResultaat(F("StartTemperatuurmeting"), started);
+  gelukt = gelukt && started;
+
+  const unsigned long startMS = millis();
+  while (!sensor->IsTemperatuurmetingKlaar() && millis() - startMS <= 1000UL) { yield(); }
+
+  const bool ready = sensor->IsTemperatuurmetingKlaar();
+  ToonResultaat(F("IsTemperatuurmetingKlaar"), ready);
+
+  // LeesHoofdwaarde().
+  float hoofdwaarde = NAN;
+  const bool hoofdwaardeSucceeded = sensor->LeesHoofdwaarde(hoofdwaarde);
+  ToonResultaat(F("LeesHoofdwaarde"), hoofdwaardeSucceeded);
+  GA_SERIAL.print(F("Temperatuur (C): "));
+  GA_SERIAL.println(hoofdwaarde);
+  gelukt = gelukt && hoofdwaardeSucceeded;
+  gelukt = gelukt && ready;
+
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
+}
+
+// Keuze 4: een meting via Data in het geheugen opslaan en teruglezen.
+void TestDataDirect() {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data == nullptr) {
+    GA_SERIAL.println(F("Data: niet actief"));
+    return;
+  }
+
+  // Eerst de oude metingen uit de QueueOrStack halen, zodat de volgende waarde de nieuwe meting is.
+  while (sensor->ReadQueueOrStackStatus(1) >= 0) { (void)sensor->ReadQueueOrStackFloat(1); }
+
+  // Een geslaagde meting schrijft de sensor zelf naar Data met WriteQueueOrStack().
+  bool gelukt = ReadOneMeasurement();
+  ToonResultaat(F("Meting"), gelukt);
+
+  const int8_t queueStatus = sensor->ReadQueueOrStackStatus(1);
+  ToonResultaat(F("WriteQueueOrStack en ReadQueueOrStackStatus"), queueStatus >= 0);
+  gelukt = gelukt && queueStatus >= 0;
+
+  const float channel1 = sensor->ReadQueueOrStackFloat(1);
+  GA_SERIAL.print(F("ReadQueueOrStackFloat, temperatuur (C): "));
+
+  if (isnan(channel1)) {
+    GA_SERIAL.println(F("nog geen waarde"));
+  } else {
+    GA_SERIAL.println(channel1);
+  }
+
+  gelukt = gelukt && !isnan(channel1);
+
+  ToonResultaat(F("RESULTAAT Geheugen"), gelukt);
+#else
+  GA_SERIAL.println(F("Data: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 3: opnemen op FLASH, stoppen en de laatste meting teruglezen.
+void TestDataFLASH() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
+  if (Data == nullptr || Data->FLASHviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("FLASH: niet aangesloten"));
+    return;
+  }
+
+  // StreamingStart() zoekt de eerste vrije plaats op de hele chip: dat kan lang duren.
+  GA_SERIAL.println(F("FLASH: vrije plaats zoeken, even wachten..."));
+  Data->StreamingStart();
+  bool gelukt = Data->flashStreamingStarted[0];
+  ToonResultaat(F("StreamingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 3; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("3 metingen"), gelukt);
+
+  Data->StreamingStop();
+  const bool stopped = !Data->streamingActief && !Data->streamingWriteFailed;
+  ToonResultaat(F("StreamingStop zonder schrijffout"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->StreamingRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("StreamingRead via Data = laatste meting"), readBack);
+
+  float sensorValue = NAN;
+  const bool sensorReadBack = sensor->StreamingRead(1, sensorValue) && sensorValue == lastMeasurement.lastValueFloat;
+  ToonResultaat(F("StreamingRead via DS18B20 = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT FLASH"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("FLASH: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 6: opnemen op microSD (SENSOR.DAT), stoppen en de laatste meting teruglezen.
+void TestDataMicroSD() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  Data->RecordingStart();
+  bool gelukt = Data->recordingActief;
+  ToonResultaat(F("RecordingStart"), gelukt);
+
+  for (uint8_t teller = 0; teller < 3; teller++) {
+    if (!ReadOneMeasurement()) gelukt = false;
+    delay(20);
+  }
+
+  ToonResultaat(F("3 metingen"), gelukt);
+
+  const bool stopped = Data->RecordingStop();
+  ToonResultaat(F("RecordingStop"), stopped);
+
+  // Een kopie met bewust een andere waarde: alleen een echte teruglezing maakt ze juist.
+  const SensorQueueOrStack lastMeasurement = sensor->QueueOrStack[0];
+  SensorQueueOrStack readBackChannel = lastMeasurement;
+  readBackChannel.lastValueUInt32 = ~lastMeasurement.lastValueUInt32;
+  const bool readBack = Data->RecordRead(*sensor, 1, readBackChannel) && readBackChannel.lastValueUInt32 == lastMeasurement.lastValueUInt32;
+  ToonResultaat(F("RecordRead via Data = laatste meting"), readBack);
+
+  float sensorValue = NAN;
+  const bool sensorReadBack = sensor->RecordRead(1, sensorValue) && sensorValue == lastMeasurement.lastValueFloat;
+  ToonResultaat(F("RecordRead via DS18B20 = laatste meting"), sensorReadBack);
+
+  ToonResultaat(F("RESULTAAT microSD"), gelukt && stopped && readBack && sensorReadBack);
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  if (sensor != nullptr) sensor->Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 7: eerst de sensor, daarna Data, als laatste de Extender.
+void TestAfmelden() {
+  bool gelukt = true;
+
+  const bool sensorSignedOff = sensor->afmelden();
+  ToonResultaat(F("DS18B20 afmelden"), sensorSignedOff);
+  gelukt = gelukt && sensorSignedOff;
+
+  if (sensorSignedOff) {
+    // afmelden() heeft de sensor verwijderd.
+    sensor = nullptr;
+  }
+
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+  if (Data != nullptr) {
+    const bool dataSignedOff = Data->afmelden();
+    ToonResultaat(F("Data afmelden"), dataSignedOff);
+    gelukt = gelukt && dataSignedOff;
+
+    if (dataSignedOff) {
+      // afmelden() heeft Data verwijderd.
+      Data = nullptr;
+    }
+  }
+#endif
+
+  const bool extenderSignedOff = extender.afmelden();
+  ToonResultaat(F("DS2482v800 afmelden"), extenderSignedOff);
+  gelukt = gelukt && extenderSignedOff;
+
+  ToonResultaat(F("RESULTAAT afmelden"), gelukt);
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
+
+void setup() {
+  GA_SERIAL.begin(SERIAL_BAUDRATE);
+
+  #if defined(DEBUG)
+  while (!GA_SERIAL) { ; }
+  #else
+  const unsigned long startTijd = millis();
+  while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
+  #endif
+
+  GA_SERIAL.println(F("TEST: Sensor_DS18B20_DS2482v800"));
+  GA_SERIAL.println(F("MEETTEST: Verwarm de probe licht en controleer temperatuurevolutie."));
+
+  bool gelukt = extender.aanmelden();
+  ToonResultaat(F("DS2482v800 aanmelden"), gelukt);
+
+  if (gelukt) {
+    gelukt = extender.controleren();
+    ToonResultaat(F("DS2482v800 controleren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.inpluggen();
+    ToonResultaat(F("DS2482v800 inpluggen"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.activeren();
+    ToonResultaat(F("DS2482v800 activeren"), gelukt);
+  }
+
+  GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
+
+  if (gelukt) {
+#if (DATA_LAYER_CONFIG) != DATA_TYPE_NONE
+    if (Data == nullptr) Data = GedeeldeBusNewComponent<struct Data>(DATA_LAYER_CONFIG);
+    ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
+#endif
+
+    sensor = GedeeldeBusNewComponent<DS18B20>(&extender, GedeeldeBusComponent::DS18B20, static_cast<HardwareResourcePin>(static_cast<uint8_t>(ExtenderDS2482v800::ExtenderPins::EP_IO0)));
+    ToonResultaat(F("DS18B20 aanmelden/controleren/inpluggen/activeren"), sensor != nullptr);
+  }
+
+  if (sensor != nullptr) {
+    ShowConnectedStorage();
+    ShowHelp();
+  } else {
+    GA_SERIAL.println(F("RESULTAAT: FOUT"));
+  }
+}
+
+void loop() {
+  if (sensor != nullptr && GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    switch (choice) {
+      case '1': ShowConnectedStorage(); ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestDataFLASH(); break;
+      case '4': TestDataDirect(); break;
+      case '5': TestMeasurement(); break;
+      case '6': TestDataMicroSD(); break;
+      case '7': TestAfmelden(); break;
+      default: break;
+    }
   }
 }

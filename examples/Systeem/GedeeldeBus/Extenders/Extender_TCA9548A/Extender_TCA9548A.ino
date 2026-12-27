@@ -3,6 +3,9 @@
 // ============================================================================
 // Driver-/lifecycletest voor ExtenderTCA9548A.
 // Test: aanmelden() -> controleren() -> inpluggen() -> activeren() en daarna minimaal één echte driverfunctie.
+// Test alle fases en het openen en sluiten van een kanaal van de TCA9548A, met een menu.
+// Volledige communicatie op CH0. CH0 tot CH7: alleen openen en het kanaalregister teruglezen.
+// Zet geen ander apparaat met adres 0x48 rechtstreeks op SDA en SCL van het board.
 //
 // Aansluiten (TCA9548A-module, UNO R4):
 //   VIN  -> 5V,
@@ -11,6 +14,15 @@
 //   SCL  -> SCL,
 //   RST  -> 5V.
 // De test kiest kanaal 0 (selectChannel(0)); op de kanalen hoeft niets aangesloten te zijn.
+//
+// Aansluiten (ADS1115-module, UNO R4), alleen voor keuze 3:
+//   VDD       -> 5V,
+//   GND       -> GND,
+//   SCL       -> SC0 van de TCA9548A,
+//   SDA       -> SD0 van de TCA9548A,
+//   ADDR      -> GND (adres 0x48),
+//   ALRT      blijft los,
+//   A0 tot A3 blijven los.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
@@ -30,62 +42,137 @@
 #endif
 
 #if EXTENDER_TCA9548A_AANTAL == 1
-ExtenderTCA9548A extender(
-  &Native,
-  GedeeldeBusComponent::I2C_MULTIPLEXER_TCA9548A,
-  I2C_ADDRESS_EXTENDER_TCA9548A_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_TCA9548A_1_RESET
-);
+ExtenderTCA9548A extender(&Native, GedeeldeBusComponent::I2C_MULTIPLEXER_TCA9548A, I2C_ADDRESS_EXTENDER_TCA9548A_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_TCA9548A_1_RESET);
 #else
-ExtenderTCA9548A extender(
-  &Native,
-  GedeeldeBusComponent::I2C_MULTIPLEXER_TCA9548A,
-  HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0
-);
+ExtenderTCA9548A extender(&Native, GedeeldeBusComponent::I2C_MULTIPLEXER_TCA9548A, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, 0);
 #endif
+
+// Het I2C-apparaat op kanaal 0: een ADS1115 op adres 0x48.
+HardwareResourceTypeI2C channelDevice(&extender, GedeeldeBusComponent::ADC_ADS1115, 0x48, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, HardwareResourceToegang::GEDEELD, 0);
+
+void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
+  GA_SERIAL.print(stap);
+  GA_SERIAL.print(F(": "));
+  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+}
+
+void ShowHelp() {
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("1 = Help"));
+  GA_SERIAL.println(F("2 = Diagnose"));
+  GA_SERIAL.println(F("3 = Kanalen openen en sluiten"));
+  GA_SERIAL.println(F("4 = Afmelden"));
+}
+
+// Keuze 3: kanaal 0 openen en sluiten, daarna alle kanalen.
+void TestChannel() {
+  const bool available = extender.ComponentBeschikbaarTijdensRuntime();
+  ToonResultaat(F("ComponentBeschikbaarTijdensRuntime"), available);
+
+  // Kanaal 0 openen zoals het FrameWork dat voor een sensor doet: de ADS1115 moet antwoorden.
+  const bool opened = extender.SelectAccessForChild(&channelDevice);
+  ToonResultaat(F("SelectAccessForChild"), opened);
+  Wire.beginTransmission(0x48);
+  const bool deviceFound = Wire.endTransmission() == 0;
+  ToonResultaat(F("ADS1115 antwoordt op kanaal 0"), deviceFound);
+
+  // Kanaal 0 sluiten: de ADS1115 mag niet meer antwoorden.
+  extender.ReleaseAccessForChild(&channelDevice);
+  Wire.beginTransmission(0x48);
+  const bool deviceClosed = Wire.endTransmission() != 0;
+  ToonResultaat(F("ReleaseAccessForChild, ADS1115 antwoordt niet meer"), deviceClosed);
+
+  // Zoals een sensor: het resultaat van de toegang doorgeven aan de runtimecontrole.
+  const bool accessSucceeded = extender.ResultaatComponentToegangTijdensRuntimeVerwerken(opened);
+  ToonResultaat(F("ResultaatComponentToegangTijdensRuntimeVerwerken"), accessSucceeded);
+
+  // Hetzelfde kanaal via de functies van de library.
+  const bool librarySelected = extender.selectChannel(0);
+  ToonResultaat(F("selectChannel(0)"), librarySelected);
+  extender.ReleaseAccessForChild(&channelDevice);
+
+  // Daarna elk kanaal openen en het kanaalregister van de chip teruglezen.
+  bool allChannelsOpened = true;
+
+  for (uint8_t channel = 0; channel < 8; channel++) {
+    const bool selected = extender.selectChannel(channel);
+    const bool registerRead = Wire.requestFrom(extender.adres, static_cast<uint8_t>(1)) == 1;
+    const uint8_t channelRegister = registerRead ? static_cast<uint8_t>(Wire.read()) : 0;
+    const bool channelCorrect = selected && registerRead && channelRegister == static_cast<uint8_t>(1U << channel);
+    GA_SERIAL.print(F("CH"));
+    GA_SERIAL.print(channel);
+    GA_SERIAL.println(channelCorrect ? F(" openen: OK") : F(" openen: FOUT"));
+
+    if (!channelCorrect) allChannelsOpened = false;
+  }
+
+  extender.ReleaseAccessForChild(&channelDevice);
+
+  ToonResultaat(F("RESULTAAT kanaal"), available && allChannelsOpened && opened && deviceFound && deviceClosed && accessSucceeded && librarySelected);
+}
+
+// Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
+void TestDiagnose() {
+#ifdef DEBUG
+  extender.Diagnose();
+  GA_SERIAL.println(F("Diagnose: opgeroepen"));
+#else
+  GA_SERIAL.println(F("Diagnose: NIET GETEST, zet DEBUG aan in src/Configuratie/UserConfig.h"));
+#endif
+}
+
+// Keuze 4.
+void TestAfmelden() {
+  ToonResultaat(F("RESULTAAT afmelden"), extender.afmelden());
+  GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
+}
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
+
   #if defined(DEBUG)
   while (!GA_SERIAL) { ; }
   #else
-  unsigned long startTijd = millis();
+  const unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
   #endif
+
   GA_SERIAL.println(F("TEST: Extender_TCA9548A"));
 
-  GA_SERIAL.println(F("=== ExtenderTCA9548A driver-/lifecycletest ==="));
-
   bool gelukt = extender.aanmelden();
-  GA_SERIAL.print(F("aanmelden: "));
-  GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+  ToonResultaat(F("aanmelden"), gelukt);
 
   if (gelukt) {
     gelukt = extender.controleren();
-    GA_SERIAL.print(F("controleren: "));
-    GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+    ToonResultaat(F("controleren"), gelukt);
   }
 
   if (gelukt) {
     gelukt = extender.inpluggen();
-    GA_SERIAL.print(F("inpluggen: "));
-    GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+    ToonResultaat(F("inpluggen"), gelukt);
   }
 
   if (gelukt) {
     gelukt = extender.activeren();
-    GA_SERIAL.print(F("activeren: "));
-    GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
-  }
-
-  if (gelukt) {
-    gelukt = extender.selectChannel(0);
-    GA_SERIAL.print(F("selectChannel(0): "));
-    GA_SERIAL.println(gelukt ? F("OK") : F("FOUT"));
+    ToonResultaat(F("activeren"), gelukt);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
-  GA_SERIAL.println(gelukt ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
+  ToonResultaat(F("RESULTAAT"), gelukt);
+
+  if (gelukt) {
+    ShowHelp();
+  }
 }
 
 void loop() {
+  if (extender.aangemeld && extender.ingeplugd && GA_SERIAL.available() > 0) {
+    switch (GA_SERIAL.read()) {
+      case '1': ShowHelp(); break;
+      case '2': TestDiagnose(); break;
+      case '3': TestChannel(); break;
+      case '4': TestAfmelden(); break;
+      default: break;
+    }
+  }
 }
