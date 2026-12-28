@@ -35,7 +35,7 @@ if /I "!SPLIT_TEST_PER_FQBN!"=="TRUE" if /I "!IS_LOGGED!"=="FALSE" if not define
 
 if /I "!IS_LOGGED!"=="FALSE" (
     cls
-    if exist "%LOG_BESTAND%" del /q "%LOG_BESTAND%" >nul 2>&1
+    if exist "%LOG_BESTAND%" type nul >"%LOG_BESTAND%" 2>nul
     powershell -NoProfile -Command "& { & '%TEST_SCRIPT_BESTAND%' --logged %* 2>&1 | Tee-Object -FilePath '%LOG_BESTAND%'; exit $LASTEXITCODE }"
     exit /b !errorlevel!
 )
@@ -48,7 +48,7 @@ rem De tab geeft zelf ook --split-test-per-fqbn mee, zodat alleen die tab een ei
 rem Elke tab schrijft na het script zijn foutcode in een eigen statusbestand.
 rem REGRESSIETEST gaat expliciet als argument mee; REGRESSIE_PADEN blijft hetzelfde als bij een gewone run.
 for /f %%I in ('powershell -NoProfile -Command "[guid]::NewGuid().ToString('N')"') do set "GA_RUN_ID=%%I"
-if exist "!LOG_BESTAND!" del /q "!LOG_BESTAND!" >nul 2>&1
+if exist "!LOG_BESTAND!" type nul >"!LOG_BESTAND!" 2>nul
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $q=[char]34; $map=$env:TEMP+'\GA_Split_'+$env:GA_RUN_ID; New-Item -ItemType Directory -Path $map -Force | Out-Null; $dir=Split-Path -Parent $env:TEST_SCRIPT_BESTAND; $i=0; foreach($k in @('BASIC','EXTENDED','EXPERIMENTAL')){foreach($x in [regex]::Matches([Environment]::GetEnvironmentVariable($k+'_FQBN'),'\x22([^\x22]+)\x22')){$i++; $fq=$x.Groups[1].Value; $a='-w 0 new-tab --title {0}{1}: {2}{0} -d {0}{3}{0} powershell.exe -NoLogo -NoProfile -NoExit -Command {0}$env:BEPERK_TEST_TOT_FQBN=''{2}''\; $env:REGRESSIE_PADEN=''{7}''\; & ''{4}'' --no-pause --split-test-per-fqbn REGRESSIETEST={6}\; Set-Content -LiteralPath ''{5}'' -Value $LASTEXITCODE{0}' -f $q,($env:BESTANDSNAAM -replace '^TestLibrary','' -replace '-v2\.0\.0$',''),$fq,$dir,$env:TEST_SCRIPT_BESTAND,($map+'\'+$i+'.status'),$env:REGRESSIETEST,($env:REGRESSIE_PADEN -replace ';','\;'); Start-Process -FilePath 'wt.exe' -ArgumentList $a | Out-Null; Write-Host ('[SPLIT_TEST_PER_FQBN] Gestart '+$i+': '+$fq)}}; if($i -eq 0){throw 'Geen FQBN gevonden.'}"
 if errorlevel 1 (
     echo [FOUT] De tabs per FQBN konden niet worden gestart.

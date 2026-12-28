@@ -30,7 +30,7 @@ call :EXPECT_FAIL
 set "TEST_INO=examples\Systeem\GedeeldeBus\Foutinjecties\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel.ino"
 set "TEST_NAAM=ADC_OngeldigeChannel vereist EXTENDER_ADS7828_AANTAL 1"
 set "TEST_FLAGS=-DEXTENDER_ADS7828_AANTAL=0"
-set "VERWACHTE_FOUT=Stel EXTENDER_ADS7828_AANTAL op 1 voor deze negatieve contracttest."
+set "VERWACHTE_FOUT=Stel EXTENDER_ADS7828_AANTAL in src/Configuratie/Extenders/ConfigADS7828.h op 1 voor deze negatieve contracttest."
 call :EXPECT_FAIL
 
 echo.
@@ -38,6 +38,24 @@ set "TEST_INO=examples\Systeem\GedeeldeBus\Foutinjecties\Hardwaretest_Foutinject
 set "TEST_NAAM=EXTENDER_ADS1115_DATARATE: ongeldige configuratie (foutinjecties)"
 set "TEST_FLAGS=-DEXTENDER_ADS1115_DATARATE=8"
 set "VERWACHTE_FOUT=EXTENDER_ADS1115_DATARATE moet tussen 0 en 7 liggen."
+call :EXPECT_FAIL
+
+set "TEST_INO=examples\Systeem\GedeeldeBus\Foutinjecties\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel.ino"
+set "TEST_NAAM=DATA_TYPE_BLUETOOTH_UART vereist DATA_LAYER_BLUETOOTH_UART_AANTAL >= 1"
+set "TEST_FLAGS=-DDATA_LAYER_CONFIG=DATA_TYPE_BLUETOOTH_UART -DDATA_LAYER_BLUETOOTH_UART_AANTAL=0"
+set "VERWACHTE_FOUT=DATA_TYPE_BLUETOOTH_UART vereist DATA_LAYER_BLUETOOTH_UART_AANTAL >= 1."
+call :EXPECT_FAIL
+
+set "TEST_INO=examples\Systeem\GedeeldeBus\Foutinjecties\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel.ino"
+set "TEST_NAAM=DATA_LAYER_BLUETOOTH_UART_AANTAL > 0 vereist DATA_TYPE_BLUETOOTH_UART in DATA_LAYER_CONFIG"
+set "TEST_FLAGS=-DDATA_LAYER_CONFIG=DATA_TYPE_EEPROM_NATIVE -DDATA_LAYER_BLUETOOTH_UART_AANTAL=1"
+set "VERWACHTE_FOUT=DATA_LAYER_BLUETOOTH_UART_AANTAL > 0 vereist DATA_TYPE_BLUETOOTH_UART in DATA_LAYER_CONFIG."
+call :EXPECT_FAIL
+
+set "TEST_INO=examples\Systeem\GedeeldeBus\Foutinjecties\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel\Hardwaretest_Foutinjectie_ADC_OngeldigeChannel.ino"
+set "TEST_NAAM=DATA_LAYER_BLUETOOTH_UART_AANTAL ondersteunt momenteel maximaal 1 instantie"
+set "TEST_FLAGS=-DDATA_LAYER_CONFIG=DATA_TYPE_BLUETOOTH_UART -DDATA_LAYER_BLUETOOTH_UART_AANTAL=2"
+set "VERWACHTE_FOUT=DATA_LAYER_BLUETOOTH_UART_AANTAL ondersteunt momenteel maximaal 1 instantie."
 call :EXPECT_FAIL
 
 echo Totaal !TESTS! - OK !OK! - FOUT !FAIL!

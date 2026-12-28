@@ -62,7 +62,7 @@ call :EXPECT_FAIL
 set "TEST_INO=examples\Toepassingsgebieden\Stimulus\Tik_Enkele_Samen_Instortend_Cocktail\Tik_Enkele_Samen_Instortend_Cocktail.ino"
 set "TEST_NAAM=FsrRfp ZONDER ADS1115-EXTENDER"
 set "TEST_FLAGS=-DEXTENDER_ADS1115_AANTAL=0"
-set "VERWACHTE_FOUT=Zet EXTENDER_ADS1115_AANTAL in UserConfig.h op minstens 1: FsrRfp meet via een ADS1115-Extender."
+set "VERWACHTE_FOUT=Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1: FsrRfp meet via een ADS1115-Extender."
 call :EXPECT_FAIL
 
 set "TEST_INO=examples\Toepassingsgebieden\Stimulus\Tik_Enkele_Samen_Instortend_Cocktail\Tik_Enkele_Samen_Instortend_Cocktail.ino"
