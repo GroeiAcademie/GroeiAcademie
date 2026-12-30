@@ -175,6 +175,13 @@ void setup() {
     ToonResultaat(F("activeren"), gelukt);
   }
 
+  if (gelukt) {
+    extender.disable();
+    extender.selectChannel(ExtenderCD74HC4067::ExtenderPins::EP_Y0);
+    extender.enable();
+    GA_SERIAL.println(F("disable/selectChannel(Y0)/enable: OK"));
+  }
+
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
   ToonResultaat(F("RESULTAAT"), gelukt);
 

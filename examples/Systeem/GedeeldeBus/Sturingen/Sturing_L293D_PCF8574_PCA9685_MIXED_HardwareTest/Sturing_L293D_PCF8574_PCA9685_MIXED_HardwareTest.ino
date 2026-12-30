@@ -7,35 +7,47 @@
 // Hou een schakelaar in de motorvoeding bij de hand: valt de Extender weg, dan werkt STOP niet meer.
 // De HIGH van een PCF8574 is zwak: reageert de motor niet, meet dan of de L293D ze als hoog leest.
 //
-// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
-//   IN1 (pin 2)              -> P0 van de PCF8574,
-//   IN2 (pin 7)              -> P1 van de PCF8574,
-//   1,2EN (pin 1)            -> PWM 2 van de PCA9685,
-//   OUT1 (pin 3)             -> eerste draad van de motor,
-//   OUT2 (pin 6)             -> tweede draad van de motor,
-//   VCC1 (pin 16)            -> 5V,
-//   VCC2 (pin 8)             -> motorvoeding +,
-//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
-//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
+// Aansluiten (Mini L293D-module, UNO R4):
+//   Pinrij:
+//     VCC -> 5V,
+//     GND -> GND,
+//     IN1 -> P0 van de PCF8574,
+//     IN2 -> P1 van de PCF8574,
+//     IN3 blijft los,
+//     IN4 blijft los,
+//     EN1 -> PWM 2 van de PCA9685 (jumper van EN1 weghalen),
+//     EN2 -> jumper laten zitten.
+//
+//   Groene schroefklemmen:
+//     A-  -> - draad van de motor,
+//     A+  -> + draad van de motor,
+//     B-  blijft los,
+//     B+  blijft los,
+//     GND -> motorvoeding -,
+//     VIN -> motorvoeding +.
 //
 // Aansluiten (PCF8574-module, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los,
-//   P0           -> IN1 van de L293D,
-//   P1           -> IN2 van de L293D.
-//
-// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
 //   VCC   -> 5V,
 //   GND   -> GND,
 //   SDA   -> SDA,
 //   SCL   -> SCL,
-//   OE    blijft los,
-//   V+    blijft los,
-//   PWM 2 -> 1,2EN van de L293D.
+//
+//   P0    -> IN1 van de L293D,
+//   P1    -> IN2 van de L293D,
+//   P2 tot P7 blijven los,
+//   INT   blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
+//
+// Aansluiten (PCA9685-module, adres 0x40, UNO R4):
+//   GND  -> GND,
+//   OE   blijft los,
+//   SCL  -> SCL,
+//   SDA  -> SDA,
+//   VCC  -> 5V,
+//   V+   blijft los,
+//
+//   PWM 2 -> EN1 van de L293D.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -85,6 +97,7 @@ void toonStartInstructies() {
 
 void toonTestInstructies() {
   GA_SERIAL.println();
+
   switch (testStap) {
     case 0: GA_SERIAL.println(F("TEST 1: StelDraairichtingEnSnelheidIn(vooruit,800), StartMotor. Verwacht: circa 2 seconden in beginrichting.")); break;
     case 1: GA_SERIAL.println(F("TEST 2: StelSnelheidIn(800), BeweegVooruit. Verwacht: circa 2 seconden vooruit.")); break;
@@ -94,13 +107,14 @@ void toonTestInstructies() {
     case 5: GA_SERIAL.println(F("TEST 6: StelSnelheidIn tijdens beweging. Verwacht: na 0,8 seconde PWM van 500 naar 1300.")); break;
     default: GA_SERIAL.println(F("ALLE DC-MOTORFUNCTIES AANGEROEPEN. Controleer zelf het fysieke resultaat.")); return;
   }
-  GA_SERIAL.println(F("Controleer de motorruimte. Typ 1 + Enter om deze test te starten."));
+  
+  GA_SERIAL.println(F("Controleer de motorruimte. Druk 1 + Enter om deze test te starten."));
 }
 
 void toonFunctieResultaat(bool ok) { GA_SERIAL.println(ok ? F("FUNCTIEAANROEP: OK (geen toerental- of positiefeedback)") : F("FUNCTIEAANROEP: FOUT")); }
 
 void rondTestAf(bool ok) {
-  motorBesturing->StopMotor();
+  if (!motorBesturing->StopMotor()) ok = false;
   GA_SERIAL.println(F("MOTOR: STOP aangeroepen; driver-ENABLE = 0 gevraagd."));
   toonFunctieResultaat(ok);
   testActief = false;
@@ -117,12 +131,14 @@ void rondTestAf(bool ok) {
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: Sturing_L293D_PCF8574_PCA9685_MIXED_HardwareTest"));
   extenderPCA9685 = GedeeldeBusNewComponent<ExtenderPCA9685>(&Native, GedeeldeBusComponent::PWM_PCA9685, I2C_ADDRESS_EXTENDER_PCA9685_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL);
   if (extenderPCA9685 != nullptr) extenderPCF8574 = GedeeldeBusNewComponent<ExtenderPCF8574>(&Native, GedeeldeBusComponent::DIGITAL_PINS_PCF8574, I2C_ADDRESS_EXTENDER_PCF8574_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_PCF8574_1_INT);
@@ -131,22 +147,29 @@ void setup() {
   startGelukt = l293d != nullptr && motorBesturing != nullptr;
   if (startGelukt) motorBesturing->StopMotor();
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK. BEGINSTATUS: MOTOR GESTOPT.") : F("LEVENSCYCLUS: FOUT. GEEN TEST UITVOEREN."));
-  toonStartInstructies();
-  if (startGelukt) toonTestInstructies();
+
+  if (startGelukt) {
+    toonStartInstructies();
+    toonTestInstructies();
+  }
 }
 
 void loop() {
+  if (!startGelukt) return;
+
   if (GA_SERIAL.available()) {
     invoer = GA_SERIAL.readStringUntil('\n');
     invoer.trim();
     invoer.toUpperCase();
+
     if (invoer == "STOP") {
-      if (startGelukt) motorBesturing->StopMotor();
+      const bool ok = motorBesturing->StopMotor();
       testActief = false;
       testGestopt = true;
-      GA_SERIAL.println(F("STOP: driver uit. Herstart Arduino voor een nieuwe test."));
+      GA_SERIAL.println(ok ? F("STOP: driver uit. Herstart Arduino voor een nieuwe test.") : F("STOP: FOUT. Zet de motorvoeding uit."));
       return;
     }
+
     if (invoer == "1" && startGelukt && !testGestopt) {
       if (testActief && testStap == 3 && testFase == 1) {
         const bool ok = motorBesturing->HervatMotor();
@@ -164,7 +187,7 @@ void loop() {
       }
 
       if (testActief) {
-        GA_SERIAL.println(F("TEST BEZIG. Wacht op automatische stop of typ STOP."));
+        GA_SERIAL.println(F("TEST BEZIG. Wacht op automatische stop of druk STOP."));
         return;
       }
 
@@ -175,6 +198,7 @@ void loop() {
 
       GA_SERIAL.print(F("START TEST ")); GA_SERIAL.println(testStap + 1);
       bool ok = false;
+
       switch (testStap) {
         case 0: ok = motorBesturing->StelDraairichtingEnSnelheidIn(true, 800) && motorBesturing->StartMotor(); break;
         case 1: ok = motorBesturing->StelSnelheidIn(800) && motorBesturing->BeweegVooruit(); break;
@@ -195,11 +219,19 @@ void loop() {
       GA_SERIAL.println(F("FUNCTIEAANROEP: OK. Beweging heeft een automatische stoptijd."));
       return;
     }
-    GA_SERIAL.println(F("Geen geldige opdracht. Typ 1 + Enter, of STOP + Enter."));
+
+    if (testGestopt) {
+      GA_SERIAL.println(F("Test gestopt. Druk op reset voor een nieuwe test."));
+      return;
+    }
+
+    GA_SERIAL.println(F("Geen geldige opdracht. Druk 1 + Enter, of STOP + Enter."));
   }
+
   if (!testActief) return;
   const unsigned long verstreken = millis() - testStartMS;
   if (testStap == 3 && testFase == 1) return;
+
   if (testStap == 3 && testFase == 0 && verstreken >= 800UL) {
     const bool ok = motorBesturing->PauzeerMotor();
     GA_SERIAL.println(F("PauzeerMotor(): driver uit, richting/snelheid intern bewaard."));
@@ -211,9 +243,10 @@ void loop() {
     }
 
     testFase = 1;
-    GA_SERIAL.println(F("Motor is gepauzeerd. Typ 1 + Enter om de bewaarde beweging te hervatten."));
+    GA_SERIAL.println(F("Motor is gepauzeerd. Druk 1 + Enter om de bewaarde beweging te hervatten."));
     return;
   }
+
   if (testStap == 5 && testFase == 0 && verstreken >= 800UL) {
     const bool ok = motorBesturing->StelSnelheidIn(1300);
     GA_SERIAL.println(F("StelSnelheidIn(1300): gevraagde PWM verhoogd, fysieke snelheid onbekend."));
@@ -226,5 +259,6 @@ void loop() {
 
     testFase = 2;
   }
+
   if (verstreken >= 2000UL) rondTestAf(true);
 }

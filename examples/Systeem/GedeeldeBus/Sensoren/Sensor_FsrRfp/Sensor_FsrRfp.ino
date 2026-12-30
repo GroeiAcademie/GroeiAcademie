@@ -27,7 +27,7 @@
 //
 // Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,
-//   CS     -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
+//   CS     -> D3 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO     -> D12 (MISO),
 //   GND    -> GND,
 //   CLK    -> D13 (SCK),
@@ -39,7 +39,7 @@
 //   MISO   -> D12,
 //   MOSI   -> D11,
 //   SCK    -> D13,
-//   CS     -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//   CS     -> D4 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -60,10 +60,11 @@
 //   src/Configuratie/Sensoren/ConfigFsrRfp.h:    #define FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1 4
 //                                                #define FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8   (alleen voor keuze 5)
 //   src/Configuratie/UserConfig.h:               #define DEBUG   (alleen voor de keuze Diagnose)
+//
 //   src/Configuratie/UserConfig.h, alleen voor keuze 4, 5 en 6:
 //     #define DATA_LAYER_CONFIG DATA_TYPE_DIRECT | DATA_TYPE_FLASH_SPI | DATA_TYPE_MICROSD_SPI
-//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D10
-//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
+//     #define DATA_LAYER_FLASH_SPI_1_CS_PIN HardwareResourcePin::NP_D3
+//     #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D4
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -340,12 +341,12 @@ void TestAfmelden() {
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
 
-  #if defined(DEBUG)
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   const unsigned long startTijd = millis();
   while (!GA_SERIAL && millis() - startTijd < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
 
   GA_SERIAL.println(F("TEST: Sensor_FsrRfp"));
 

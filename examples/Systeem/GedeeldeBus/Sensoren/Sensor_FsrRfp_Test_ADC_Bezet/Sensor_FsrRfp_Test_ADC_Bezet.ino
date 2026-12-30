@@ -82,59 +82,11 @@ void ToonToestandADS1115() {
 void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("Test: object B kan niet meten zolang object A de ADC bezet houdt. Daarna meet B weer."));
-  GA_SERIAL.println(F("Jij: druk op de sensor op AIN2 en laat weer los wanneer het gevraagd wordt."));
+  GA_SERIAL.println(F("Jij: niets doen, alleen het resultaat bekijken. De meting loopt tot je een toets drukt."));
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
   GA_SERIAL.println(F("3 = Meting"));
   GA_SERIAL.println(F("4 = Afmelden"));
-}
-
-// Eén keer op de sensor drukken en weer loslaten. Pas als de waarde minstens 10% van het meetbereik verandert, is er iets gemeten.
-bool MeasurePressAndRelease(struct FsrRfp& sensor) {
-  const long minimumChange = static_cast<long>(ADC_MAX / 10UL);
-  int32_t restValue = 0;
-
-  if (!sensor.RawAnalogRead(sensor.sensorPin[0], restValue)) {
-    ToonResultaat(F("Meting zonder druk"), false);
-    return false;
-  }
-
-  GA_SERIAL.println(F("Druk op de sensor op AIN2 (sensor 1 van object B)."));
-  int32_t waarde = restValue;
-  bool pressed = false;
-  unsigned long startMS = millis();
-
-  while (!pressed && millis() - startMS < 30000UL) {
-    pressed = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) >= minimumChange;
-    yield();
-  }
-
-  GA_SERIAL.print(F("Waarde: "));
-  GA_SERIAL.print(restValue);
-  GA_SERIAL.print(F(" -> "));
-  GA_SERIAL.println(waarde);
-  ToonResultaat(F("Drukken"), pressed);
-
-  if (!pressed) {
-    return false;
-  }
-
-  GA_SERIAL.println(F("Laat de sensor op AIN2 los."));
-  const int32_t pressedValue = waarde;
-  bool released = false;
-  startMS = millis();
-
-  while (!released && millis() - startMS < 30000UL) {
-    released = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) < minimumChange;
-    yield();
-  }
-
-  GA_SERIAL.print(F("Waarde: "));
-  GA_SERIAL.print(pressedValue);
-  GA_SERIAL.print(F(" -> "));
-  GA_SERIAL.println(waarde);
-  ToonResultaat(F("Loslaten"), released);
-  return released;
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
@@ -148,38 +100,57 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 3: B meten terwijl A bezig is, daarna drukken op de sensor van B.
-void TestMeasurement() {
-  const bool started = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
-  ToonResultaat(F("A start"), started);
-
-  if (!started) {
-    ToonResultaat(F("RESULTAAT Meting"), false);
-    return;
+// Heeft de tester een toets ingedrukt? Het regeleinde van de Serial Monitor telt niet mee.
+bool StopRequested() {
+  while (GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+    if (choice != '\r' && choice != '\n') return true;
   }
 
-  int32_t waarde = 0;
-  unsigned long startMS = millis();
-  const bool busyRead = tweedeSensorFsrRfpSet1->RawAnalogRead(tweedeSensorFsrRfpSet1->sensorPin[0], waarde);
-  GA_SERIAL.print(F("B terwijl A bezet is (verwacht 0, ongeveer 150 ms): "));
-  GA_SERIAL.print(waarde);
-  GA_SERIAL.print(F(" na "));
-  GA_SERIAL.print(millis() - startMS);
-  GA_SERIAL.println(F(" ms"));
-  ToonToestandADS1115();
-  bool gelukt = !busyRead && waarde == 0 && static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten) == 0;
-  ToonResultaat(F("B geweigerd, zonder fout"), gelukt);
+  return false;
+}
 
-  startMS = millis();
-  while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - startMS <= 150UL) { yield(); }
+// Keuze 3: B meten terwijl A bezig is, daarna B alleen. Loopt tot de tester een toets indrukt.
+void TestMeasurement() {
+  bool gelukt = true;
+  GA_SERIAL.println(F("Meten... Druk een toets om te stoppen."));
 
-  // Een gestarte meting altijd ophalen: dat geeft de ADC weer vrij voor B.
-  GA_SERIAL.print(F("A haalt op: "));
-  GA_SERIAL.println(sensorFsrRfpSet1->GetAnalogRead());
+  do {
+    const bool started = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
+    GA_SERIAL.print(F("A start (verwacht 1): "));
+    GA_SERIAL.println(started ? 1 : 0);
 
-  if (!MeasurePressAndRelease(*tweedeSensorFsrRfpSet1)) gelukt = false;
+    unsigned long begin = millis();
+    int32_t waardeB = 0;
+    const bool busyRead = tweedeSensorFsrRfpSet1->RawAnalogRead(tweedeSensorFsrRfpSet1->sensorPin[0], waardeB);
+    GA_SERIAL.print(F("B terwijl A bezet is (verwacht 0, ongeveer 150 ms): "));
+    GA_SERIAL.print(waardeB);
+    GA_SERIAL.print(F(" na "));
+    GA_SERIAL.print(millis() - begin);
+    GA_SERIAL.println(F(" ms"));
+    ToonToestandADS1115();
+    if (!started || busyRead || waardeB != 0 || static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten) != 0) gelukt = false;
 
-  ToonToestandADS1115();
+    begin = millis();
+    while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - begin <= 150UL) { yield(); }
+    GA_SERIAL.print(F("A haalt op (verwacht een meting): "));
+    GA_SERIAL.println(sensorFsrRfpSet1->GetAnalogRead());
+
+    begin = millis();
+    int32_t waardeBNaA = 0;
+    const bool freeRead = tweedeSensorFsrRfpSet1->RawAnalogRead(tweedeSensorFsrRfpSet1->sensorPin[0], waardeBNaA);
+    GA_SERIAL.print(F("B na A (verwacht een meting, ongeveer 10 ms): "));
+    GA_SERIAL.print(waardeBNaA);
+    GA_SERIAL.print(F(" na "));
+    GA_SERIAL.print(millis() - begin);
+    GA_SERIAL.println(F(" ms"));
+    ToonToestandADS1115();
+    if (!freeRead) gelukt = false;
+
+    GA_SERIAL.println();
+    delay(1000);
+  } while (!StopRequested());
+
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 

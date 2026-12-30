@@ -8,7 +8,7 @@
 //   CS   -> D10 (DATA_LAYER_FLASH_SPI_1_CS_PIN),
 //   DO   -> D12 (MISO),
 //   GND  -> GND,
-//   CLK  -> D13 (SCK),
+//   SLK  -> D13 (SCK),
 //   DI   -> D11 (MOSI).
 //
 // Configuratie:
@@ -48,7 +48,7 @@ void ShowHelp() {
   GA_SERIAL.println(F("6 = Afmelden"));
 }
 
-// Keuze 3.
+// Bij de start en met keuze 3.
 void TestFLASH() {
   if (Data->FLASHviaSPI[0] == nullptr) {
     GA_SERIAL.println(F("FLASH: FOUT"));
@@ -193,6 +193,7 @@ void setup() {
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
 
   if (Data != nullptr) {
+    TestFLASH();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

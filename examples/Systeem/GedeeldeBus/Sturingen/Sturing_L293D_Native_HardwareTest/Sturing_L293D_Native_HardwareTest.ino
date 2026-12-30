@@ -6,16 +6,24 @@
 // Sluit de motor nooit rechtstreeks aan op een Extender of op een pin van het board.
 // Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 //
-// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
-//   IN1 (pin 2)              -> D3,
-//   IN2 (pin 7)              -> D4,
-//   1,2EN (pin 1)            -> D5,
-//   OUT1 (pin 3)             -> eerste draad van de motor,
-//   OUT2 (pin 6)             -> tweede draad van de motor,
-//   VCC1 (pin 16)            -> 5V,
-//   VCC2 (pin 8)             -> motorvoeding +,
-//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
-//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
+// Aansluiten (Mini L293D-module, UNO R4):
+//   Pinrij:
+//     VCC -> 5V,
+//     GND -> GND,
+//     IN1 -> D3,
+//     IN2 -> D4,
+//     IN3 blijft los,
+//     IN4 blijft los,
+//     EN1 -> D5 (jumper van EN1 weghalen),
+//     EN2 -> jumper laten zitten.
+//
+//   Groene schroefklemmen:
+//     A-  -> - draad van de motor,
+//     A+  -> + draad van de motor,
+//     B-  blijft los,
+//     B+  blijft los,
+//     GND -> motorvoeding -,
+//     VIN -> motorvoeding +.
 //
 // Configuratie:
 //   src/Configuratie/Sturingen/ConfigL293D.h:  #define STURING_L293D_AANTAL 1
@@ -47,6 +55,7 @@ void toonStartInstructies() {
 
 void toonTestInstructies() {
   GA_SERIAL.println();
+
   switch (testStap) {
     case 0: GA_SERIAL.println(F("TEST 1: StelDraairichtingEnSnelheidIn(vooruit,800), StartMotor. Verwacht: circa 2 seconden in beginrichting.")); break;
     case 1: GA_SERIAL.println(F("TEST 2: StelSnelheidIn(800), BeweegVooruit. Verwacht: circa 2 seconden vooruit.")); break;
@@ -56,6 +65,7 @@ void toonTestInstructies() {
     case 5: GA_SERIAL.println(F("TEST 6: StelSnelheidIn tijdens beweging. Verwacht: na 0,8 seconde PWM van 500 naar 1300.")); break;
     default: GA_SERIAL.println(F("ALLE DC-MOTORFUNCTIES AANGEROEPEN. Controleer zelf het fysieke resultaat.")); return;
   }
+
   GA_SERIAL.println(F("Controleer de motorruimte. Typ 1 + Enter om deze test te starten."));
 }
 
@@ -79,12 +89,14 @@ void rondTestAf(bool ok) {
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: Sturing_L293D_Native_HardwareTest"));
   l293d = GedeeldeBusNewComponent<L293D>(&Native, 3, 4, 5);
   if (l293d != nullptr) motorBesturing = new DCmotorBesturing(*l293d);
@@ -100,6 +112,7 @@ void loop() {
     invoer = GA_SERIAL.readStringUntil('\n');
     invoer.trim();
     invoer.toUpperCase();
+
     if (invoer == "STOP") {
       if (startGelukt) motorBesturing->StopMotor();
       testActief = false;
@@ -107,6 +120,7 @@ void loop() {
       GA_SERIAL.println(F("STOP: driver uit. Herstart Arduino voor een nieuwe test."));
       return;
     }
+
     if (invoer == "1" && startGelukt && !testGestopt) {
       if (testActief && testStap == 3 && testFase == 1) {
         const bool ok = motorBesturing->HervatMotor();
@@ -135,6 +149,7 @@ void loop() {
 
       GA_SERIAL.print(F("START TEST ")); GA_SERIAL.println(testStap + 1);
       bool ok = false;
+
       switch (testStap) {
         case 0: ok = motorBesturing->StelDraairichtingEnSnelheidIn(true, 800) && motorBesturing->StartMotor(); break;
         case 1: ok = motorBesturing->StelSnelheidIn(800) && motorBesturing->BeweegVooruit(); break;
@@ -155,11 +170,14 @@ void loop() {
       GA_SERIAL.println(F("FUNCTIEAANROEP: OK. Beweging heeft een automatische stoptijd."));
       return;
     }
+
     GA_SERIAL.println(F("Geen geldige opdracht. Typ 1 + Enter, of STOP + Enter."));
   }
+
   if (!testActief) return;
   const unsigned long verstreken = millis() - testStartMS;
   if (testStap == 3 && testFase == 1) return;
+
   if (testStap == 3 && testFase == 0 && verstreken >= 800UL) {
     const bool ok = motorBesturing->PauzeerMotor();
     GA_SERIAL.println(F("PauzeerMotor(): driver uit, richting/snelheid intern bewaard."));
@@ -174,6 +192,7 @@ void loop() {
     GA_SERIAL.println(F("Motor is gepauzeerd. Typ 1 + Enter om de bewaarde beweging te hervatten."));
     return;
   }
+
   if (testStap == 5 && testFase == 0 && verstreken >= 800UL) {
     const bool ok = motorBesturing->StelSnelheidIn(1300);
     GA_SERIAL.println(F("StelSnelheidIn(1300): gevraagde PWM verhoogd, fysieke snelheid onbekend."));
@@ -186,5 +205,6 @@ void loop() {
 
     testFase = 2;
   }
+  
   if (verstreken >= 2000UL) rondTestAf(true);
 }

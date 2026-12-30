@@ -5,14 +5,15 @@
 // De test van de digitale pinnen (keuze 3) zet elke pin even laag en hoog: sluit daar niets op aan.
 // ============================================================================
 // Aansluiten (MCP23S17-module, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   CS           -> D9 (EXTENDER_MCP23S17_1_CS_PIN),
-//   SCK          -> D13,
-//   SI           -> D11 (MOSI),
-//   SO           -> D12 (MISO),
-//   A0, A1 en A2 -> GND,
+//   A2, A1 en A0 -> GND,
 //   RESET        -> 5V (altijd hoog),
+//   SO           -> D12 (MISO),
+//   CS           -> D9 (EXTENDER_MCP23S17_1_CS_PIN),
+//   SI           -> D11 (MOSI),
+//   SCK          -> D13,
+//   GND          -> GND,
+//   VCC          -> 5V.
+//
 //   INTA         blijft los,
 //   INTB         blijft los,
 //   GPA0         blijft los.
@@ -156,6 +157,11 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.pinMode1(0, OUTPUT) && extender.write1(0, LOW);
+    ToonResultaat(F("pinMode1/write1 P0"), gelukt);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);

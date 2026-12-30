@@ -69,7 +69,7 @@ void ToonToestandADS1115() {
 void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("Test: de ADS1115 valt weg nadat een meting gestart is. Dat geeft 0 en precies 1 fout."));
-  GA_SERIAL.println(F("Jij: maak de ADS1115 los binnen 5 seconden wanneer het gevraagd wordt."));
+  GA_SERIAL.println(F("Jij: maak SDA van de ADS1115 los wanneer het gevraagd wordt en sluit SDA weer aan. De meting loopt tot je een toets drukt."));
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
   GA_SERIAL.println(F("3 = Meting"));
@@ -86,38 +86,68 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 3: een meting starten, de ADS1115 losmaken en het resultaat ophalen.
-void TestMeasurement() {
-  const bool started = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
-  ToonResultaat(F("Meting starten"), started);
-
-  if (!started) {
-    ToonToestandADS1115();
-    GA_SERIAL.println(F("Sluit de ADS1115 aan en kies opnieuw 3."));
-    ToonResultaat(F("RESULTAAT Meting"), false);
-    return;
+// Heeft de tester een toets ingedrukt? Het regeleinde van de Serial Monitor telt niet mee.
+bool StopRequested() {
+  while (GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+    if (choice != '\r' && choice != '\n') return true;
   }
 
-  const int errorsBefore = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
-  GA_SERIAL.println(F("Maak nu de ADS1115 los (5 s)..."));
-  delay(5000);
+  return false;
+}
 
-  const unsigned long startMS = millis();
-  while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - startMS <= 150UL) { yield(); }
+// Keuze 3: een meting starten, de ADS1115 losmaken, het resultaat ophalen en het herstel volgen. Loopt tot de tester een toets indrukt.
+void TestMeasurement() {
+  bool gelukt = true;
+  bool lost = false;
+  bool recovered = false;
+  GA_SERIAL.println(F("Maak SDA van de ADS1115 los als het gevraagd wordt, tot VERLIES: OK verschijnt. Sluit SDA dan weer aan: er moet HERSTEL: OK verschijnen. Druk een toets om te stoppen."));
+  delay(5000);   // tijd om te lezen
 
-  const int waarde = sensorFsrRfpSet1->GetAnalogRead();
-  GA_SERIAL.print(F("GetAnalogRead (verwacht 0): "));
-  GA_SERIAL.println(waarde);
-  ToonToestandADS1115();
-  const int errorsAfter = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
+  do {
+    ToonToestandADS1115();
+    const bool gestart = sensorFsrRfpSet1->StartAnalogRead(sensorFsrRfpSet1->sensorPin[0]);
+    GA_SERIAL.print(F("Start: "));
+    GA_SERIAL.println(gestart ? F("gestart") : F("niet gestart (bezet, uitgeschakeld of fout)"));
+    if (!gestart) {
+      if (!lost) GA_SERIAL.println(F("SDA was te vroeg los: sluit SDA weer aan en wacht tot het gevraagd wordt."));
+      delay(1000);
+      continue;
+    }
 
-  if (errorsAfter == 0) {
+    const int errorsBefore = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
+    if (!lost) GA_SERIAL.println(F("Maak nu SDA van de ADS1115 los (5 s)..."));
+    delay(5000);
+    const unsigned long begin = millis();
+    while (!sensorFsrRfpSet1->IsAnalogReadKlaar() && millis() - begin <= 150UL) { yield(); }
+    const int waarde = sensorFsrRfpSet1->GetAnalogRead();
+    GA_SERIAL.print(F("GetAnalogRead (0 als de ADS1115 los is): "));
+    GA_SERIAL.println(waarde);
+    ToonToestandADS1115();
+    const int errorsAfter = static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten);
+
+    if (errorsAfter != 0) {
+      const bool lossCorrect = waarde == 0 && errorsAfter == errorsBefore + 1;
+      ToonResultaat(F("VERLIES"), lossCorrect);
+      if (!lossCorrect) gelukt = false;
+      lost = true;
+      recovered = false;
+    } else if (lost && !recovered) {
+      recovered = true;
+      GA_SERIAL.println(F("HERSTEL: OK"));
+    }
+
+    GA_SERIAL.println();
+    delay(1000);
+  } while (!StopRequested());
+
+  if (!lost) {
     GA_SERIAL.println(F("RESULTAAT Meting: NIET GETEST, de ADS1115 was nog aangesloten"));
     return;
   }
 
-  ToonResultaat(F("RESULTAAT Meting"), waarde == 0 && errorsAfter == errorsBefore + 1);
-  GA_SERIAL.println(F("Sluit de ADS1115 weer aan."));
+  ToonResultaat(F("ADS1115 hersteld"), recovered);
+  ToonResultaat(F("RESULTAAT Meting"), gelukt && recovered);
 }
 
 // Keuze 4: eerst de sensor, daarna Data, als laatste de Extender.

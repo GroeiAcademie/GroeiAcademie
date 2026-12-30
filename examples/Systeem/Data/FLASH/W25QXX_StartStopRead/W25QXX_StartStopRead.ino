@@ -69,7 +69,7 @@ bool ReadOneMeasurement() {
   return sensorFsrRfpSet1->RawAnalogRead(sensorFsrRfpSet1->sensorPin[0], waarde);
 }
 
-// Keuze 3.
+// Bij de start en met keuze 3.
 void TestDataFLASH() {
   bool gelukt = true;
   int32_t lastMeasuredValue = 0;   // de laatste geslaagde meting
@@ -239,6 +239,7 @@ void setup() {
   }
 
   if (Data != nullptr && sensorFsrRfpSet1 != nullptr) {
+    TestDataFLASH();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

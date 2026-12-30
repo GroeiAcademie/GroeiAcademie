@@ -5,14 +5,18 @@
 // De test van de digitale pinnen (keuze 3) zet elke pin even laag en hoog: sluit daar niets op aan.
 //
 // Aansluiten (MCP23017-module, UNO R4):
-//   VCC  -> 5V,
-//   GND  -> GND,
-//   SCL  -> SCL,
-//   SDA  -> SDA,
-//   RST  -> 5V,
-//   ITA  blijft los,
-//   ITB  blijft los,
-//   PA0  blijft los (de test schrijft LOW naar PA0 en leest PA0 terug).
+//   A2, A1 en A0 -> GND,
+//   RESET        -> 5V (altijd hoog),
+//   NC
+//   NC
+//   SDA          -> SDA,
+//   SCL          -> SCL,
+//   GND          -> GND,
+//   VCC          -> 5V,
+//
+//   INTA         blijft los,
+//   INTB         blijft los,
+//   PA0          blijft los (de test schrijft LOW naar PA0 en leest PA0 terug).
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32: SDA=GPIO21, SCL=GPIO22.
@@ -159,6 +163,14 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.pinMode1(0, OUTPUT);
+    if (gelukt) gelukt = extender.write1(0, LOW);
+    const uint8_t waarde = extender.read1(0);
+    GA_SERIAL.print(F("pinMode1/write1/read1 P0: "));
+    GA_SERIAL.println(waarde);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);

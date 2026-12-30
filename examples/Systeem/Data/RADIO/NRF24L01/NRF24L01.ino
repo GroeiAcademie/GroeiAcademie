@@ -6,17 +6,18 @@
 // Kies eerst 4 op board B, daarna 5 op board A.
 // Meetbron: een DHT11 of DHT22 op D2 van board A. Board B heeft geen DHT nodig.
 //
-// Aansluiten (NRF24L01-module, 2 rijen van 4 pinnen, UNO R4):
-//   Bovenste rij:
-//     IRQ  blijft los,
-//     MOSI -> D11,
-//     CSN  -> D6 (DATA_LAYER_RADIO_SPI_1_CS_PIN),
-//     VCC  -> 3,3V (condensator van 10 µF tot 100 µF tussen VCC en GND).
-//   Onderste rij:
-//     MISO -> D12,
-//     SCK  -> D13,
+// Aansluiten (NRF24L01-module, met of zonder losse antenne, 2 rijen van 4 pinnen, UNO R4):
+//  Kijk op de kant van de chip, met de 2x4 pinnen links:
+//   Linker rij, van boven naar onder:
+//     GND  -> GND,
 //     CE   -> D5 (DATA_LAYER_RADIO_SPI_1_CE_PIN),
-//     GND  -> GND.
+//     SCK  -> D13,
+//     MISO -> D12.
+//   Rechter rij, van boven naar onder:
+//     VCC  -> 3,3V (met losse antenne: condensator van 10 µF tot 100 µF tussen VCC en GND),
+//     CSN  -> D6 (DATA_LAYER_RADIO_SPI_1_CS_PIN),
+//     MOSI -> D11,
+//     IRQ  blijft los.
 //
 // Aansluiten (DHT11- of DHT22-module, UNO R4):
 //   VCC  -> 5V,
@@ -61,6 +62,13 @@ void ShowHelp() {
   GA_SERIAL.println(F("4 = Ontvangen"));
   GA_SERIAL.println(F("5 = Verzenden"));
   GA_SERIAL.println(F("6 = Afmelden"));
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("Zo test je de radio, met deze sketch op twee boards:"));
+  GA_SERIAL.println(F("Board A heeft een NRF24L01 en een DHT op D2. Board B heeft alleen een NRF24L01."));
+  GA_SERIAL.println(F("1. Board B: druk 4 en laat dat lopen."));
+  GA_SERIAL.println(F("2. Board A: druk 5. Elke 2 seconden verschijnt \"Verstuurd: \" met de temperatuur."));
+  GA_SERIAL.println(F("3. Board B toont telkens \"Component 0x..., channel 1: \" met dezelfde temperatuur."));
+  GA_SERIAL.println(F("4. Druk op beide boards een toets om te stoppen. Board B moet eindigen met RESULTAAT ontvangen: OK."));
 }
 
 // Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
@@ -168,7 +176,7 @@ void TestReceive() {
   }
 }
 
-// Keuze 5: 5 metingen verzenden.
+// Keuze 5: elke 2 seconden een meting verzenden, tot de tester een toets indrukt.
 void TestStreaming() {
   if (sensor == nullptr) {
     GA_SERIAL.println(F("DHT: niet aangesloten"));
@@ -179,7 +187,9 @@ void TestStreaming() {
   const bool started = Data->streamingActief;
   ToonResultaat(F("StreamingStart"), started);
 
-  for (uint8_t teller = 0; teller < 5; teller++) {
+  GA_SERIAL.println(F("Verzenden... Druk een toets om te stoppen."));
+
+  while (!StopRequested()) {
     ShowMeasurements();
     delay(2000);   // DHT22: hooguit een meting per 2 seconden
   }
@@ -193,7 +203,11 @@ void TestStreaming() {
   const bool released = Data->RADIOviaSPI[0]->VrijgevenRuntime(Data);
   ToonResultaat(F("ReserveerRuntime en VrijgevenRuntime"), reserved && released);
 
-  ToonResultaat(F("RESULTAAT verzenden"), started && stopped && reserved && released);
+  if (started && stopped && reserved && released) {
+    GA_SERIAL.println(F("Verzonden. Kijk op board B of dezelfde temperaturen verschijnen."));
+  } else {
+    ToonResultaat(F("RESULTAAT verzenden"), false);
+  }
 }
 
 // Keuze 3: een meting via Data in het geheugen opslaan en teruglezen.

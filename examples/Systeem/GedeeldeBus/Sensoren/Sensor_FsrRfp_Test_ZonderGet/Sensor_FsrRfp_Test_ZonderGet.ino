@@ -82,7 +82,7 @@ void ToonToestandADS1115() {
 void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("Test: object A startte een meting en haalt ze nooit op. Object B kan dan niet meten en geeft 0."));
-  GA_SERIAL.println(F("Jij: niets doen, alleen het resultaat bekijken."));
+  GA_SERIAL.println(F("Jij: niets doen, alleen het resultaat bekijken. De meting loopt tot je een toets drukt."));
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
   GA_SERIAL.println(F("3 = Meting"));
@@ -100,18 +100,36 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 3: B meten terwijl A zijn meting nooit ophaalt.
+// Heeft de tester een toets ingedrukt? Het regeleinde van de Serial Monitor telt niet mee.
+bool StopRequested() {
+  while (GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+    if (choice != '\r' && choice != '\n') return true;
+  }
+
+  return false;
+}
+
+// Keuze 3: B meten terwijl A zijn meting nooit ophaalt. Elke seconde, tot de tester een toets indrukt.
 void TestMeasurement() {
-  int32_t waarde = 0;
-  const unsigned long startMS = millis();
-  const bool busyRead = tweedeSensorFsrRfpSet1->RawAnalogRead(tweedeSensorFsrRfpSet1->sensorPin[0], waarde);
-  GA_SERIAL.print(F("B (verwacht 0, ongeveer 150 ms): "));
-  GA_SERIAL.print(waarde);
-  GA_SERIAL.print(F(" na "));
-  GA_SERIAL.print(millis() - startMS);
-  GA_SERIAL.println(F(" ms"));
-  ToonToestandADS1115();
-  ToonResultaat(F("RESULTAAT Meting"), !busyRead && waarde == 0 && static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten) == 0);
+  bool gelukt = true;
+  GA_SERIAL.println(F("Meten... Druk een toets om te stoppen."));
+
+  do {
+    const unsigned long begin = millis();
+    int32_t waardeB = 0;
+    const bool busyRead = tweedeSensorFsrRfpSet1->RawAnalogRead(tweedeSensorFsrRfpSet1->sensorPin[0], waardeB);
+    GA_SERIAL.print(F("B (verwacht telkens 0, ongeveer 150 ms): "));
+    GA_SERIAL.print(waardeB);
+    GA_SERIAL.print(F(" na "));
+    GA_SERIAL.print(millis() - begin);
+    GA_SERIAL.println(F(" ms"));
+    ToonToestandADS1115();
+    if (busyRead || waardeB != 0 || static_cast<int>(extenderADS1115.toestandTijdensRuntime.aantalOpeenvolgendeFouten) != 0) gelukt = false;
+    delay(1000);
+  } while (!StopRequested());
+
+  ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 
 // Keuze 4: eerst de sensor, daarna Data, als laatste de Extender.

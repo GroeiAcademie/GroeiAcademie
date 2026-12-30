@@ -65,46 +65,55 @@ void TestOneWire() {
   const bool librarySelected = extender.selectChannel(0);
   ToonResultaat(F("selectChannel(0)"), librarySelected);
   GA_SERIAL.print(F("OneWireReset: "));
-  GA_SERIAL.println(extender.OneWireReset() ? F("DEVICE") : F("GEEN DEVICE"));
+  const bool oneWireAanwezig = extender.OneWireReset();
+  GA_SERIAL.println(oneWireAanwezig ? F("DEVICE") : F("GEEN DEVICE"));
 
-  const bool channelSelected = extender.ExtenderOneWireSelectChannel(0);
-  ToonResultaat(F("ExtenderOneWireSelectChannel"), channelSelected);
+  bool channelSelected = false;
+  bool commandWritten = false;
+  bool deviceSucceeded = false;
 
-  const bool searchReset = extender.ExtenderOneWireSearchReset();
-  ToonResultaat(F("ExtenderOneWireSearchReset"), searchReset);
+  if (oneWireAanwezig) {
+    channelSelected = extender.ExtenderOneWireSelectChannel(0);
+    ToonResultaat(F("ExtenderOneWireSelectChannel"), channelSelected);
 
-  uint8_t foundAddress[8] = {0};
-  const bool found = extender.ExtenderOneWireSearch(foundAddress);
-  ToonResultaat(F("ExtenderOneWireSearch"), found);
+    const bool searchReset = extender.ExtenderOneWireSearchReset();
+    ToonResultaat(F("ExtenderOneWireSearchReset"), searchReset);
 
-  const bool present = extender.ExtenderOneWireReset();
-  ToonResultaat(F("ExtenderOneWireReset"), present);
+    uint8_t foundAddress[8] = {0};
+    const bool found = extender.ExtenderOneWireSearch(foundAddress);
+    ToonResultaat(F("ExtenderOneWireSearch"), found);
 
-  // 0x33 = READ ROM: de sensor stuurt zijn eigen adres terug. Dat moet gelijk zijn aan het gevonden adres.
-  const bool commandWritten = extender.ExtenderOneWireWriteByte(0x33);
-  ToonResultaat(F("ExtenderOneWireWriteByte"), commandWritten);
+    const bool present = extender.ExtenderOneWireReset();
+    ToonResultaat(F("ExtenderOneWireReset"), present);
 
-  uint8_t readAddress[8] = {0};
-  bool bytesRead = true;
+    // 0x33 = READ ROM: de sensor stuurt zijn eigen adres terug. Dat moet gelijk zijn aan het gevonden adres.
+    commandWritten = extender.ExtenderOneWireWriteByte(0x33);
+    ToonResultaat(F("ExtenderOneWireWriteByte"), commandWritten);
 
-  for (uint8_t index = 0; index < 8; index++) {
-    if (!extender.ExtenderOneWireReadByte(&readAddress[index])) bytesRead = false;
+    uint8_t readAddress[8] = {0};
+    bool bytesRead = true;
+
+    for (uint8_t index = 0; index < 8; index++) {
+      if (!extender.ExtenderOneWireReadByte(&readAddress[index])) bytesRead = false;
+    }
+
+    ToonResultaat(F("ExtenderOneWireReadByte"), bytesRead);
+
+    bool addressEqual = found && bytesRead;
+    GA_SERIAL.print(F("Adres van het 1-Wire-apparaat: "));
+
+    for (uint8_t index = 0; index < 8; index++) {
+      if (readAddress[index] < 0x10) GA_SERIAL.print('0');
+      GA_SERIAL.print(readAddress[index], HEX);
+      GA_SERIAL.print(' ');
+      if (readAddress[index] != foundAddress[index]) addressEqual = false;
+    }
+
+    GA_SERIAL.println();
+    ToonResultaat(F("Gelezen adres = gevonden adres"), addressEqual);
+
+    deviceSucceeded = channelSelected && searchReset && found && present && commandWritten && addressEqual;
   }
-
-  ToonResultaat(F("ExtenderOneWireReadByte"), bytesRead);
-
-  bool addressEqual = found && bytesRead;
-  GA_SERIAL.print(F("Adres van het 1-Wire-apparaat: "));
-
-  for (uint8_t index = 0; index < 8; index++) {
-    if (readAddress[index] < 0x10) GA_SERIAL.print('0');
-    GA_SERIAL.print(readAddress[index], HEX);
-    GA_SERIAL.print(' ');
-    if (readAddress[index] != foundAddress[index]) addressEqual = false;
-  }
-
-  GA_SERIAL.println();
-  ToonResultaat(F("Gelezen adres = gevonden adres"), addressEqual);
 
   // Daarna elk kanaal kiezen en zoeken of er een sensor antwoordt.
   bool allChannelsSelected = true;
@@ -120,7 +129,12 @@ void TestOneWire() {
     if (!selected) allChannelsSelected = false;
   }
 
-  const bool succeeded = allChannelsSelected && channelSelected && searchReset && found && present && commandWritten && addressEqual;
+  if (!oneWireAanwezig && available && librarySelected && allChannelsSelected) {
+    GA_SERIAL.println(F("RESULTAAT 1-Wire: NIET GETEST, geen 1-Wire-sensor op IO0"));
+    return;
+  }
+
+  const bool succeeded = allChannelsSelected && deviceSucceeded;
 
   // Zoals een sensor: het resultaat van de toegang doorgeven aan de runtimecontrole.
   const bool accessSucceeded = extender.ResultaatComponentToegangTijdensRuntimeVerwerken(channelSelected && commandWritten);
@@ -173,6 +187,17 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.selectChannel(0);
+    ToonResultaat(F("selectChannel(0)"), gelukt);
+  }
+
+  if (gelukt) {
+    const bool oneWireAanwezig = extender.OneWireReset();
+    GA_SERIAL.print(F("OneWireReset: "));
+    GA_SERIAL.println(oneWireAanwezig ? F("DEVICE") : F("GEEN DEVICE"));
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);

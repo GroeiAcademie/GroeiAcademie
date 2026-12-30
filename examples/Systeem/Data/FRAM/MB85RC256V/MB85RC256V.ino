@@ -6,10 +6,10 @@
 // Aansluiten (MB85RC256V-module, UNO R4):
 //   VCC          -> 5V,
 //   GND          -> GND,
-//   SDA          -> SDA,
+//   WP           -> GND (schrijven toegelaten),
 //   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x50),
-//   WP           -> GND (schrijven toegelaten).
+//   SDA          -> SDA,
+//   A2, A1 en A0 -> GND (adres 0x50).
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_FRAM_I2C
@@ -41,7 +41,7 @@ void ShowHelp() {
   GA_SERIAL.println(F("4 = Afmelden"));
 }
 
-// Keuze 3.
+// Bij de start en met keuze 3.
 void TestFRAM() {
   if (Data->FRAMviaI2C[0] == nullptr) {
     GA_SERIAL.println(F("FRAM I2C: FOUT"));
@@ -133,6 +133,7 @@ void setup() {
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
 
   if (Data != nullptr) {
+    TestFRAM();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

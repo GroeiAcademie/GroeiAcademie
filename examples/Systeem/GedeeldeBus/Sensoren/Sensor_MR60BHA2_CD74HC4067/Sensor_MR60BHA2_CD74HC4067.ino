@@ -108,14 +108,14 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = Meting (10 seconden)"));
+  GA_SERIAL.println(F("3 = Meting (30 seconden)"));
   GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
   GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
   GA_SERIAL.println(F("7 = Afmelden"));
 }
 
-// De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
+// De metingen van deze sketch: keuze 3 herhaalt dit 30 seconden.
 void ShowMeasurements() {
   float waarde = NAN;
   if (!sensor->LeesHoofdwaarde(waarde)) return;
@@ -139,12 +139,12 @@ bool ReadOneMeasurement() {
   return false;
 }
 
-// Keuze 3: 10 seconden meten, daarna alle meetfuncties.
+// Keuze 3: 30 seconden meten, daarna alle meetfuncties.
 void TestMeasurement() {
-  GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
+  GA_SERIAL.println(F("Meten gedurende 30 seconden..."));
   const unsigned long showStartMS = millis();
 
-  while (millis() - showStartMS < 10000UL) {
+  while (millis() - showStartMS < 30000UL) {
     ShowMeasurements();
     yield();
   }

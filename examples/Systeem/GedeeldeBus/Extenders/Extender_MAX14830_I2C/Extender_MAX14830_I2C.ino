@@ -5,7 +5,7 @@
 // Let op: de MAX14830 werkt op 3,3V. Gebruik bij een board van 5V een niveauomzetter.
 // Zet bij EXTENDER_MAX14830_BRONKLOK_HZ de frequentie van het kristal op jouw module. 3686400 is een voorbeeld.
 // Verbind voor keuze 5 elke TX met zijn eigen RX, met 4 draden. Haal de draad van TX0 weg voor keuze 3.
-// Keuze 3 vraagt TX0 en RX0 samen op DQ via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V.
+// Keuze 3 vraagt een DS18B20 met een diode en een weerstand van 4,7 kOhm: zie de tekening hieronder.
 // De test van de digitale pinnen (keuze 4) zet elke pin even laag en hoog: sluit daar niets op aan.
 // ============================================================================
 // Aansluiten (MAX14830-module, I2C, UNO R4):
@@ -20,6 +20,22 @@
 //   TX2      -> RX2 (alleen voor keuze 5),
 //   TX3      -> RX3 (alleen voor keuze 5),
 //   GPIO0    blijft los.
+//
+// Aansluiten (DS18B20), alleen voor keuze 3:
+//   GND -> GND,
+//   DQ  -> RX0 van de MAX14830, rechtstreeks,
+//   DQ  -> TX0 van de MAX14830, via een Schottky-diode (bv. BAT85 of 1N5819), met het streepje aan de kant van TX0,
+//   DQ  -> 3,3V, via een weerstand van 4,7 kOhm,
+//   VDD -> 3,3V.
+//
+//   3,3V ---[4,7 kOhm]---+--- DQ van de DS18B20
+//                        |
+//                        +--- RX0
+//                        |
+//                        +---|>|--- TX0
+//                          diode, streepje aan de kant van TX0
+//
+//   Verbind TX0 niet rechtstreeks met DQ: dan kan de sensor niet antwoorden.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -64,7 +80,7 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = 1-Wire via UART 0"));
+  GA_SERIAL.println(F("3 = 1-Wire via UART 0 (sluit een DS18B20 aan op TX0 en RX0, zie de kop van deze sketch)"));
   GA_SERIAL.println(F("4 = Digitale pinnen schrijven en lezen"));
   GA_SERIAL.println(F("5 = UART: data verzenden en ontvangen (verbind TX0 met RX0 tot TX3 met RX3)"));
   GA_SERIAL.println(F("6 = Afmelden"));

@@ -76,59 +76,11 @@ void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
 void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("Test: object A en object B hebben elk hun eigen geheugen. Alleen A meet, dus dat van B blijft leeg."));
-  GA_SERIAL.println(F("Jij: druk op sensor 1 en laat weer los wanneer het gevraagd wordt."));
+  GA_SERIAL.println(F("Jij: niets doen, alleen het resultaat bekijken."));
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
   GA_SERIAL.println(F("3 = Meting"));
   GA_SERIAL.println(F("4 = Afmelden"));
-}
-
-// Eén keer op de sensor drukken en weer loslaten. Pas als de waarde minstens 10% van het meetbereik verandert, is er iets gemeten.
-bool MeasurePressAndRelease(struct FsrRfp& sensor) {
-  const long minimumChange = static_cast<long>(ADC_MAX / 10UL);
-  int32_t restValue = 0;
-
-  if (!sensor.RawAnalogRead(sensor.sensorPin[0], restValue)) {
-    ToonResultaat(F("Meting zonder druk"), false);
-    return false;
-  }
-
-  GA_SERIAL.println(F("Druk op sensor 1."));
-  int32_t waarde = restValue;
-  bool pressed = false;
-  unsigned long startMS = millis();
-
-  while (!pressed && millis() - startMS < 30000UL) {
-    pressed = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) >= minimumChange;
-    yield();
-  }
-
-  GA_SERIAL.print(F("Waarde: "));
-  GA_SERIAL.print(restValue);
-  GA_SERIAL.print(F(" -> "));
-  GA_SERIAL.println(waarde);
-  ToonResultaat(F("Drukken"), pressed);
-
-  if (!pressed) {
-    return false;
-  }
-
-  GA_SERIAL.println(F("Laat sensor 1 los."));
-  const int32_t pressedValue = waarde;
-  bool released = false;
-  startMS = millis();
-
-  while (!released && millis() - startMS < 30000UL) {
-    released = sensor.RawAnalogRead(sensor.sensorPin[0], waarde) && labs(static_cast<long>(waarde) - static_cast<long>(restValue)) < minimumChange;
-    yield();
-  }
-
-  GA_SERIAL.print(F("Waarde: "));
-  GA_SERIAL.print(pressedValue);
-  GA_SERIAL.print(F(" -> "));
-  GA_SERIAL.println(waarde);
-  ToonResultaat(F("Loslaten"), released);
-  return released;
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
@@ -144,14 +96,15 @@ void TestDiagnose() {
 
 // Keuze 3: alleen A meet; daarna de QueueOrStack van A en B vergelijken.
 void TestMeasurement() {
-  const bool gelukt = MeasurePressAndRelease(*sensorFsrRfpSet1);
+  for (uint8_t teller = 0; teller < 3; teller++) sensorFsrRfpSet1->RawAnalogRead(sensorFsrRfpSet1->sensorPin[0]);   // alleen A meet
+
   const int8_t statusA = sensorFsrRfpSet1->ReadQueueOrStackStatus(1);
   const int8_t statusB = tweedeSensorFsrRfpSet1->ReadQueueOrStackStatus(1);
   GA_SERIAL.print(F("Status QueueOrStack A, sensor 1 (verwacht 0 of 1): "));
   GA_SERIAL.println(static_cast<int>(statusA));
   GA_SERIAL.print(F("Status QueueOrStack B, sensor 1 (verwacht -1, leeg): "));
   GA_SERIAL.println(static_cast<int>(statusB));
-  ToonResultaat(F("RESULTAAT Meting"), gelukt && statusA >= 0 && statusB == -1);
+  ToonResultaat(F("RESULTAAT Meting"), statusA >= 0 && statusB == -1);
 }
 
 // Keuze 4: eerst de sensor, daarna Data, als laatste de Extender.

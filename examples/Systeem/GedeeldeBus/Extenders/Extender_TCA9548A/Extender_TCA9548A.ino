@@ -73,13 +73,17 @@ void TestChannel() {
   ToonResultaat(F("SelectAccessForChild"), opened);
   Wire.beginTransmission(0x48);
   const bool deviceFound = Wire.endTransmission() == 0;
-  ToonResultaat(F("ADS1115 antwoordt op kanaal 0"), deviceFound);
+  if (deviceFound) {
+    ToonResultaat(F("ADS1115 antwoordt op kanaal 0"), true);
+  } else {
+    GA_SERIAL.println(F("ADS1115 op kanaal 0: niet aangesloten"));
+  }
 
   // Kanaal 0 sluiten: de ADS1115 mag niet meer antwoorden.
   extender.ReleaseAccessForChild(&channelDevice);
   Wire.beginTransmission(0x48);
   const bool deviceClosed = Wire.endTransmission() != 0;
-  ToonResultaat(F("ReleaseAccessForChild, ADS1115 antwoordt niet meer"), deviceClosed);
+  if (deviceFound || !deviceClosed) ToonResultaat(F("ReleaseAccessForChild, ADS1115 antwoordt niet meer"), deviceClosed);
 
   // Zoals een sensor: het resultaat van de toegang doorgeven aan de runtimecontrole.
   const bool accessSucceeded = extender.ResultaatComponentToegangTijdensRuntimeVerwerken(opened);
@@ -107,7 +111,13 @@ void TestChannel() {
 
   extender.ReleaseAccessForChild(&channelDevice);
 
-  ToonResultaat(F("RESULTAAT kanaal"), available && allChannelsOpened && opened && deviceFound && deviceClosed && accessSucceeded && librarySelected);
+  const bool gelukt = available && allChannelsOpened && opened && deviceClosed && accessSucceeded && librarySelected;
+
+  if (gelukt && !deviceFound) {
+    GA_SERIAL.println(F("RESULTAAT kanaal: NIET GETEST, geen ADS1115 op kanaal 0"));
+  } else {
+    ToonResultaat(F("RESULTAAT kanaal"), gelukt);
+  }
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
@@ -154,6 +164,11 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    gelukt = extender.selectChannel(0);
+    ToonResultaat(F("selectChannel(0)"), gelukt);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);

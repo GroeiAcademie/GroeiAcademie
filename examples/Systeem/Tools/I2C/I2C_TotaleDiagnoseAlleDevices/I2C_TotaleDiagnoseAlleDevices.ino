@@ -11,12 +11,19 @@
 //   SCL -> SCL.
 //
 // Aansluiten (PCF8574-module voor het keypad, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los.
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//
+//   P0    -> toets 2 van het keypad,
+//   P1    -> toets 1 van het keypad,
+//   P2    -> toets 4 van het keypad,
+//   P3    -> toets 3 van het keypad,
+//   P4 tot P7 blijven los,
+//   INT   blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
 //
 // Aansluiten (membraankeypad met 4 toetsen, KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4):
 //   toets 1 -> P1 van de PCF8574,
@@ -50,6 +57,7 @@
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                                #define KEYPAD_TYPE KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4
 //                                                #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
@@ -61,13 +69,7 @@
   #error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1: FsrRfp meet via een ADS1115-Extender.
 #endif
 
-ExtenderADS1115 extenderADS1115(
-  &Native, GedeeldeBusComponent::ADC_ADS1115,
-  I2C_ADDRESS_EXTENDER_ADS1115_1,
-  HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL,
-  EXTENDER_ADS1115_1_ALERT_RDY,
-  HardwareResourceToegang::GEDEELD
-);
+ExtenderADS1115 extenderADS1115(&Native, GedeeldeBusComponent::ADC_ADS1115, I2C_ADDRESS_EXTENDER_ADS1115_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_ADS1115_1_ALERT_RDY, HardwareResourceToegang::GEDEELD);
 
 #include <I2C_SCANNER.h>
 
@@ -75,12 +77,14 @@ I2C_SCANNER i2cScanner;
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: I2C_TotaleDiagnoseAlleDevices"));
 
   Screen = GedeeldeBusNewComponent<struct Screen>();
@@ -111,12 +115,7 @@ void setup() {
   const GedeeldeBusNode* node = &Native;
 
   while (node != nullptr) {
-    if (
-      node->gedeeldeIdentiteiten != nullptr &&
-      node->aangemeldePinnen.aantalGedeeld == 2 &&
-      node->gedeeldeIdentiteiten[0] == HardwareResourceIdentiteit::I2C_SDA &&
-      node->gedeeldeIdentiteiten[1] == HardwareResourceIdentiteit::I2C_SCL
-    ) {
+    if (node->gedeeldeIdentiteiten != nullptr && node->aangemeldePinnen.aantalGedeeld == 2 && node->gedeeldeIdentiteiten[0] == HardwareResourceIdentiteit::I2C_SDA && node->gedeeldeIdentiteiten[1] == HardwareResourceIdentiteit::I2C_SCL) {
       const HardwareResourceTypeI2C* i2c = static_cast<const HardwareResourceTypeI2C*>(node);
       const uint8_t adres = i2c->adres;
 
@@ -178,13 +177,9 @@ void setup() {
     const GedeeldeBusNode* zoekNode = &Native;
 
     while (zoekNode != nullptr) {
-      if (
-        zoekNode->gedeeldeIdentiteiten != nullptr &&
-        zoekNode->aangemeldePinnen.aantalGedeeld == 2 &&
-        zoekNode->gedeeldeIdentiteiten[0] == HardwareResourceIdentiteit::I2C_SDA &&
-        zoekNode->gedeeldeIdentiteiten[1] == HardwareResourceIdentiteit::I2C_SCL
-      ) {
+      if (zoekNode->gedeeldeIdentiteiten != nullptr && zoekNode->aangemeldePinnen.aantalGedeeld == 2 && zoekNode->gedeeldeIdentiteiten[0] == HardwareResourceIdentiteit::I2C_SDA && zoekNode->gedeeldeIdentiteiten[1] == HardwareResourceIdentiteit::I2C_SCL) {
         const HardwareResourceTypeI2C* i2c = static_cast<const HardwareResourceTypeI2C*>(zoekNode);
+
         if (i2c->adres == adres) {
           aangemeld = true;
           break;
@@ -223,11 +218,14 @@ void setup() {
   GA_SERIAL.println(aantalConflicten);
 
   GA_SERIAL.print(F("RESULTAAT: "));
-  GA_SERIAL.println(
-    (aantalAangemeldOntbreekt == 0 && aantalOnbekend == 0 && aantalConflicten == 0)
-      ? F("OK")
-      : F("PROBLEMEN GEVONDEN")
-  );
+  GA_SERIAL.println((aantalAangemeldOntbreekt == 0 && aantalOnbekend == 0 && aantalConflicten == 0) ? F("OK") : F("PROBLEMEN GEVONDEN"));
+
+  GA_SERIAL.println();
+  GA_SERIAL.println(F("TEST ONTBREKENDE EXTENDER"));
+  GA_SERIAL.println(F("1. JIJ: trek de draad van SDA uit de ADS1115 en druk op reset."));
+  GA_SERIAL.println(F("   OK als er CRITICAL verschijnt en daarna FOUT: FsrRfp."));
+  GA_SERIAL.println(F("2. JIJ: steek de draad van SDA weer in de ADS1115 en druk op reset."));
+  GA_SERIAL.println(F("   OK als er weer RESULTAAT: OK staat."));
 }
 
 void loop() {

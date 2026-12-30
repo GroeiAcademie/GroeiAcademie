@@ -13,15 +13,18 @@
 //   CLK -> P1 van de PCF8574.
 //
 // Aansluiten (PCF8574-module, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los,
-//   P0           -> DIN van de MAX7219,
-//   P2           -> CS van de MAX7219,
-//   P1           -> CLK van de MAX7219.
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//
+//   P0    -> DIN van de MAX7219,
+//   P1    -> CLK van de MAX7219,
+//   P2    -> CS van de MAX7219,
+//   P3 tot P7 blijven los,
+//   INT   blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -38,6 +41,7 @@
 
 #include <GroeiAcademie.h>
 #include <Systeem/Sturing/Functies/MatrixFuncties/SpiraalPatroon.h>
+
 #if STURING_MAX7219_AANTAL == 0
   #error Zet STURING_MAX7219_AANTAL in src/Configuratie/Sturingen/ConfigMAX7219.h op minstens 1 voor deze test.
 #endif
@@ -76,6 +80,7 @@ bool VerwerkImpuls(bool isUp) {
 
 void toonTestInstructies() {
   GA_SERIAL.println();
+
   switch (testStap) {
     case 0: GA_SERIAL.println(F("TEST 1: PIXEL AAN. Verwacht: alleen pixel (0,0) licht op.")); break;
     case 1: GA_SERIAL.println(F("TEST 2: PIXELS OP DE HOEKEN. Verwacht: vier hoekpixels branden; controleer orientatie.")); break;
@@ -97,6 +102,7 @@ void toonTestInstructies() {
     case 17: GA_SERIAL.println(F("TEST 18: STOP. Verwacht: de matrix wordt gestopt; herstart de Arduino voor een nieuwe reeks.")); break;
     default: GA_SERIAL.println(F("ALLE BESCHIKBARE SPIRAALFUNCTIES AANGEROEPEN.")); return;
   }
+
   GA_SERIAL.println(F("Controleer wat je moet zien. Typ 1 + Enter om deze test uit te voeren, of STOP + Enter."));
 }
 
@@ -110,18 +116,21 @@ void rondTestAf(bool ok) {
     if (max7219 != nullptr) max7219->StopSturing();
     return;
   }
+
   ++testStap;
   toonTestInstructies();
 }
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: Sturing_MAX7219_PCF8574"));
   extenderPCF8574 = GedeeldeBusNewComponent<ExtenderPCF8574>(&Native, GedeeldeBusComponent::DIGITAL_PINS_PCF8574, I2C_ADDRESS_EXTENDER_PCF8574_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_PCF8574_1_INT);
   if (extenderPCF8574 != nullptr) max7219 = GedeeldeBusNewComponent<MAX7219>(extenderPCF8574, 0, 1, 2, MD_MAX72XX::FC16_HW);
@@ -131,13 +140,14 @@ void setup() {
   GA_SERIAL.println(F("De matrix blijft na iedere test zichtbaar tot je op 1 drukt."));
   GA_SERIAL.println(F("STOP stopt de test. Herstart de Arduino om opnieuw te beginnen."));
   GA_SERIAL.println(F("Voor de MAX7219: controleer het gekozen hardwaretype; FC16_HW is niet bevestigd."));
-  if (startGelukt) {
 
+  if (startGelukt) {
     if (!Reset()) {
       GA_SERIAL.println(F("FOUT: matrix wissen mislukt."));
       testGestopt = true;
       return;
     }
+
     toonTestInstructies();
   } else GA_SERIAL.println(F("Controleer de actieve configuratie, bedrading en hardware. Geen test mogelijk."));
 }
@@ -147,6 +157,7 @@ void loop() {
     String invoer = GA_SERIAL.readStringUntil('\n');
     invoer.trim();
     invoer.toUpperCase();
+
     if (invoer == "STOP") {
       autoActief = false;
       testActief = false;
@@ -180,6 +191,7 @@ void loop() {
       toonTestInstructies();
       return;
     }
+
     GA_SERIAL.print(F("UITVOEREN TEST ")); GA_SERIAL.println(testStap + 1);
     bool ok = Reset();
     laatSpoorAchter = true;
@@ -187,6 +199,7 @@ void loop() {
     wrapAround = false;
     stapVertragingms = 150;
     autoNaarBinnen = true;
+
     switch (testStap) {
     case 0:
       if (ok) ok = max7219->setPixel(0, 0, true);
@@ -216,6 +229,7 @@ void loop() {
         while (huidigeStap < 63 && ok) ok = BerekenSpiraalPatroon(8, huidigeStap, true, 1, false, true, beeld);
         if (ok) ok = max7219->ToonPatroon(8, beeld);
       }
+
       autoNaarBinnen = false;
       break;
     case 7:
@@ -230,6 +244,7 @@ void loop() {
         while (huidigeStap < 63 && ok) ok = BerekenSpiraalPatroon(8, huidigeStap, true, 1, false, true, beeld);
         if (ok) ok = max7219->ToonPatroon(8, beeld);
       }
+
       wrapAround = (testStap == 10);
       if (ok && testStap == 9) ok = !BerekenSpiraalPatroon(8, huidigeStap, true, 1, false, true, beeld) && huidigeStap == 63;
       if (ok && testStap == 10) ok = VerwerkImpuls(true) && huidigeStap == 0;
@@ -253,6 +268,7 @@ void loop() {
         stapGrootte = 64;
         ok = VerwerkImpuls(true);
       }
+
       if (ok) ok = max7219->setIntensity(testStap == 14 ? 0 : 15);
       rondTestAf(ok);
       return;
@@ -273,11 +289,13 @@ void loop() {
       rondTestAf(false);
       return;
     }
+
     autoActief = true;
     testActief = true;
     vorigeStapMS = millis();
     GA_SERIAL.println(F("SPIRAAL LOOPT. Bekijk de leds; de test stopt automatisch."));
   }
+
   if (!autoActief || !testActief || testGestopt) return;
   if (static_cast<uint32_t>(millis() - vorigeStapMS) < stapVertragingms) return;
   vorigeStapMS = millis();
@@ -286,5 +304,6 @@ void loop() {
     rondTestAf(false);
     return;
   }
+
   if ((autoNaarBinnen && huidigeStap == 63) || (!autoNaarBinnen && huidigeStap == -1) || (testStap == 13 && huidigeStap == 0)) rondTestAf(true);
 }

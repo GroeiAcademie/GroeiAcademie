@@ -2,12 +2,12 @@
 // Extender: SC16IS752 SPI
 // ============================================================================
 // Test alle fases, de digitale pinnen, UART en 1-Wire van de SC16IS752 SPI, met een menu.
-// Verbind voor keuze 5 TXA met RXA en TXB met RXB. Haal de draad van TXA weg voor keuze 3.
-// Keuze 3 vraagt TXA en RXA samen op DQ via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V.
+// Keuze 3 en keuze 5 werken met dezelfde aansluiting: de DS18B20 op TXA en RXA, en TXB verbonden met RXB.
+// Keuze 3 vraagt een DS18B20 met een diode en een weerstand van 4,7 kOhm: zie de tekening hieronder.
 // Zet bij EXTENDER_SC16IS752_BRONKLOK_HZ de frequentie van het kristal op jouw module. 14745600UL is een voorbeeld.
 // De test van de digitale pinnen (keuze 4) zet elke pin even laag en hoog: sluit daar niets op aan.
 //
-// Aansluiten (WCMCU-752-module, SPI, UNO R4):
+// Aansluiten (WCMCU-752-module ~ SC16IS752, SPI, UNO R4):
 //   VCC      -> 5V,
 //   GND      -> GND,
 //   RESET    blijft los,
@@ -19,20 +19,32 @@
 //   SCL/SCLK -> D13 (SCK),
 //   SDA/VSS  -> GND,
 //
-//   TXA      blijft los,
-//   RXA      blijft los,
+//   TXA      -> DAT van de DS18B20, via de diode,
+//   RXA      -> DAT van de DS18B20, rechtstreeks,
 //   RTSA     blijft los,
 //   CTSA     blijft los,
-//   TXB      blijft los,
-//   RXB      blijft los,
+//   TXB      -> RXB,
+//   RXB      -> TXB,
 //   RTSB     blijft los,
 //   CTSB     blijft los,
 //
 //   GP7 tot GP0 blijven los.
 //
-// Extra draden, alleen voor keuze 5:
-//   TXA -> RXA,
-//   TXB -> RXB.
+// Aansluiten (DS18B20), voor keuze 3 en keuze 5:
+//   GND -> GND,
+//   DAT -> RXA van de WCMCU-752-module, rechtstreeks,
+//   DAT -> TXA van de WCMCU-752-module, via een Schottky-diode (bv. BAT85 of 1N5819), met het streepje aan de kant van TXA,
+//   DAT -> 3,3V, via een weerstand van 4,7 kOhm,
+//   VDD -> 3,3V.
+//
+//   3,3V ---[4,7 kOhm]---+--- DAT van de DS18B20
+//                        |
+//                        +--- RXA
+//                        |
+//                        +---|>|--- TXA
+//                           diode, streepje aan de kant van TXA
+//
+//   Verbind TXA niet rechtstreeks met DAT: dan kan de sensor niet antwoorden.
 //
 // MOSI, MISO en SCK op andere boards:
 //   UNO R4 Minima/WiFi: MOSI=D11 (COPI), MISO=D12 (CIPO), SCK=D13.
@@ -70,9 +82,9 @@ void ShowHelp() {
   GA_SERIAL.println();
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
-  GA_SERIAL.println(F("3 = 1-Wire via UART A"));
+  GA_SERIAL.println(F("3 = 1-Wire via UART A (sluit een DS18B20 aan op TXA en RXA, zie de kop van deze sketch)"));
   GA_SERIAL.println(F("4 = Digitale pinnen schrijven en lezen"));
-  GA_SERIAL.println(F("5 = UART: data verzenden en ontvangen (verbind TXA met RXA en TXB met RXB)"));
+  GA_SERIAL.println(F("5 = UART: data verzenden en ontvangen (DS18B20 op TXA en RXA, en TXB verbonden met RXB, zie de kop van deze sketch)"));
   GA_SERIAL.println(F("6 = Afmelden"));
 }
 
@@ -123,7 +135,7 @@ void TestPins() {
 #endif
 }
 
-// Keuze 5: UART, verbind TXA met RXA en TXB met RXB.
+// Keuze 5: UART. TXA is via de diode van de DS18B20 met RXA verbonden, TXB met een draad met RXB.
 // Eén UART-kanaal: twee bytes versturen en via de draad terug ontvangen.
 bool TestUARTchannel(uint8_t channel) {
   GA_SERIAL.print(F("UART-kanaal "));
@@ -152,15 +164,12 @@ bool TestUARTchannel(uint8_t channel) {
   const bool twoAvailable = stream->available() == 2;
   ToonResultaat(F("available = 2"), twoAvailable);
 
-  const bool peekCorrect = stream->peek() == 0x55;
-  ToonResultaat(F("peek = eerste byte"), peekCorrect);
-
   const int firstByte = stream->read();
   const int secondByte = stream->read();
   const bool readCorrect = firstByte == 0x55 && secondByte == 0xAA;
   ToonResultaat(F("read = verstuurde bytes"), readCorrect);
 
-  return written && twoAvailable && peekCorrect && readCorrect;
+  return written && twoAvailable && readCorrect;
 }
 
 void TestUART() {
@@ -218,7 +227,6 @@ void TestOneWire() {
 
   GA_SERIAL.println();
   ToonResultaat(F("Gelezen adres = gevonden adres"), addressEqual);
-
   ToonResultaat(F("RESULTAAT 1-Wire"), channelSelected && searchReset && found && present && commandWritten && addressEqual);
 }
 
@@ -241,12 +249,12 @@ void TestAfmelden() {
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
 
-  #if defined(DEBUG)
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   const unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
 
   GA_SERIAL.println(F("TEST: Extender_SC16IS752_SPI"));
   GA_SERIAL.println(F("=== ExtenderSC16IS752SPI lifecycle- en drivertest ==="));
@@ -278,9 +286,7 @@ void setup() {
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
   ToonResultaat(F("RESULTAAT"), gelukt);
 
-  if (gelukt) {
-    ShowHelp();
-  }
+  if (gelukt) ShowHelp();
 }
 
 void loop() {

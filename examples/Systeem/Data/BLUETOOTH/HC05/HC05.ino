@@ -4,8 +4,10 @@
 // Elke meting die naar Data gaat, wordt als GB-record van 15 bytes ook draadloos verstuurd.
 // Zet deze sketch op twee boards, elk met een HC-05: board A verzendt (keuze 5), board B ontvangt (keuze 4).
 // Kies eerst 4 op board B, daarna 5 op board A.
+// Testen met een andere computer kan ook: koppel die met de HC-05 en open daar Serial Monitor op de COM-poort van de HC-05, 9600 baud.
 // Meetbron: een DHT11 of DHT22 op D4 van board A. Board B heeft geen DHT nodig.
 // De twee HC-05's moeten eenmalig aan elkaar gekoppeld zijn met AT-commando's: een als master, een als slave.
+//
 // Spanningsdeler voor RX (D1 geeft 5 V, de RX van de HC-05 verwacht 3,3 V):
 //   RX van de HC-05 ──┬── 1 kΩ ── D1
 //                     │
@@ -35,6 +37,21 @@
 //   src/Configuratie/UserConfig.h:            #define DATA_LAYER_CONFIG DATA_TYPE_BLUETOOTH_UART
 //                                             #define DEBUG   (alleen voor de keuze Diagnose)
 //   src/Configuratie/Sensoren/ConfigDHTxx.h:  #define SENSOR_DHT11_AANTAL 1   (of SENSOR_DHT22_AANTAL 1, niet beide)
+//
+//
+// Testen met een andere computer (Windows met Bluetooth), zonder tweede board:
+//   De HC-05 moet een slave zijn, zo komt hij uit de fabriek.
+//   1. Upload deze sketch en open Serial Monitor van dit board.
+//   2. Andere computer: Instellingen, Bluetooth en apparaten, Apparaat toevoegen, kies HC-05.
+//      Code: 1234, lukt dat niet: 0000.
+//   3. Andere computer: open Arduino IDE en kies bij Hulpmiddelen, Poort een van de nieuwe COM-poorten.
+//   4. Andere computer: open daar Serial Monitor op 9600 baud.
+//      De LED van de HC-05 knippert traag zodra er verbinding is.
+//      Is er geen verbinding: kies de andere nieuwe COM-poort.
+//   5. Verzenden: druk 5 op dit board.
+//      De andere computer toont elke 2 seconden "GroeiAcademie: " met de temperatuur, met vreemde tekens ertussen. Druk een toets om te stoppen.
+//   6. Ontvangen: druk 4 op dit board en verstuur een tekst vanaf de andere computer.
+//      Die tekst verschijnt in Serial Monitor van dit board. Druk een toets om te stoppen.
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -95,6 +112,9 @@ void ShowMeasurements() {
   if (sensor->LeesHoofdwaarde(temperatuur)) {
     GA_SERIAL.print(F("Verstuurd: "));
     GA_SERIAL.println(temperatuur);
+    Data->BLUETOOTHviaUART[0]->poort->println();
+    Data->BLUETOOTHviaUART[0]->poort->print(F("GroeiAcademie: "));
+    Data->BLUETOOTHviaUART[0]->poort->println(temperatuur);
   } else {
     GA_SERIAL.println(F("Meting: FOUT"));
   }
@@ -161,8 +181,11 @@ void TestReceive() {
 
       // Een record begint met "GB". Zolang dat niet klopt, opnieuw zoeken.
       if (recordIndex == 1 && record[0] != 0x47) {
+        GA_SERIAL.write(record[0]);
         recordIndex = 0;
       } else if (recordIndex == 2 && record[1] != 0x42) {
+        GA_SERIAL.write(record[0]);
+        if (record[1] != 0x47) GA_SERIAL.write(record[1]);
         recordIndex = record[1] == 0x47 ? 1 : 0;
       } else if (recordIndex == sizeof(record)) {
         recordIndex = 0;
@@ -179,13 +202,13 @@ void TestReceive() {
   GA_SERIAL.println(receivedCount);
 
   if (receivedCount == 0) {
-    GA_SERIAL.println(F("RESULTAAT ontvangen: NIET GETEST, geen record ontvangen"));
+    GA_SERIAL.println(F("Geen records van een ander board. Staat je tekst van de andere computer hierboven, dan is ontvangen OK."));
   } else {
     ToonResultaat(F("RESULTAAT ontvangen"), gelukt);
   }
 }
 
-// Keuze 5: 5 metingen verzenden.
+// Keuze 5: elke 2 seconden een meting verzenden, tot de tester een toets indrukt.
 void TestStreaming() {
   if (sensor == nullptr) {
     GA_SERIAL.println(F("DHT: niet aangesloten"));
@@ -196,7 +219,9 @@ void TestStreaming() {
   const bool started = Data->streamingActief;
   ToonResultaat(F("StreamingStart"), started);
 
-  for (uint8_t teller = 0; teller < 5; teller++) {
+  GA_SERIAL.println(F("Verzenden... Druk een toets om te stoppen."));
+
+  while (!StopRequested()) {
     ShowMeasurements();
     delay(2000);   // DHT22: hooguit een meting per 2 seconden
   }
@@ -210,7 +235,11 @@ void TestStreaming() {
   const bool released = Data->BLUETOOTHviaUART[0]->VrijgevenRuntime(Data);
   ToonResultaat(F("ReserveerRuntime en VrijgevenRuntime"), reserved && released);
 
-  ToonResultaat(F("RESULTAAT verzenden"), started && stopped && reserved && released);
+  if (started && stopped && reserved && released) {
+    GA_SERIAL.println(F("Verzonden. Kijk op de andere computer of \"GroeiAcademie: ...\" verschijnt."));
+  } else {
+    GA_SERIAL.println(F("RESULTAAT verzenden: FOUT"));
+  }
 }
 
 // Keuze 3: een meting via Data in het geheugen opslaan en teruglezen.
@@ -338,11 +367,11 @@ void loop() {
 
     switch (choice) {
       case '1': ShowHelp(); break;
-      case '2': TestDiagnose(); break;
-      case '3': TestDataDirect(); break;
-      case '4': TestReceive(); break;
-      case '5': TestStreaming(); break;
-      case '6': TestAfmelden(); break;
+      case '2': GA_SERIAL.println(F("\n2 = Diagnose")); TestDiagnose(); break;
+      case '3': GA_SERIAL.println(F("\n3 = Data opslaan en lezen")); TestDataDirect(); break;
+      case '4': GA_SERIAL.println(F("\n4 = Ontvangen")); TestReceive(); break;
+      case '5': GA_SERIAL.println(F("\n5 = Verzenden")); TestStreaming(); break;
+      case '6': GA_SERIAL.println(F("\n6 = Afmelden")); TestAfmelden(); break;
       default: break;
     }
   }

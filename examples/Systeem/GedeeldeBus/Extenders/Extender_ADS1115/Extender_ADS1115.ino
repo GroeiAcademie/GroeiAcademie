@@ -202,6 +202,27 @@ void setup() {
     ToonResultaat(F("activeren"), gelukt);
   }
 
+  if (gelukt) {
+    extender.setGain(ADS1X15_GAIN_6144MV);
+
+    for (uint8_t sensorPin = 0; sensorPin < 4; sensorPin++) {
+      const int16_t waarde = extender.readADC(sensorPin);
+      GA_SERIAL.print(F("readADC AIN"));
+      GA_SERIAL.print(sensorPin);
+      GA_SERIAL.print(F(": "));
+      GA_SERIAL.print(waarde);
+      GA_SERIAL.print(F(" = "));
+      GA_SERIAL.print(extender.toVoltage(waarde), 6);
+      GA_SERIAL.println(F(" V"));
+    }
+
+    extender.requestADC(0);
+    while (!extender.isReady()) { ; }
+    const int16_t waarde = extender.getValue();
+    GA_SERIAL.print(F("requestADC/isReady/getValue AIN0: "));
+    GA_SERIAL.println(waarde);
+  }
+
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
   ToonResultaat(F("RESULTAAT"), gelukt);
 

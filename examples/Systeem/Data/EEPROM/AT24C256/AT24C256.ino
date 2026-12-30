@@ -38,7 +38,7 @@ void ShowHelp() {
   GA_SERIAL.println(F("4 = Afmelden"));
 }
 
-// Keuze 3.
+// Bij de start en met keuze 3.
 void TestEEPROM() {
   const uint8_t geschrevenWaarde = 123;
 
@@ -115,6 +115,7 @@ void setup() {
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
 
   if (Data != nullptr) {
+    TestEEPROM();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

@@ -6,26 +6,37 @@
 // Laat de motor vrij draaien en maak nooit een draad van de motor los of vast onder spanning.
 // Bij een board van 3,3V (ESP32, RP2040, STM32): gebruik een niveauomzetter op SDA en SCL.
 //
-// Aansluiten (L293D, losse chip met 16 pinnen, UNO R4):
-//   IN1 (pin 2)              -> P0 van de PCF8574,
-//   IN2 (pin 7)              -> P1 van de PCF8574,
-//   1,2EN (pin 1)            -> 5V (altijd aan),
-//   OUT1 (pin 3)             -> eerste draad van de motor,
-//   OUT2 (pin 6)             -> tweede draad van de motor,
-//   VCC1 (pin 16)            -> 5V,
-//   VCC2 (pin 8)             -> motorvoeding +,
-//   GND (pin 4, 5, 12 en 13) -> GND en motorvoeding -.
-//   Bij een module of shield: volg de namen IN1, IN2, EN, OUT1 en OUT2 op de print.
+// Aansluiten (Mini L293D-module, UNO R4):
+//   Pinrij:
+//     VCC -> 5V,
+//     GND -> GND,
+//     IN1 -> P0 van de PCF8574,
+//     IN2 -> P1 van de PCF8574,
+//     IN3 blijft los,
+//     IN4 blijft los,
+//     EN1 -> jumper laten zitten (motor A altijd aan),
+//     EN2 -> jumper laten zitten.
+//
+//   Groene schroefklemmen:
+//     A-  -> - draad van de motor,
+//     A+  -> + draad van de motor,
+//     B-  blijft los,
+//     B+  blijft los,
+//     GND -> motorvoeding -,
+//     VIN -> motorvoeding +.
 //
 // Aansluiten (PCF8574-module, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los,
-//   P0           -> IN1 van de L293D,
-//   P1           -> IN2 van de L293D.
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//
+//   P0    -> IN1 van de L293D,
+//   P1    -> IN2 van de L293D,
+//   P2 tot P7 blijven los,
+//   INT   blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -50,18 +61,22 @@
 
 ExtenderPCF8574* extenderPCF8574 = nullptr;
 L293D* l293d = nullptr;
+
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: Sturing_L293D"));
   extenderPCF8574 = GedeeldeBusNewComponent<ExtenderPCF8574>(&Native, GedeeldeBusComponent::DIGITAL_PINS_PCF8574, I2C_ADDRESS_EXTENDER_PCF8574_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_PCF8574_1_INT);
   if (extenderPCF8574 != nullptr) l293d = GedeeldeBusNewComponent<L293D>(extenderPCF8574, 0, 1);
   bool gelukt = l293d != nullptr;
   GA_SERIAL.println(gelukt ? F("RESULTAAT: OK") : F("RESULTAAT: FOUT"));
 }
+
 void loop() {}

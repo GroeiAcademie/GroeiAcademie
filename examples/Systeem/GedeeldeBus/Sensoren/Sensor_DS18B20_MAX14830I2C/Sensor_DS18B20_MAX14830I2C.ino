@@ -6,8 +6,19 @@
 // ============================================================================
 // Aansluiten (DS18B20, UNO R4):
 //   GND -> GND,
-//   DQ  -> TX0 en RX0 van de MAX14830 samen, via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V,
+//   DQ  -> RX0 van de MAX14830, rechtstreeks,
+//   DQ  -> TX0 van de MAX14830, via een Schottky-diode (bv. BAT85 of 1N5819), met het streepje aan de kant van TX0,
+//   DQ  -> 3,3V, via een weerstand van 4,7 kOhm,
 //   VDD -> 3,3V.
+//
+//   3,3V ---[4,7 kOhm]---+--- DQ van de DS18B20
+//                        |
+//                        +--- RX0
+//                        |
+//                        +---|>|--- TX0
+//                          diode, streepje aan de kant van TX0
+//
+//   Verbind TX0 niet rechtstreeks met DQ: dan kan de sensor niet antwoorden.
 //
 // Aansluiten (MAX14830-module, I2C, UNO R4):
 //   VCC        -> 3,3V,
@@ -16,7 +27,8 @@
 //   SCL        -> SCL,
 //   A0 en A1   -> GND (adres 0x6C),
 //   IRQ        blijft los,
-//   TX0 en RX0 -> DQ van de DS18B20, via een open-drain-schakeling.
+//   RX0        -> DQ van de DS18B20, rechtstreeks,
+//   TX0        -> DQ van de DS18B20, via de diode (zie de tekening).
 //
 // Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,

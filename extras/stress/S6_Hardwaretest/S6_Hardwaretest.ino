@@ -13,12 +13,19 @@
 //   SCL -> SCL.
 //
 // Aansluiten (PCF8574-module voor het keypad, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los.
+//   VCC   -> 5V,
+//   GND   -> GND,
+//   SDA   -> SDA,
+//   SCL   -> SCL,
+//
+//   P0    -> toets 2 van het keypad,
+//   P1    -> toets 1 van het keypad,
+//   P2    -> toets 4 van het keypad,
+//   P3    -> toets 3 van het keypad,
+//   P4 tot P7 blijven los,
+//   INT   blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
 //
 // Aansluiten (membraankeypad met 4 toetsen, KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4):
 //   toets 1 -> P1 van de PCF8574,
@@ -52,6 +59,7 @@
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:               #define INPUT_KANAAL_CONFIG INPUT_TYPE_PCF8574
+//                                                #define KEYPAD_TYPE KEYPAD_TYPE_MEMBRAAN_DIRECT_1x4
 //                                                #define SCREEN_OUTPUT_CONFIG SCREEN_TYPE_CHARACTER | SCREEN_TYPE_SERIAL
 //   src/Configuratie/Extenders/ConfigADS1115.h:  #define EXTENDER_ADS1115_AANTAL 1
 //                                                #define I2C_ADDRESS_EXTENDER_ADS1115_1 0x48
@@ -63,18 +71,12 @@
   #error Zet EXTENDER_ADS1115_AANTAL in src/Configuratie/Extenders/ConfigADS1115.h op minstens 1: FsrRfp meet via een ADS1115-Extender.
 #endif
 
-ExtenderADS1115 extenderADS1115(
-  &Native, GedeeldeBusComponent::ADC_ADS1115,
-  I2C_ADDRESS_EXTENDER_ADS1115_1,
-  HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL,
-  EXTENDER_ADS1115_1_ALERT_RDY,
-  HardwareResourceToegang::GEDEELD
-);
-
+ExtenderADS1115 extenderADS1115(&Native, GedeeldeBusComponent::ADC_ADS1115, I2C_ADDRESS_EXTENDER_ADS1115_1, HardwareResourcePin::NP_SDA, HardwareResourcePin::NP_SCL, EXTENDER_ADS1115_1_ALERT_RDY, HardwareResourceToegang::GEDEELD);
 
 #ifndef I2C_HERSTELTEST_TUSSENTIJD_TOEGANGEN_MS
   #define I2C_HERSTELTEST_TUSSENTIJD_TOEGANGEN_MS 200UL
 #endif
+
 #ifndef I2C_HERSTELTEST_RAPPORT_ELKE_MS
   #define I2C_HERSTELTEST_RAPPORT_ELKE_MS 1000UL
 #endif
@@ -115,12 +117,14 @@ void RapportRegelTonen(const __FlashStringHelper* naamBron, BlokkeertijdPerBron&
 
 void setup() {
   GA_SERIAL.begin(SERIAL_BAUDRATE);
-  #if defined(DEBUG)
+
+#if defined(DEBUG)
   while (!GA_SERIAL) { ; }
-  #else
+#else
   const unsigned long startTijd = millis();
   while (!GA_SERIAL && (millis() - startTijd) < SERIAL_CONNECT_TIMEOUT_MS) { ; }
-  #endif
+#endif
+
   GA_SERIAL.println(F("TEST: S6_Hardwaretest"));
 
   Screen = GedeeldeBusNewComponent<struct Screen>();
@@ -178,5 +182,18 @@ void loop() {
     GA_SERIAL.print(F("  Screen->Print(): "));
     GA_SERIAL.print((micros() - startUS) / 1000.0, 2);
     GA_SERIAL.println(F(" ms"));
+
+    if (aantalRapporten == 5) GA_SERIAL.println(F("JIJ: trek de draad van SDA uit de ADS1115. Druk daarna 1 + Enter."));
+    if (aantalRapporten == 10) GA_SERIAL.println(F("JIJ: steek de draad van SDA weer in de ADS1115. Druk daarna 1 + Enter."));
+
+    if (aantalRapporten == 5 || aantalRapporten == 10) {
+      while (GA_SERIAL.available()) GA_SERIAL.read();
+      while (GA_SERIAL.read() != '1') { ; }
+    }
+
+    if (aantalRapporten == 15) {
+      GA_SERIAL.println(F("KLAAR. OK als je eerst CRITICAL zag en daarna GB407. Anders FOUT."));
+      while (true) { ; }
+    }
   }
 }

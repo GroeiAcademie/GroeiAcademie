@@ -63,7 +63,7 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 3: de sensor op de verkeerde Extender aanmelden.
+// Bij de start en met keuze 3: de sensor op de verkeerde Extender aanmelden.
 void TestMeasurement() {
   if (sensorFsrRfpSet1 == nullptr) {
     sensorFsrRfpSet1 = GedeeldeBusNewComponent<struct FsrRfp>(&extenderPCF8574, GedeeldeBusComponent::FsrRfp, 0, 1, 2, 3,
@@ -101,6 +101,7 @@ void setup() {
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extenderPCF8574);
 
   if (extenderGelukt) {
+    TestMeasurement();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

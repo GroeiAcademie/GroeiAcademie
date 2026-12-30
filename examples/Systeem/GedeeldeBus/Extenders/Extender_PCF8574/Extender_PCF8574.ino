@@ -9,9 +9,11 @@
 //   GND          -> GND,
 //   SDA          -> SDA,
 //   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
+//
+//   P0 tot P7    blijven los,
 //   INT          blijft los,
-//   P0 tot P7    blijven los.
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -165,6 +167,21 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    extender.write8(0xFF);
+    const uint8_t waarde = extender.read8();
+    GA_SERIAL.print(F("write8/read8: 0x"));
+    GA_SERIAL.println(waarde, HEX);
+
+    extender.pinMode(ExtenderPCF8574::ExtenderPins::EP_P0, INPUT);
+    extender.write(static_cast<uint8_t>(ExtenderPCF8574::ExtenderPins::EP_P0), HIGH);
+    const uint8_t pinWaarde = extender.read(static_cast<uint8_t>(ExtenderPCF8574::ExtenderPins::EP_P0));
+    GA_SERIAL.print(F("pinMode/write/read P0: "));
+    GA_SERIAL.println(pinWaarde);
+
+    gelukt = extender.lastError() == 0;
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);

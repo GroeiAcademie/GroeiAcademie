@@ -6,8 +6,19 @@
 // ============================================================================
 // Aansluiten (DS18B20, UNO R4):
 //   GND -> GND,
-//   DQ  -> TXA en RXA van de SC16IS752 samen, via een open-drain-schakeling, met een weerstand van 4,7 kOhm naar 3,3V,
+//   DQ  -> RXA van de SC16IS752, rechtstreeks,
+//   DQ  -> TXA van de SC16IS752, via een Schottky-diode (bv. BAT85 of 1N5819), met het streepje aan de kant van TXA,
+//   DQ  -> 3,3V, via een weerstand van 4,7 kOhm,
 //   VDD -> 3,3V.
+//
+//   3,3V ---[4,7 kOhm]---+--- DQ van de DS18B20
+//                        |
+//                        +--- RXA
+//                        |
+//                        +---|>|--- TXA
+//                          diode, streepje aan de kant van TXA
+//
+//   Verbind TXA niet rechtstreeks met DQ: dan kan de sensor niet antwoorden.
 //
 // Aansluiten (SC16IS752-module, I2C, UNO R4):
 //   VCC        -> 3,3V,
@@ -17,7 +28,8 @@
 //   A0 en A1   -> GND (adres 0x4D),
 //   RESET      -> 3,3V (altijd hoog),
 //   IRQ        blijft los,
-//   TXA en RXA -> DQ van de DS18B20, via een open-drain-schakeling.
+//   RXA        -> DQ van de DS18B20, rechtstreeks,
+//   TXA        -> DQ van de DS18B20, via de diode (zie de tekening).
 //
 // Aansluiten (FLASH W25-module, UNO R4), alleen voor keuze 4:
 //   VCC    -> 3,3V,

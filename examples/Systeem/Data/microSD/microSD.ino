@@ -5,12 +5,12 @@
 // Sluit één van de twee microSD-modules aan (beide gebruiken CS D8).
 // ============================================================================
 // Aansluiten (MicroSD Card Adapter: HW-125, UNO R4):
-//   GND  -> GND,
-//   VCC  -> 5V,
-//   MISO -> D12,
-//   MOSI -> D11,
+//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN),
 //   SCK  -> D13,
-//   CS   -> D8 (DATA_LAYER_MICROSD_SPI_1_CS_PIN).
+//   MOSI -> D11,
+//   MISO -> D12,
+//   VCC  -> 5V,
+//   GND  -> GND.
 //
 // Of aansluiten (Adafruit Micro-SD Breakout board+, UNO R4):
 //   5V   -> 5V,
@@ -24,6 +24,7 @@
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define DATA_LAYER_CONFIG DATA_TYPE_MICROSD_SPI
+//                                   #define DATA_LAYER_MICROSD_SPI_AANTAL 1
 //                                   #define DATA_LAYER_MICROSD_SPI_1_CS_PIN HardwareResourcePin::NP_D8
 //                                   #define DEBUG   (alleen voor de keuze Diagnose)
 // ============================================================================
@@ -59,7 +60,7 @@ void ShowHelp() {
   GA_SERIAL.println(F("6 = Afmelden"));
 }
 
-// Keuze 3.
+// Bij de start en met keuze 3.
 void TestMicroSD() {
   struct DataMICROSDviaSPI* microSD = Data->MICROSDviaSPI[0];
 
@@ -217,6 +218,7 @@ void setup() {
   ToonResultaat(F("Data aanmelden/controleren/inpluggen/activeren"), Data != nullptr);
 
   if (Data != nullptr) {
+    TestMicroSD();
     ShowHelp();
   } else {
     GA_SERIAL.println(F("RESULTAAT: FOUT"));

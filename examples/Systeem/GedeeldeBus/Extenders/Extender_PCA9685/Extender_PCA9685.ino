@@ -2,7 +2,7 @@
 // Extender: PCA9685
 // ============================================================================
 // Test alle fases en PWM van de PCA9685, met een menu.
-// Keuze 4 zet alle uitgangen uit: de LED moet dan uitgaan.
+// Keuze 5 zet alle uitgangen uit: de LED moet dan uitgaan.
 // Keuze 3 zet elke uitgang even half aan: sluit alleen de LED aan, geen motor.
 //
 // Aansluiten (PCA9685-module, adres 0x40, UNO R4):
@@ -13,7 +13,7 @@
 //   VCC  -> 5V,
 //   V+   blijft los.
 //
-// Aansluiten (LED met weerstand van 220 Ω, PCA9685-module), alleen voor keuze 3:
+// Aansluiten (LED met weerstand van 220 Ω, PCA9685-module), alleen voor keuze 3 en 4:
 //   PWM van uitgang 0 -> weerstand -> lange poot van de LED, korte poot van de LED -> GND.
 //
 // SDA en SCL op andere boards:
@@ -52,7 +52,18 @@ void ShowHelp() {
   GA_SERIAL.println(F("1 = Help"));
   GA_SERIAL.println(F("2 = Diagnose"));
   GA_SERIAL.println(F("3 = PWM-uitgangen aan- en uitzetten"));
-  GA_SERIAL.println(F("4 = Afmelden"));
+  GA_SERIAL.println(F("4 = LED half aan, met herstel na een losse draad"));
+  GA_SERIAL.println(F("5 = Afmelden"));
+}
+
+// Heeft de tester een toets ingedrukt? Het regeleinde van de Serial Monitor telt niet mee.
+bool StopRequested() {
+  while (GA_SERIAL.available() > 0) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+    if (choice != '\r' && choice != '\n') return true;
+  }
+
+  return false;
 }
 
 // Keuze 3: PWM op uitgang 0, daarna alle uitgangen.
@@ -91,7 +102,7 @@ void TestPWM() {
     if (!outputCorrect) allOutputsCorrect = false;
   }
 
-  // Dezelfde uitgang via de functie van de library. Ze blijft half aan: keuze 4 zet ze uit via StopSturing().
+  // Dezelfde uitgang via de functie van de library. Ze blijft half aan: keuze 5 zet ze uit via StopSturing().
   const bool librarySucceeded = extender.setPWM(0, 0, 0) == 0 && extender.setPWM(0, 0, 2048) == 0;
   ToonResultaat(F("setPWM"), librarySucceeded);
 
@@ -112,7 +123,7 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 4.
+// Keuze 5.
 void TestAfmelden() {
   ToonResultaat(F("RESULTAAT afmelden"), extender.afmelden());
   GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));
@@ -148,6 +159,8 @@ void setup() {
     ToonResultaat(F("activeren"), gelukt);
   }
 
+  if (gelukt) gelukt = (extender.setPWM(0, 0, 0) == 0);
+
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
   ToonResultaat(F("RESULTAAT"), gelukt);
 
@@ -162,7 +175,20 @@ void loop() {
       case '1': ShowHelp(); break;
       case '2': TestDiagnose(); break;
       case '3': TestPWM(); break;
-      case '4': TestAfmelden(); break;
+      case '4':
+        GA_SERIAL.println(F("De LED brandt half. Maak SDA los tot CRITICAL: GB400 verschijnt. Sluit SDA dan weer aan: er moet HERSTEL: OK verschijnen. Druk een toets om te stoppen."));
+        // Runtime-herstel bij een eigen oproep van de library: zelf ComponentBeschikbaarTijdensRuntime() en
+        // ResultaatComponentToegangTijdensRuntimeVerwerken() oproepen. Dan herstelt de PCA9685 vanzelf na een los contact.
+        while (!StopRequested()) {
+          const bool wasActive = extender.actief;
+          if (!extender.ComponentBeschikbaarTijdensRuntime()) continue;
+          const bool gelukt = (extender.setPWM(0, 0, 2048) == 0);
+          extender.ResultaatComponentToegangTijdensRuntimeVerwerken(gelukt);
+          if (!wasActive) ToonResultaat(F("HERSTEL"), gelukt);
+          delay(1000);
+        }
+        break;
+      case '5': TestAfmelden(); break;
       default: break;
     }
   }

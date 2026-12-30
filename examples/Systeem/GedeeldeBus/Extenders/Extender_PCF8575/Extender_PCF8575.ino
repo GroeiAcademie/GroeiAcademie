@@ -10,6 +10,7 @@
 //   SDA  -> SDA,
 //   SCL  -> SCL,
 //   INT  blijft los,
+//
 //   P00-P07 en P10-P17 blijven los (de test schrijft 0xFFFF en leest alle 16 pinnen terug).
 //
 // SDA en SCL op andere boards:
@@ -156,6 +157,13 @@ void setup() {
   if (gelukt) {
     gelukt = extender.activeren();
     ToonResultaat(F("activeren"), gelukt);
+  }
+
+  if (gelukt) {
+    extender.write16(0xFFFF);
+    const uint16_t waarde = extender.read16();
+    GA_SERIAL.print(F("write16/read16: 0x"));
+    GA_SERIAL.println(waarde, HEX);
   }
 
   GedeeldeBusPrintEnVerwijderTijdelijkeConflicten(&extender);
