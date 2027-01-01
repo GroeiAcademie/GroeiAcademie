@@ -1,86 +1,56 @@
 # Changelog
 
-## 2026-12-27: korte uitleg bovenaan de sketches
+## 2.0.0-beta.2 (2027-01-01)
 
-- 214 sketches: bovenaan staat alleen nog wat de sketch test, hoe je aansluit, welke configuratie nodig is en wat je vooraf moet weten. Wat de Serial Monitor zelf toont, staat er niet meer dubbel bij.
-- `Test_FLASH.ino` en `Test_EEPROM.ino`: de aansluitingen vermelden nu alle modules. Bij `Test_EEPROM.ino` is het adres van de eerste module verbeterd: 0x51.
-- Testregister: aansluitingen, configuratie en bediening staan er niet meer dubbel in, het verwijst naar de sketch en de Serial Monitor.
-- Enkel commentaar en tekst, de werking blijft gelijk. Niet gecompileerd en niet op hardware getest.
+### Data: BLUETOOTH en RADIO
 
-## 2026-12-27: leesbare aansluitingen in elke sketch
+- Nieuw medium BLUETOOTH voor de HC-05: `DATA_TYPE_BLUETOOTH_UART`, met hetzelfde GB-record van 15 bytes als RADIO. Het gebruikt dezelfde UART-pinnen als een sensor op die poort: niet samen gebruiken.
+- NRF24L01 heet als medium nu RADIO. Pas je eigen `UserConfig.h` aan:
+  - `DATA_TYPE_NRF24L01_SPI` wordt `DATA_TYPE_RADIO_SPI`
+  - `DATA_LAYER_NRF24L01_SPI_...` wordt `DATA_LAYER_RADIO_SPI_...`
+- In de code: `DataNRF24L01viaSPI` wordt `DataRADIOviaSPI`, `NRF24L01viaSPI` wordt `RADIOviaSPI`, `DATA_NRF24L01` wordt `DATA_RADIO`, `NRF24L01.h/.cpp` wordt `RADIO.h/.cpp`.
+- De waarden van `DATA_TYPE_...` en de componentcodes van Data zijn gewijzigd: `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). Gebruik de namen, geen vaste getallen.
 
-- 139 sketches hebben bovenaan een blok `Aansluiten (...)` gekregen, pin per pin, met de pinnen uit de code. Pinnen in lopende tekst zijn daardoor vervangen.
-- Heeft een sketch geen aansluitingen nodig, dan staat dat er.
-- Verwarrende verwijzingen in `AT24C256.ino` en `NATIVE.ino` zijn weg.
-- Enkel commentaar, de werking blijft gelijk. Niet gecompileerd en niet op hardware getest.
+### Opgelost in de library
 
-## 2026-12-27: uitleg en configuratie van de sketches nagekeken
+- `DATA_LAYER_CONFIG`: meerdere datatypes met `|` werken nu ook zonder haakjes.
+- SC16IS752 (I2C en SPI): `StartExtenderUART()` zet nu ook FIFO en 8 databits, geen pariteit, 1 stopbit.
 
-- `AT24C256.ino` test alleen nog de EEPROM-module. De native EEPROM van het board heeft een eigen sketch: `EEPROM/NATIVE/NATIVE.ino`.
-- `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont `RESULTAAT: OK` of `RESULTAAT: FOUT`.
-- Sketches met de keuze Diagnose vermelden dat `DEBUG` daarvoor aan moet staan.
-- Instellingen die een sketch niet gebruikt, zijn uit het blok `Configuratie:` gehaald.
-- INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
-- De Stimulus-sketches leggen uit wat ze testen. Verkeerde titels en waarschuwingen zijn verbeterd.
-- Testregister: `NATIVE.ino` toegevoegd, de uitleg van `AT24C256.ino` en `microSD.ino` aangepast.
-- `TestLibraryData-v2.0.0.cmd` compileert de test van de native EEPROM met `NATIVE.ino`.
-- Niet gecompileerd en niet op hardware getest.
+### Voorbeelden van Data: een map per medium en chip
 
-## 2026-12-27: configuratie bovenaan elke sketch
+- `EEPROM.ino` wordt `EEPROM/AT24C256/AT24C256.ino`. De native EEPROM heeft een eigen sketch: `EEPROM/NATIVE/NATIVE.ino`.
+- `FLASH.ino` wordt `FLASH/W25QXX/W25QXX.ino`, `FLASH_StartStopRead.ino` wordt `FLASH/W25QXX_StartStopRead/W25QXX_StartStopRead.ino`.
+- `FRAM.ino` wordt `FRAM/MB85RC256V/MB85RC256V.ino`.
+- `HC05.ino` staat in `BLUETOOTH/HC05/`, `NRF24L01.ino` in `RADIO/NRF24L01/`. Beide verzenden en ontvangen. `NRF24L01_Ontvanger.ino` vervalt.
+- `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont OK of FOUT.
 
-- Elke sketch noemt bovenaan bij `Configuratie:` alle instellingen die ze nodig heeft, met het bestand waarin ze staan. 185 sketches zijn aangevuld. Heeft een sketch niets nodig, dan staat dat er ook.
-- `INPUT_KANAAL_CONFIG` en `SCREEN_OUTPUT_CONFIG` staan in de voorbeelden zonder haakjes, zoals in `UserConfig.h`.
-- Enkel commentaar, de werking blijft gelijk.
+### Voorbeelden van Sensoren, Extenders en Data
 
-## 2026-12-27: menu van de sensorsketches
-
-- 205 sketches met een sensor: keuze 3 is nu `Meting (10 seconden)`, keuze 4 `FLASH`, keuze 5 `Geheugen`. De andere keuzes blijven gelijk.
-- 11 sketches met FsrRfp vermelden bij Configuratie nu ook `FSR_RFP_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1 8`. Staat die op 0, dan toont de keuze Geheugen "NIET GETEST" in plaats van "FOUT".
-- Niet gecompileerd en niet op hardware getest.
-
-## 2026-12-27: DATA_LAYER_CONFIG met en zonder haakjes
-
-- `Data.cpp` en `FsrRfp.h`: meerdere datatypes met `|` in `DATA_LAYER_CONFIG` werken nu ook zonder haakjes eromheen.
-- 205 sketches en 2 documenten: het voorbeeld van `DATA_LAYER_CONFIG` staat zonder haakjes, zoals in `UserConfig.h`. Enkel commentaar.
-- Niet gecompileerd en niet op hardware getest.
-
-## 2026-12-27: voorbeelden van Data per medium en chip
-
-- `examples/Systeem/Data`: een map per medium, met daarin de sketch met de naam van de chip.
-- `EEPROM.ino` heet nu `EEPROM/AT24C256/AT24C256.ino`, `FLASH.ino` nu `FLASH/W25QXX/W25QXX.ino`, `FLASH_StartStopRead.ino` nu `FLASH/W25QXX_StartStopRead/W25QXX_StartStopRead.ino` en `FRAM.ino` nu `FRAM/MB85RC256V/MB85RC256V.ino`.
-- `HC05.ino` staat nu in `BLUETOOTH/HC05/` en `NRF24L01.ino` in `RADIO/NRF24L01/`. `microSD.ino` en `microSD_StartStopRead.ino` blijven gelijk.
-- De werking van de sketches blijft gelijk. Niet gecompileerd en niet op hardware getest.
-
-## 2026-12-27: RADIO en BLUETOOTH
-
-- NRF24L01 heet als medium voortaan RADIO: `DATA_TYPE_RADIO_SPI`, `DATA_LAYER_RADIO_SPI_...`, `DataRADIOviaSPI`, `RADIOviaSPI`, `DATA_RADIO`, `RADIO.h/.cpp`. De werking blijft gelijk. Pas eigen instellingen in `UserConfig.h` aan.
-- Nieuw medium BLUETOOTH voor de HC-05: `DATA_TYPE_BLUETOOTH_UART`, met hetzelfde GB-record van 15 bytes als RADIO.
-- Componentcodes van Data: eerst `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). De waarden van `DATA_TYPE_...` volgen dezelfde volgorde.
-- `NRF24L01.ino` en `HC05.ino` ontvangen en verzenden, dezelfde sketch op beide boards. `NRF24L01_Ontvanger.ino` vervalt.
-- Niet gecompileerd en niet op hardware getest.
-
-## 2026-12-26: PCA9685-uitgang altijd uit na de test
-
-- `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook wanneer het schrijven of teruglezen mislukt.
-- `Extender_DS2482v800.ino` en `Extender_TCA9548A.ino`: de beschrijving bovenaan zegt wat op het eerste kanaal en wat op alle kanalen getest wordt.
-- Niet gecompileerd en niet op hardware getest.
-
-## 2026-12-26: voorbeelden testen alle kanalen
-
-- Keuze G in de voorbeelden met een menu roept `Diagnose()` op. De voorbeelden zijn zo klaar voor een ingevulde `Diagnose()`.
+- 238 sketches uitgebreid met de volledige cyclus: aanmelden, meten, afmelden en de functies die nog ontbraken, via een menu in de Serial Monitor.
+- 205 sensorsketches: keuze 3 = `Meting (10 seconden)`, 4 = `FLASH`, 5 = `Geheugen`. Keuze G roept `Diagnose()` op, daarvoor moet `DEBUG` aan staan.
+- 93 sensorsketches lezen FLASH en microSD ook terug per type (int, float, uint32_t), en tonen `NIET GETEST` als een waarde niet gemeten werd.
+- Sensorsketches weigeren `DATA_LAYER_CONFIG` niet meer als die niet op `DATA_TYPE_NONE` staat.
+- 11 sketches met FsrRfp vermelden welke grootte van QueueOrStack nodig is.
 - De 16 sketches `Extender_<naam>.ino` testen elk kanaal, elke pin en elke PWM-uitgang.
-- 93 sensorsketches: `RESULTAAT FLASH` en `RESULTAAT microSD` tonen `NIET GETEST` wanneer een waarde tijdens de opname niet gemeten werd, ook met een QueueOrStack van grootte 0.
-- Nieuw getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()`, en bij de MCU6701 ook het kommagetal uit FLASH en microSD.
-- Niet gecompileerd en niet op hardware getest.
+- Nieuw getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()` en het kommagetal van de MCU6701 uit FLASH en microSD.
+- Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven vrij.
+- `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook na een fout.
+- `Extender_SC16IS752_I2C.ino`: nieuwe keuze 6 = `Herstel testen`, afmelden is nu keuze 7.
+- `Extender_SC16IS752_I2C.ino` en `Extender_SC16IS752_SPI.ino`: de UART-test werkt met een DS18B20 op kanaal A en TXB met RXB verbonden op kanaal B.
+- De L293D-hardwaretesten met PCF8574 melden nu ook een fout wanneer `StopMotor()` mislukt.
+- Foutinjecties GB302, GB305 en IN302: de opdrachten op het scherm zijn verbeterd.
 
-## 2026-12-26: volledige cyclus in de voorbeelden
+### Uitleg bovenaan elke sketch
 
-- 238 bestaande sketches voor Sensoren, Extenders en Data uitgebreid, zonder nieuwe sketches: elke fase van aanmelden tot afmelden, de meetcyclus en de functies die nog ontbraken.
-- Keuzemenu via de seriële monitor. Bij sensoren zijn FLASH (F) en microSD (M) optioneel.
-- In 93 sensorsketches lezen F en M ook één kanaal terug van elk ander type (int, float of uint32_t) dan kanaal 1.
-- Sensorsketches weigeren `DATA_LAYER_CONFIG` niet meer wanneer die niet op `DATA_TYPE_NONE` staat.
-- Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven zo vrij.
-- Niet gecompileerd en niet op hardware getest.
+- Elke sketch vermeldt wat ze test, de aansluitingen pin per pin en alle nodige instellingen, met het bestand waarin die staan.
+- INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
+- `Test_EEPROM.ino`: het adres van de eerste module is verbeterd naar 0x51.
+
+### Testen
+
+- Testregister: `NATIVE.ino` toegevoegd. Aansluitingen, configuratie en bediening staan alleen nog in de sketch.
+- `TestLibraryGenereerTESTRESULTATEN.cmd`: toont altijd het resultaat en welke testen opnieuw moeten.
+- Automatische testen geslaagd: 3373 BASIC en EXTENDED, 898 EXPERIMENTAL, 293 Ongeldig, 0 fouten.
 
 ## 2026-11-09: Sturingen × Extenders, herstel en testregister
 

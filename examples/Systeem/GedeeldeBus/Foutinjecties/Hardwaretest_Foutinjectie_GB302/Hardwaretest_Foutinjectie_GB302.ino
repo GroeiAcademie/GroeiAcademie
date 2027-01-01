@@ -4,12 +4,19 @@
 // activeren() mislukt: geen antwoord op I2C-adres.
 //
 // Aansluiten (PCF8574-module, UNO R4):
-//   VCC          -> 5V (via een schakelaar of jumper, om los te koppelen),
+//   VCC          -> 5V,
 //   GND          -> GND,
 //   SDA          -> SDA,
 //   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los.
+//
+//   P0 tot P7    blijven los,
+//   INT          blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
+//
+// Aansluiten (PCF8574-module), alleen tijdens fase 2:
+//   A0           -> 5V in plaats van GND (adres 0x21): op 0x20 antwoordt dan niemand.
+//   VCC, GND, SDA en SCL blijven aangesloten.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -88,10 +95,10 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Build: DEBUG uit."));
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
-  GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, los te koppelen via een schakelaar of jumper in VCC"));
+  GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, met A0 om te zetten van GND naar 5V"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Koppel de PCF8574 los. Druk dan 3."));
-  GA_SERIAL.println(F("3. FASE 3: Sluit de PCF8574 weer aan. Druk dan 4."));
+  GA_SERIAL.println(F("2. FASE 2: Zet A0 van de PCF8574 van GND naar 5V. Druk dan 3."));
+  GA_SERIAL.println(F("3. FASE 3: Zet A0 van de PCF8574 terug op GND. Druk dan 4."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -124,7 +131,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Koppel de PCF8574 los. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2: Zet A0 van de PCF8574 van GND naar 5V. Druk dan 3."));
   fase = 1;
 }
 
@@ -138,7 +145,7 @@ void Storing() {
     MeldHandmatig(VERWACHTE_CODE);
   }
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Sluit de PCF8574 weer aan. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 3: Zet A0 van de PCF8574 terug op GND. Druk dan 4."));
   fase = 2;
 }
 

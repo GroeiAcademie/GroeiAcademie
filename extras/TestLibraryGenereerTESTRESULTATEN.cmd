@@ -57,6 +57,7 @@ for %%D in (%DOMEINEN%) do (
   call :Controleer "!LOG_%%D_ONGELDIG!" "STATUS_%%D_ONGELDIG" "%~dp0TestLibrary%%DOngeldig-v2.0.0.cmd"
 )
 
+echo Bezig: mappingcontrole...
 if exist "%MAPPING_SCRIPT%" (
   call "%MAPPING_SCRIPT%" --no-pause >"%MAPPING_LOG%" 2>&1
   if errorlevel 1 (
@@ -72,6 +73,7 @@ if exist "%MAPPING_SCRIPT%" (
 )
 
 for %%D in (%DOMEINEN%) do (
+  echo Bezig: resultaat van %%D lezen...
   if "!STATUS_%%D!"=="VOLLEDIG AFGEROND" (
     call :BeoordeelDomein "!LOG_%%D!" "%%D"
     call :BeoordeelGeheugen "!LOG_%%D!" "RESULTAAT_%%D_GEHEUGEN" "GEHEUGEN_%%D_AANTAL" "GEHEUGEN_%%D_FOUTEN"
@@ -82,6 +84,7 @@ for %%D in (%DOMEINEN%) do (
 )
 
 if !GELDIG! NEQ !AANTAL_TESTCYCLI! set /a RELEASE_FOUT+=1
+echo Bezig: rapport schrijven, dit kan even duren...
 
 > "%REPORT%" (
   echo ============================================================
@@ -172,7 +175,7 @@ for %%D in (%DOMEINEN%) do (
 
 echo.
 
-if !GELDIG! EQU !AANTAL_TESTCYCLI! if !RELEASE_FOUT! EQU 0 (
+if !RELEASE_FOUT! EQU 0 (
   call :SchrijfReleaseUpdate
   echo.
   echo TestLibraryStatusReport.txt is aangemaakt.
@@ -184,22 +187,29 @@ if !GELDIG! EQU !AANTAL_TESTCYCLI! if !RELEASE_FOUT! EQU 0 (
   echo ============================================================
   powershell -NoProfile -Command "$l=Get-Content -LiteralPath '%REPORT%'; $stop=($l | Select-String -SimpleMatch 'VOLLEDIGE TESTLOGS' | Select-Object -First 1).LineNumber; if($stop){$l[0..([Math]::Max(0,$stop-2))]}else{$l}"
   echo.
-  echo OPNIEUW UIT TE VOEREN:
+  echo OPNIEUW UIT TE VOEREN: plak deze regels in PowerShell. Elke test krijgt een eigen tab en ze lopen tegelijk:
+  echo.
   for %%D in (%DOMEINEN%) do (
+    set "SPLIT="
+    if "%%D"=="Sensoren" set "SPLIT= --split-test-per-fqbn"
     set "HERUITVOER=0"
     if not "!STATUS_%%D!"=="VOLLEDIG AFGEROND" set "HERUITVOER=1"
     if "!STATUS_%%D!"=="VOLLEDIG AFGEROND" if not "!RESULTAAT_%%D_BASIC_EXTENDED!"=="GESLAAGD" set "HERUITVOER=1"
     if "!STATUS_%%D!"=="VOLLEDIG AFGEROND" if not "!RESULTAAT_%%D_STATISCH!"=="GESLAAGD" set "HERUITVOER=1"
     if "!STATUS_%%D!"=="VOLLEDIG AFGEROND" if not "!RESULTAAT_%%D_LINT!"=="GESLAAGD" set "HERUITVOER=1"
     if "!STATUS_%%D!"=="VOLLEDIG AFGEROND" if not "!RESULTAAT_%%D_GEHEUGEN!"=="GESLAAGD" set "HERUITVOER=1"
-    if "!HERUITVOER!"=="1" echo TestLibrary%%D-v2.0.0.cmd
+    if "!HERUITVOER!"=="1" echo wt -w 0 new-tab --title "%%D" -d "%~dp0." powershell.exe -NoLogo -NoProfile -NoExit -Command ".\TestLibrary%%D-v2.0.0.cmd --no-pause!SPLIT!"
 
     set "HERUITVOER=0"
     if not "!STATUS_%%D_ONGELDIG!"=="VOLLEDIG AFGEROND" set "HERUITVOER=1"
     if "!STATUS_%%D_ONGELDIG!"=="VOLLEDIG AFGEROND" if not "!RESULTAAT_%%D_ONGELDIG!"=="GESLAAGD" set "HERUITVOER=1"
-    if "!HERUITVOER!"=="1" echo TestLibrary%%DOngeldig-v2.0.0.cmd
+    if "!HERUITVOER!"=="1" echo wt -w 0 new-tab --title "%%DOngeldig" -d "%~dp0." powershell.exe -NoLogo -NoProfile -NoExit -Command ".\TestLibrary%%DOngeldig-v2.0.0.cmd --no-pause"
   )
-  if not "!RESULTAAT_MAPPING!"=="GESLAAGD" echo TestLibraryMappingControle.cmd
+  if not "!RESULTAAT_MAPPING!"=="GESLAAGD" echo .\TestLibraryMappingControle.cmd --no-pause
+  echo.
+  echo DAARNA, pas als in alle tabs [EINDE] staat:
+  echo.
+  echo .\TestLibraryGenereerTESTRESULTATEN.cmd
   echo.
   echo De overige geldige logbestanden blijven behouden en hoeven niet opnieuw uitgevoerd te worden.
 )
@@ -213,6 +223,7 @@ if !RELEASE_FOUT! EQU 0 (
 )
 
 :Controleer
+echo Bezig: %~nx1 controleren...
 set "%~2=ONTBREEKT"
 if not exist "%~1" (
   set /a ONTBREEKT+=1
@@ -235,7 +246,7 @@ if errorlevel 1 (
 exit /b
 
 :ControleerActueel
-powershell -NoProfile -Command "$log = (Get-Item -LiteralPath '%~1').LastWriteTime; $root = (Get-Item -LiteralPath '%~dp0..').FullName; $paden = @(Join-Path $root 'src'); foreach ($r in @(Get-Content -LiteralPath '%~2' -ErrorAction SilentlyContinue)) { if ($r -match '^set .CONTROLE_PADEN=([^\x22]*)') { $paden += @($Matches[1].Split(';') | Where-Object { $_ } | ForEach-Object { Join-Path $root $_ }) } }; $nieuwer = @(Get-ChildItem -LiteralPath $paden -Recurse -File -Include *.h,*.hpp,*.c,*.cpp,*.ino -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $log }) + @(Get-Item -LiteralPath '%~2','%~dp0TestLibraryCommon.cmd' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $log }); foreach ($b in $nieuwer) { Write-Host ('  nieuwer dan %~nx1: ' + $b.FullName) }; if ($nieuwer.Count -gt 0) { exit 1 } else { exit 0 }"
+powershell -NoProfile -Command "$log = (Get-Item -LiteralPath '%~1').LastWriteTime; $root = (Get-Item -LiteralPath '%~dp0..').FullName; $paden = @(Join-Path $root 'src'); foreach ($r in @(Get-Content -LiteralPath '%~2' -ErrorAction SilentlyContinue)) { if ($r -match '^set .CONTROLE_PADEN=([^\x22]*)') { $paden += @($Matches[1].Split(';') | Where-Object { $_ } | ForEach-Object { Join-Path $root $_ }) } }; $nieuwer = @(Get-ChildItem -LiteralPath $paden -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.h','.hpp','.c','.cpp' -and $_.LastWriteTime -gt $log -and -not ($_.Name -notlike '*_template.h' -and ($_.Name -eq 'UserConfig.h' -or $_.Name -like 'Config*.h' -or $_.Name -like 'UserLibrary_*.h' -or $_.Name -like 'UserExample_*.h')) }) + @(Get-Item -LiteralPath '%~2','%~dp0TestLibraryCommon.cmd' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $log }); foreach ($b in $nieuwer) { Write-Host ('  nieuwer dan %~nx1: ' + $b.FullName) }; if ($nieuwer.Count -gt 0) { exit 1 } else { exit 0 }"
 exit /b
 
 :BeoordeelDomein

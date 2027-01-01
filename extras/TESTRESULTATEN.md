@@ -4,9 +4,10 @@ Dit document registreert bestaande validatieresultaten en hun bewijskracht. Een 
 
 ## Bewaarde historische meting
 
-| Datum | Arduino LINT | Compilaties | OK | Verwachte geheugenbeperkingen | Onverwachte fouten | Bewijsstatus |
-|---|---|---:|---:|---:|---:|---|
-| 04-12-2026 | GESLAAGD | 3380 | 3380 | 0 | 0 | Eerder geregistreerde uitkomst; onderliggende logs hier niet opnieuw gevalideerd |
+| Versie | Datum | Arduino LINT | Compilaties | OK | Verwachte geheugenbeperkingen | Onverwachte fouten | Bewijsstatus |
+|---|---|---|---:|---:|---:|---:|---|
+| v2.0.0-beta.2 | 01-01-2027 | GESLAAGD | 3373 | 3373 | 0 | 0 | GESLAAGD |
+| v2.0.0-beta.1 | 04-12-2026 | GESLAAGD | 3380 | 3380 | 0 | 0 | Eerder geregistreerde uitkomst; onderliggende logs hier niet opnieuw gevalideerd |
 
 Deze registratie is een historische meting. Zij bewijst **niet** dat elke later gewijzigde `.ino`, `.h`, `.cpp`, elk board en de hardwarefuncties opnieuw met dezelfde uitkomst zijn getest. De eerdere vermelding van een andere meetdatum en een ander aantal compilaties was intern tegenstrijdig en is daarom niet langer als verklaring van deze tabel opgenomen.
 

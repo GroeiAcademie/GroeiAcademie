@@ -2,18 +2,22 @@
 // Foutinjectie: GB305
 // ============================================================================
 // activeren() mislukt: I2C-busfout of timeout.
-// Nog te bevestigen: een vastgehouden SCL geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board.
+// Nog te bevestigen: een PCF8574 zonder VCC geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,
 //   GND          -> GND,
 //   SDA          -> SDA,
 //   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x20),
-//   INT          blijft los.
 //
-// Aansluiten (weerstand van 220 Ohm), alleen tijdens fase 2:
-//   SCL -> weerstand -> GND.
+//   P0 tot P7    blijven los,
+//   INT          blijft los,
+//
+//   A0, A1 en A2 -> GND (adres 0x20).
+//
+// Loskoppelen, alleen tijdens fase 2:
+//   VCC van de PCF8574 losmaken.
+//   GND, SDA en SCL van de PCF8574 blijven aangesloten.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -92,11 +96,11 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Build: DEBUG uit."));
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
-  GA_SERIAL.println(F("Opstelling: een AANGESLOTEN PCF8574 op TEST_ADRES_PCF8574 (alleen SCL is de oorzaak)"));
+  GA_SERIAL.println(F("Opstelling: een AANGESLOTEN PCF8574 op TEST_ADRES_PCF8574 (alleen VCC is de oorzaak)"));
   GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Verbind SCL via 220 Ohm met GND en houd dat vast. Druk dan 3."));
-  GA_SERIAL.println(F("3. FASE 3: Haal de verbinding met GND weg. Druk dan 4."));
-  GA_SERIAL.println(F("Aanname: een vastgehouden SCL geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board."));
+  GA_SERIAL.println(F("2. FASE 2: Maak VCC van de PCF8574 los. Laat GND, SDA en SCL aangesloten. Druk dan 3."));
+  GA_SERIAL.println(F("3. FASE 3: Sluit VCC van de PCF8574 weer aan. Druk dan 4."));
+  GA_SERIAL.println(F("Aanname: een PCF8574 zonder VCC geeft endTransmission() 4 of 5; meet het werkelijke resultaat per board."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -129,7 +133,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Verbind SCL via 220 Ohm met GND en houd dat vast. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2: Maak VCC van de PCF8574 los. Laat GND, SDA en SCL aangesloten. Druk dan 3."));
   fase = 1;
 }
 
@@ -143,7 +147,7 @@ void Storing() {
     MeldHandmatig(VERWACHTE_CODE);
   }
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Haal de verbinding met GND weg. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 3: Sluit VCC van de PCF8574 weer aan. Druk dan 4."));
   fase = 2;
 }
 

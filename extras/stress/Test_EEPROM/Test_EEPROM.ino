@@ -5,38 +5,52 @@
 // Voor chips met 2 adresbytes: AT24C32 tot AT24C512.
 // ============================================================================
 // Aansluiten (EEPROM-module 1, UNO R4):
-//   VCC      -> 5V,
-//   GND      -> GND,
-//   SDA      -> SDA,
-//   SCL      -> SCL,
-//   A0       -> 5V,
-//   A1 en A2 -> GND (adres 0x51),
-//   WP       -> GND.
+//   WP  -> GND,
+//   A0  -> 5V,
+//   A1  -> GND,
+//   A2  -> GND (adres 0x51),
+//
+//   VCC -> 5V,
+//   SCL -> SCL,
+//   SDA -> SDA,
+//   GND -> GND.
 //
 // Aansluiten (TCA9548A-module, UNO R4):
-//   VIN          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SDA,
-//   SCL          -> SCL,
-//   A0, A1 en A2 -> GND (adres 0x70),
-//   SD0 en SC0   -> SDA en SCL van EEPROM-module 2,
-//   SD1 en SC1   -> SDA en SCL van EEPROM-module 3.
+//   VIN                       -> 5V,
+//   GND                       -> GND,
+//   SDA                       -> SDA,
+//   SCL                       -> SCL,
+//   RST                       -> 5V,
+//   A0, A1 en A2              -> GND (adres 0x70),
+//   SD0 -> SDA van EEPROM-module 2,
+//   SC0 -> SCL van EEPROM-module 2,
+//   SD1 -> SDA van EEPROM-module 3,
+//   SC1 -> SCL van EEPROM-module 3,
+//
+//   SD2 tot SD7 blijven los,
+//   SC2 tot SC7 blijven los.
 //
 // Aansluiten (EEPROM-module 2, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SD0 van de TCA9548A,
-//   SCL          -> SC0 van de TCA9548A,
-//   A0, A1 en A2 -> GND (adres 0x50),
-//   WP           -> GND.
+//   WP  -> GND,
+//   A0  -> GND,
+//   A1  -> GND,
+//   A2  -> GND (adres 0x50),
+//
+//   VCC -> 5V,
+//   SCL -> SC0 van de TCA9548A,
+//   SDA -> SD0 van de TCA9548A,
+//   GND -> GND.
 //
 // Aansluiten (EEPROM-module 3, UNO R4):
-//   VCC          -> 5V,
-//   GND          -> GND,
-//   SDA          -> SD1 van de TCA9548A,
-//   SCL          -> SC1 van de TCA9548A,
-//   A0, A1 en A2 -> GND (adres 0x50),
-//   WP           -> GND.
+//   WP  -> GND,
+//   A0  -> GND,
+//   A1  -> GND,
+//   A2  -> GND (adres 0x50),
+//
+//   VCC -> 5V,
+//   SCL -> SC1 van de TCA9548A,
+//   SDA -> SD1 van de TCA9548A,
+//   GND -> GND.
 //
 // SDA en SCL op andere boards:
 //   ESP32 D1 UNO R32:         SDA = GPIO21, SCL = GPIO22
@@ -47,6 +61,7 @@
 //
 // Configuratie: geen instellingen nodig.
 // ============================================================================
+
 #include <SystemConfig.h>
 #include <Wire.h>
 #include <I2C_eeprom.h>
@@ -168,6 +183,7 @@ void setup() {
       totaalRead += micros() - start;
 
       bool inhoudOk = true;
+
       for (uint16_t i = 0; i < TEST_LENGTE; i++) {
         if (leesBuffer[i] != schrijfBuffer[i]) {
           inhoudOk = false;
@@ -220,6 +236,7 @@ void setup() {
       totaalRead += micros() - start;
 
       bool inhoudOk = true;
+
       for (uint16_t i = 0; i < TEST_LENGTE; i++) {
         if (leesBuffer[i] != schrijfBuffer[i]) {
           inhoudOk = false;
@@ -248,6 +265,7 @@ void setup() {
   tcaselect(TCA_KANAAL_2);
 
   const bool eepromTCA2gestart = eepromTCA2.begin();
+
   if (!eepromTCA2gestart) {
     Serial.println("INIT: FOUT");
   } else {
@@ -272,6 +290,7 @@ void setup() {
       totaalRead += micros() - start;
 
       bool inhoudOk = true;
+
       for (uint16_t i = 0; i < TEST_LENGTE; i++) {
         if (leesBuffer[i] != schrijfBuffer[i]) {
           inhoudOk = false;

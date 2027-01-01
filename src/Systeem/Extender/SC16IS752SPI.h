@@ -13,6 +13,8 @@ struct ExtenderSC16IS752SPI : HardwareResourceTypeSPI {
     // setBaudrate() geeft geen resultaat (Appnostic_SC16IS752 1.0.0); het scratchpad van het gekozen channel bevestigt daarna de registertoegang.
     // ping() is hiervoor niet bruikbaar, want ping() test altijd channel A.
     (channel == 0 ? channelA : channelB).setBaudrate(baud);
+    (channel == 0 ? channelA : channelB).setFIFO(true);
+    (channel == 0 ? channelA : channelB).setLine(8, 0, 1);
     channelA.writeRegister(channel, SC16IS7XX_REG_SPR, 0x55);
     return channelA.readRegister(channel, SC16IS7XX_REG_SPR) == 0x55;
   }

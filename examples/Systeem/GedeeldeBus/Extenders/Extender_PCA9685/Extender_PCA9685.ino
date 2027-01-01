@@ -187,6 +187,7 @@ void loop() {
           if (!wasActive) ToonResultaat(F("HERSTEL"), gelukt);
           delay(1000);
         }
+        
         break;
       case '5': TestAfmelden(); break;
       default: break;

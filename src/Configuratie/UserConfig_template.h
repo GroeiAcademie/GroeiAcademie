@@ -615,12 +615,14 @@
 // #define DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE 9600  // standaard waarde: 9600; gelijk aan de instelling van de module
 #endif
 
+
 // ============================================================================
 // DATA: EEPROM NATIVE
 // ============================================================================
 #ifndef DATA_LAYER_EEPROM_NATIVE_SIZE
 // #define DATA_LAYER_EEPROM_NATIVE_SIZE 0  // standaard waarde: 0; bytes voor Data in de native EEPROM, na het blok van HX1838; verplicht > 0 bij DATA_TYPE_EEPROM_NATIVE
 #endif
+
 
 // ============================================================================
 // DATA: EEPROM
@@ -745,7 +747,9 @@
 // #define DATA_LAYER_MICROSD_SPI_1_CS_PIN ExtenderPCF8574::ExtenderPins::EP_P0             // CS-pin op die Extender
 #endif
 
-// RADIO: elk record dat naar Data gaat, wordt ook draadloos verstuurd. CS kan niet via een Extender.
+// ============================================================================
+// DATA: RADIO - elk record dat naar Data gaat, wordt ook draadloos verstuurd. CS kan niet via een Extender.
+// ============================================================================
 #ifndef DATA_LAYER_RADIO_SPI_AANTAL
 // #define DATA_LAYER_RADIO_SPI_AANTAL 0  // standaard waarde: 1 wanneer DATA_TYPE_RADIO_SPI actief is, anders 0; maximaal 1
 #endif

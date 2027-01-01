@@ -14,11 +14,11 @@ Het GroeiAcademie FrameWork is een modulaire Arduino-library voor het meten, oef
 
 > **Meten is Weten, in plaats van Denken te Weten.**
 
-## Help mee: test v2.0.0-beta.1
+## Help mee: test v2.0.0-beta.2
 
-De eerste publieke beta van v2.0.0 is uit: [v2.0.0-beta.1](https://github.com/GroeiAcademie/GroeiAcademie/releases/tag/v2.0.0-beta.1). De architectuur staat, en de automatische controles zijn geslaagd: compilaties en Cppcheck op 8 boards. Nu volgt het belangrijkste werk: testen op echte hardware.
+De tweede publieke beta van v2.0.0 is uit: [v2.0.0-beta.2](https://github.com/GroeiAcademie/GroeiAcademie/releases/tag/v2.0.0-beta.2). De architectuur staat, en de automatische controles zijn geslaagd: compilaties en Cppcheck op 8 boards. Nu volgt het belangrijkste werk: testen op echte hardware.
 
-Het testregister [`extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html`](extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html) bevat 478 testen in 12 rubrieken, van GedeeldeBus en I²C tot Sensoren, Sturingen en een stresstest. Je hebt geen volledige opstelling nodig: kies één rubriek of één sensor die je hebt, voer de testen uit en stuur je ingevuld register terug.
+Het testregister [`extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html`](extras/GA_v2.0.0_RC1_SOFTWARE_HARDWARE_EN_STRESS_TESTING.html) bevat 438 testen in 12 rubrieken, van GedeeldeBus en I²C tot Sensoren, Sturingen en een stresstest. Je hebt geen volledige opstelling nodig: kies één rubriek of één sensor die je hebt, voer de testen uit en stuur je ingevuld register terug.
 
 - Testers en bijdragers: zie [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - Sponsors en donaties, bijvoorbeeld boards, sensoren en meetapparatuur: zie [`SPONSORS.md`](SPONSORS.md).
