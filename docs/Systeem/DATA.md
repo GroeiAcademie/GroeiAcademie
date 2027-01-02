@@ -114,6 +114,7 @@ DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE    // standaard 9600, gelijk aan de instell
 - De module zit op `GA_SENSOR_SERIAL`, met de pinnen `GA_SENSOR_SERIAL_PIN_RX` en `GA_SENSOR_SERIAL_PIN_TX`. Ze staat in `Data->BLUETOOTHviaUART[]`. Een sensor op dezelfde pinnen wordt geweigerd.
 - `Activeren()` start de seriële poort. De HC-05 geeft geen antwoord, dus een ontbrekende module wordt niet gemeld.
 - Geen ontvangstbevestiging in het FrameWork.
+- Ontvangen: `StreamingReceive()` zoekt de letters `GB` in de ontvangen bytes. Wat ervoor komt, wordt overgeslagen en niet geteld.
 
 ## EEPROM
 
@@ -267,6 +268,7 @@ DATA_LAYER_RADIO_SPI_1_ADRES         // precies 5 tekens (standaard "GROEI")
 - CS kan niet via een Extender: de RF24-library schakelt CSN en CE zelf.
 - Best-effort: geen ontvangstbevestiging (auto-ack uit) en dus **geen ontvangstgarantie**. Een meting wacht nooit op een ontvanger; een verloren pakket wordt niet opnieuw verstuurd en de zender merkt het niet. De terugkeerwaarde van `RF24::write()` wordt niet gebruikt.
 - `RF24::write()` wacht tot het pakket verzonden is (berekend: minder dan 1 ms voor 15 bytes, niet gemeten). De hardwaretest meet de gemiddelde en de maximale duur bij langdurige belasting.
+- Ontvangen: de module zendt of ontvangt, nooit allebei tegelijk. `StreamingReceiveStop()` zet ze terug op zenden.
 - Voeding 3,3 V met een condensator van 10 µF tot 100 µF over de voeding: de module trekt korte stroompieken.
 - Externe library: `RF24`.
 
@@ -312,6 +314,12 @@ Data->StreamingWrite(sensor, numberChannel, channel);   // getypeerd record met 
 bool gevonden = Data->StreamingRead(sensor, numberChannel, channel); // gelezen GB-record uit FLASH; false = geen match
 Data->StreamingStop();
 
+// Ontvangen wat een ander board met StreamingWrite() verstuurt, alleen met BLUETOOTH of RADIO:
+uint8_t record[15];
+bool started = Data->StreamingReceiveStart();     // false = geen enkel medium ontvangt, of de streaming is nog actief
+bool received = Data->StreamingReceive(record);   // wacht niet; true = er staat een GB-record in record
+Data->StreamingReceiveStop();
+
 Data->RecordingStart();
 // Tijdens een opname (na RecordingStart()) schrijft StreamingWrite() ook naar SENSOR.DAT op microSD; er is geen aparte RecordingWrite().
 bool gevondenOpKaart = Data->RecordRead(sensor, numberChannel, channel); // uit SENSOR.DAT; false = geen match of opname actief
@@ -320,6 +328,8 @@ Data->RecordingStop();
 sensor->StreamingRead(sensorNummer); // int-interface; bij ontbreken van Data/kanaal: 0
 sensor->RecordRead(sensorNummer);    // int-interface; bij ontbreken van Data/kanaal: 0
 ```
+
+Zenden en ontvangen gaan niet samen: `StreamingReceiveStart()` geeft `false` zolang de streaming actief is, en `StreamingStart()` doet niets zolang `StreamingReceiveStop()` niet opgeroepen is. Startte er een medium niet, roep dan `StreamingReceiveStart()` nog een keer op: wat al ontvangt, loopt door. `StreamingReceive()` geeft ook een record met een foute controlebyte door: kijk die zelf na, zoals in `HC05` en `NRF24L01`. `afmelden()` van Data stopt het ontvangen.
 
 `StreamingRead()` en `RecordRead()` lezen per component, vaste route-identiteit en kanaal. De vaste route-identiteit wordt bij `Sensor::activeren()` berekend op basis van de component, pinclaims en ouderketen; ze is niet de tijdelijke GedeeldeBus-runtime-ID. Bij meerdere FLASH-chips of microSD-kaarten doorloopt Data de plaatsen in hun geconfigureerde volgorde: de eerste plaats met een geldig passend record wordt gebruikt. Er is geen tijdsvergelijking tussen records op verschillende media.
 

@@ -95,6 +95,13 @@ struct Data : GedeeldeBusNode {
 #endif
   bool StreamingRead(const Sensor& sensor, uint8_t numberChannel, SensorQueueOrStack& channel);
   void StreamingStop();
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_RADIO_SPI))
+  // Ontvangen wat een ander board met StreamingWrite() verstuurt. Niet samen met StreamingStart(): de radio zendt of ontvangt.
+  bool StreamingReceiveStart();                  // true = minstens één medium staat op ontvangen; opnieuw oproepen probeert de rest nog eens
+  bool StreamingReceive(uint8_t (&record)[15]);  // true = er is een record ontvangen, ook als het fout is
+  void StreamingReceiveStop();
+  bool streamingReceiveActief = false;
+#endif
 
   void RecordingStart();
   bool RecordRead(const Sensor& sensor, uint8_t numberChannel, SensorQueueOrStack& channel);

@@ -81,8 +81,12 @@ void setup() {
   GA_SERIAL.println(startGelukt ? F("LEVENSCYCLUS: OK") : F("LEVENSCYCLUS: FOUT"));
 
   if (startGelukt) {
-    extenderPCF8574->SetExtenderPinMode(1, INPUT);
-    relais->setRelayStatusOnOff(false);
+    const bool pinModeOK = extenderPCF8574->SetExtenderPinMode(1, INPUT);
+    const bool relayOffOK = relais->setRelayStatusOnOff(false);
+    delay(80);
+    const bool contactOpen = extenderPCF8574->ReadExtenderPin(1) == HIGH;
+    startGelukt = pinModeOK && relayOffOK && contactOpen;   // anders is verder testen niet mogelijk, STOP wel
+    GA_SERIAL.println(startGelukt ? F("RUSTSTAND: OK") : F("RUSTSTAND: FOUT (controleer polariteit/bedrading en herstart de Arduino)"));
 
     GA_SERIAL.print(F("P1 RAW (rust): "));
     GA_SERIAL.println(extenderPCF8574->ReadExtenderPin(1));
@@ -98,11 +102,15 @@ void loop() {
   invoer.toUpperCase();
 
   if (invoer == "STOP") {
-    if (startGelukt) relais->StopSturing();
+    if (relais != nullptr) {
+      relais->StopSturing();
+      delay(80);
+      GA_SERIAL.println(extenderPCF8574->ReadExtenderPin(1) == HIGH ? F("STOP: contact OPEN: PASS") : F("STOP: FAIL (contact niet open of niet te lezen)"));
+    }
 
     testActief = false;
     testGestopt = true;
-    GA_SERIAL.println(F("STOP: relais UIT. Herstart de Arduino om opnieuw te testen."));
+    GA_SERIAL.println(F("STOP: Herstart de Arduino om opnieuw te testen."));
     return;
   }
 
@@ -144,7 +152,15 @@ void loop() {
   }
 
   delay(80);
-  bool gesloten = extenderPCF8574->ReadExtenderPin(1) == LOW;
+  const uint8_t contact = extenderPCF8574->ReadExtenderPin(1);
+
+  // 0xFF: het lezen mislukte. Dat is geen open contact.
+  if (contact != LOW && contact != HIGH) {
+    GA_SERIAL.println(F("TERUGMELDING: FAIL (contact niet te lezen)"));
+    return;
+  }
+
+  bool gesloten = contact == LOW;
 
   GA_SERIAL.print(F("P1 RAW: "));
   GA_SERIAL.println(gesloten ? LOW : HIGH);

@@ -104,9 +104,10 @@ Nieuwe basis. Sketches voor 1.1.2 werken niet zonder aanpassing: zie "Overstappe
 - FRAM: MB85RC256V (32 KB) via I2C.
 - FLASH: library `Adafruit SPIFlash` in plaats van `SPIMemory`, daardoor ook op de UNO R4. Optionele schrijfbuffer met `DATA_LAYER_FLASH_SPI_1_BUFFER_SIZE` (standaard 0).
 - microSD: library `SdFat - Adafruit Fork` in plaats van `SD`, zodat FLASH en microSD samen compileren.
-- microSD: na een mislukte schrijfactie blijven de volgende records in `SENSOR.DAT` uitgelijnd.
+- microSD: na een mislukte schrijfactie zoekt `RecordRead()` naar het volgende juiste record.
 - RADIO (NRF24L01): stuurt elk record van 15 bytes draadloos door, zonder ontvangstbevestiging. Een ontvangen record is dus niet gegarandeerd. Instellingen: `DATA_LAYER_RADIO_SPI_1_CS_PIN`, `DATA_LAYER_RADIO_SPI_1_CE_PIN`, `DATA_LAYER_RADIO_SPI_1_RF_CHANNEL` en `DATA_LAYER_RADIO_SPI_1_ADRES`.
 - BLUETOOTH (HC-05): stuurt hetzelfde record van 15 bytes door, met `DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE` (standaard 9600). De module gebruikt de UART van de sensoren: een sensor op dezelfde pinnen wordt geweigerd.
+- Ontvangen via BLUETOOTH en RADIO: `StreamingReceiveStart()`, `StreamingReceive()` en `StreamingReceiveStop()`. Een tweede board ontvangt zo de records zonder eigen code.
 - `StreamingRead()` en `RecordRead()` krijgen het channel mee. Is er niets te lezen, dan krijg je de laatste waarde van dat channel.
 - De QueueOrStack werkt los van `DATA_TYPE_DIRECT`.
 - De waarden van `DATA_TYPE_...` en de componentcodes van Data zijn gewijzigd: `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). Gebruik de namen, geen vaste getallen.
@@ -150,13 +151,17 @@ Nieuwe basis. Sketches voor 1.1.2 werken niet zonder aanpassing: zie "Overstappe
 - `Extender_SC16IS752_I2C.ino` en `Extender_SC16IS752_SPI.ino`: de UART-test werkt met een DS18B20 op kanaal A en TXB met RXB verbonden op kanaal B.
 - Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven vrij.
 - Data heeft een map per medium en chip: `EEPROM/AT24C256/`, `EEPROM/NATIVE/`, `FLASH/W25QXX/`, `FLASH/W25QXX_StartStopRead/`, `FRAM/MB85RC256V/`, `BLUETOOTH/HC05/`, `RADIO/NRF24L01/` en `microSD/`.
-- `HC05.ino` en `NRF24L01.ino` verzenden en ontvangen: dezelfde sketch op beide boards.
+- `HC05.ino` en `NRF24L01.ino` verzenden en ontvangen met de functies van Data: dezelfde sketch op beide boards.
 - `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont OK of FOUT.
 - `AT24C256.ino` en `NATIVE.ino` schrijven eerst een andere waarde, zodat het resultaat van een vorige test niet meetelt.
 - FsrRfp: testen voor een ongeldige pin, een bezette ADC, een hardwarefout, een time-out, een verkeerde parent en eigen buffers.
 - Ook getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()` en het kommagetal van de MCU6701 uit FLASH en microSD.
 - INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
-- Sturingen: 63 sketches, met een hardwaretest per aansluiting. Nieuw is `Sturing_Relais_SC16IS752I2C_HardwareTest.ino`.
+- Sturingen: 70 sketches, met een hardwaretest per aansluiting. Nieuw is `Sturing_Relais_SC16IS752I2C_HardwareTest.ino`.
+- Gecombineerde testen: `Hardwaretest_ScreenInputSensorSturing.ino`, `Hardwaretest_SensorSturing.ino`, `Hardwaretest_SensorStuurtServo.ino`, `Hardwaretest_InputRelais.ino`, `Hardwaretest_LangdurigeTest.ino` en `Hardwaretest_HerhaaldePowerCycle.ino`.
+- `Hardwaretest_StopSturing_NietActief.ino` test met relais, A4988 en WS2812 of een geweigerde sturing een andere met rust laat.
+- `Extender_PCF8574_TweeModules.ino` test of twee PCF8574-modules elkaar niet storen.
+- De relaistesten met terugmelding tonen FAIL als het contact niet te lezen is, en kijken het contact ook na bij de start en na STOP.
 - De L293D-hardwaretesten met PCF8574 melden ook een fout wanneer `StopMotor()` mislukt.
 - Foutinjecties met een fase REFERENTIE, STORING en HERSTEL (19 sketches): de opdrachten op het scherm zeggen per fase wat je doet en wanneer je drukt.
 - `Extender_ADS1115_Meetkwaliteit` vervangt het voorbeeld `ADC_Backend_ADS1115`.
@@ -172,7 +177,10 @@ Nieuwe basis. Sketches voor 1.1.2 werken niet zonder aanpassing: zie "Overstappe
 
 ### Opgelost in beta.3
 
+- Een geweigerde sturing (bv. GB101 of GB102) schakelt een andere sturing op dezelfde pinnen of hetzelfde adres niet meer uit.
+- HX1838: een pin zonder interrupt wordt nu ook op de UNO R4 gemeld, met IN304.
 - HX1838 met TinyIRReceiver: de ontvanger start met `initPCIInterruptForTinyIRReceiver()`, de huidige naam in de library IRremote.
+- De docs van de SC16IS752 vermelden dat `peek()` niet betrouwbaar is met versie 1.0.0 van de library van Appnostic.
 - `DATA.md` vermeldt bij EEPROM, FLASH en microSD met welke chip of module ze werken.
 
 ### Hernoemd tijdens de beta's

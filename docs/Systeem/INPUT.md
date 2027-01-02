@@ -183,6 +183,7 @@ Dit blijft bewust een experimenteel pad: eens een configuratie bewezen werkt, ka
 ## Zonder scherm
 
 - De foutmeldingen van Input tonen alleen iets op het scherm als er een scherm is (`Screen != nullptr`): IN402, IN202, IN302, IN303, IN304, IN305 en de meldingen bij het laden van de HX1838-toetsentabel.
+- IN304 (pin zonder interrupt): op de UNO R4 zoekt het FrameWork het interruptkanaal van `HX1838_ONTVANGER_PIN` op bij de boardcore.
 - Met `SCREEN_OUTPUT_CONFIG` op `SCREEN_TYPE_NONE` loopt het board bij die fouten dus niet meer vast.
 - De HX1838-kalibratie kan zonder scherm doorlopen: prompts worden, wanneer `SCREEN_OUTPUT` seriële uitvoer omvat, via `GA_SERIAL` getoond. Zonder scherm én zonder seriële uitvoer ontbreken bruikbare kalibratieaanwijzingen. De mappingcontrole draait eveneens zonder `Screen`, maar toont dan geen meldingen via `Screen->Print()`.
 

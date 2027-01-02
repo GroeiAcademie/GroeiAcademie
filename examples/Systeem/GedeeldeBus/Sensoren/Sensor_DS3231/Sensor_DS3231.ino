@@ -92,7 +92,8 @@ void ShowHelp() {
   GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
   GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
-  GA_SERIAL.println(F("7 = Afmelden"));
+  GA_SERIAL.println(F("7 = MicroSD: datum van een bestand"));
+  GA_SERIAL.println(F("8 = Afmelden"));
 }
 
 // De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
@@ -320,6 +321,75 @@ void TestDataMicroSD() {
 #endif
 }
 
+// Antwoordt de DS3231? Zo blijft een busfout iets anders dan een klok zonder geldige tijd.
+bool IsClockPresent() {
+  Wire.beginTransmission(apparaat.adres);
+  return Wire.endTransmission() == 0;
+}
+
+// Keuze 7: een bestand maken en zijn datum vergelijken met de klok. Zonder geldige tijd hoort er de standaarddatum van SdFat te staan.
+void TestFileDate() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  GA_SERIAL.println(F("JIJ: doe deze keuze ook een keer met SDA van de DS3231-module los. Maak SDA pas los als het menu er staat."));
+  const bool presentBefore = IsClockPresent();
+  DateTime timeBefore;
+  const bool validBefore = klok->LeesDatumTijd(timeBefore);
+
+  File32 file = Data->MICROSDviaSPI[0]->open("DATUM.TXT", O_WRONLY | O_CREAT | O_TRUNC);
+  uint16_t fileDate = 0;
+  uint16_t fileTime = 0;
+  const bool byteWritten = file && file.write('1') == 1;
+  const bool fileClosed = file && file.close();   // ook sluiten als het schrijven mislukte
+  const bool fileWritten = byteWritten && fileClosed;
+  ToonResultaat(F("DATUM.TXT schrijven en sluiten"), fileWritten);
+
+  // Opnieuw openen: de datum moet in de map op het kaartje staan, niet alleen in het open bestand.
+  file = Data->MICROSDviaSPI[0]->open("DATUM.TXT", O_RDONLY);
+  const bool dateRead = file && file.getModifyDateTime(&fileDate, &fileTime);
+
+  if (file) {
+    file.close();
+  }
+
+  ToonResultaat(F("DATUM.TXT opnieuw openen en datum lezen"), dateRead);
+  const bool fileOK = fileWritten && dateRead;
+
+  DateTime timeAfter;
+  const bool validAfter = klok->LeesDatumTijd(timeAfter);
+  const bool presentAfter = IsClockPresent();
+
+  GA_SERIAL.print(F("Datum van DATUM.TXT: "));
+  GA_SERIAL.print(FS_DAY(fileDate));
+  GA_SERIAL.print('-');
+  GA_SERIAL.print(FS_MONTH(fileDate));
+  GA_SERIAL.print('-');
+  GA_SERIAL.println(FS_YEAR(fileDate));
+
+  if (validBefore && validAfter) {
+    // Een bestand bewaart de tijd per 2 seconden: daarom de klok voor en na op dezelfde manier omzetten.
+    const uint32_t before = (static_cast<uint32_t>(FS_DATE(timeBefore.year(), timeBefore.month(), timeBefore.day())) << 16) | FS_TIME(timeBefore.hour(), timeBefore.minute(), timeBefore.second());
+    const uint32_t after = (static_cast<uint32_t>(FS_DATE(timeAfter.year(), timeAfter.month(), timeAfter.day())) << 16) | FS_TIME(timeAfter.hour(), timeAfter.minute(), timeAfter.second());
+    const uint32_t stored = (static_cast<uint32_t>(fileDate) << 16) | fileTime;
+    ToonResultaat(F("RESULTAAT Bestandsdatum, zelfde als de klok"), fileOK && stored >= before && stored <= after);
+  } else if (!fileOK) {
+    ToonResultaat(F("RESULTAAT Bestandsdatum"), false);
+  } else if (presentBefore && presentAfter && !validBefore && !validAfter) {
+    ToonResultaat(F("RESULTAAT Bestandsdatum, klok antwoordt maar heeft geen geldige tijd"), fileDate == FS_DEFAULT_DATE && fileTime == FS_DEFAULT_TIME);
+  } else if (!presentBefore && !presentAfter) {
+    ToonResultaat(F("RESULTAAT Bestandsdatum, klok antwoordt niet"), fileDate == FS_DEFAULT_DATE && fileTime == FS_DEFAULT_TIME);
+  } else {
+    GA_SERIAL.println(F("RESULTAAT Bestandsdatum: NIET GETEST, de klok veranderde tijdens de test"));
+  }
+#else
+  GA_SERIAL.println(F("RESULTAAT Bestandsdatum: NIET GETEST, zet DATA_TYPE_MICROSD_SPI in DATA_LAYER_CONFIG"));
+#endif
+}
+
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
 void TestDiagnose() {
 #ifdef DEBUG
@@ -330,7 +400,7 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 7: eerst de sensor, daarna Data.
+// Keuze 8: eerst de sensor, daarna Data.
 void TestAfmelden() {
   bool gelukt = true;
 
@@ -411,8 +481,19 @@ void setup() {
 
     if (!klok->LeesDatumTijd(datumTijd)) {
       // Nog geen geldige tijd (nieuwe knoopcel of batterijverlies): een keer de compileertijd instellen.
-      GA_SERIAL.println(F("KLOK: geen geldige tijd, compileertijd instellen"));
-      ToonResultaat(F("ZetDatumTijd"), klok->ZetDatumTijd(DateTime(F(__DATE__), F(__TIME__))));
+      GA_SERIAL.println(F("KLOK: geen geldige tijd"));
+      GA_SERIAL.println(F("1 = Compileertijd instellen"));
+      GA_SERIAL.println(F("2 = Zonder geldige tijd verder, alleen voor keuze 7"));
+      char choice = '0';
+
+      while (choice != '1' && choice != '2') {
+        choice = static_cast<char>(GA_SERIAL.read());
+        yield();
+      }
+
+      if (choice == '1') {
+        ToonResultaat(F("ZetDatumTijd"), klok->ZetDatumTijd(DateTime(F(__DATE__), F(__TIME__))));
+      }
     }
   }
 
@@ -435,7 +516,8 @@ void loop() {
       case '4': TestDataFLASH(); break;
       case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
-      case '7': TestAfmelden(); break;
+      case '7': TestFileDate(); break;
+      case '8': TestAfmelden(); break;
       default: break;
     }
   }

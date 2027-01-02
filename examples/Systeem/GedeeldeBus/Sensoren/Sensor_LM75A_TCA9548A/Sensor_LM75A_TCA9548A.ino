@@ -124,6 +124,15 @@ void ShowMeasurements() {
   delay(250);
 }
 
+// Het kanaalregister van de TCA9548A rechtstreeks lezen. Lezen opent geen kanaal. 0 = alle kanalen dicht.
+bool AllChannelsClosed() {
+  if (Wire.requestFrom(extender.adres, static_cast<uint8_t>(1)) != 1) {
+    return false;
+  }
+
+  return Wire.read() == 0;
+}
+
 // Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
 bool ReadOneMeasurement() {
   float waarde = NAN;
@@ -139,6 +148,9 @@ bool ReadOneMeasurement() {
 
 // Keuze 3: 10 seconden meten, daarna alle meetfuncties.
 void TestMeasurement() {
+  const bool closedBeforeMeasurement = AllChannelsClosed();
+  ToonResultaat(F("TCA9548A, alle kanalen dicht voor de meting"), closedBeforeMeasurement);
+
   GA_SERIAL.println(F("Meten gedurende 10 seconden..."));
   const unsigned long showStartMS = millis();
 
@@ -149,6 +161,16 @@ void TestMeasurement() {
 
   bool gelukt = ReadOneMeasurement();
   ToonResultaat(F("LeesHoofdwaarde"), gelukt);
+  gelukt = gelukt && closedBeforeMeasurement;
+
+  for (uint8_t teller = 1; teller <= 10; teller++) {
+    const bool measured = ReadOneMeasurement();
+    const bool closed = AllChannelsClosed();
+    GA_SERIAL.print(F("Meting "));
+    GA_SERIAL.print(teller);
+    ToonResultaat(F(", daarna alle kanalen dicht"), measured && closed);
+    gelukt = gelukt && measured && closed;
+  }
 
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
@@ -313,6 +335,10 @@ void TestAfmelden() {
   const bool extenderSignedOff = extender.afmelden();
   ToonResultaat(F("TCA9548A afmelden"), extenderSignedOff);
   gelukt = gelukt && extenderSignedOff;
+
+  const bool closedAfterSignOff = AllChannelsClosed();
+  ToonResultaat(F("TCA9548A, alle kanalen dicht na het afmelden"), closedAfterSignOff);
+  gelukt = gelukt && closedAfterSignOff;
 
   ToonResultaat(F("RESULTAAT afmelden"), gelukt);
   GA_SERIAL.println(F("Druk op de resetknop van het board om opnieuw te beginnen."));

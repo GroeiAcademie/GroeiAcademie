@@ -160,10 +160,25 @@ bool TestUARTchannel(uint8_t channel) {
   for (uint8_t teller = 0; teller < 128 && stream->available() > 0; teller++) { (void)stream->read(); }
 
   const bool written = stream->write(static_cast<uint8_t>(0x55)) == 1 && stream->write(static_cast<uint8_t>(0xAA)) == 1;
-  ToonResultaat(F("write, 2 bytes"), written);
 
+  // Niets naar de Serial Monitor tussen write() en flush(): dat kost tijd, en dan zijn de bytes al weg voor flush() begint.
+  const bool stillSending = stream->available() < 2;
+  const unsigned long flushStartUS = micros();
   stream->flush();
-  GA_SERIAL.println(F("flush: uitgevoerd"));
+  const unsigned long flushUS = micros() - flushStartUS;
+  const bool receivedAfterFlush = stream->available() == 2;
+  ToonResultaat(F("write, 2 bytes"), written);
+  GA_SERIAL.print(F("flush, duur (us): "));
+  GA_SERIAL.println(flushUS);
+
+  if (!written) {
+    ToonResultaat(F("RESULTAAT flush"), false);
+  } else if (stillSending) {
+    ToonResultaat(F("RESULTAAT flush"), receivedAfterFlush);
+  } else {
+    GA_SERIAL.println(F("RESULTAAT flush: NIET GETEST, de 2 bytes waren al verzonden voor flush() begon"));
+  }
+
   delay(20);
 
   const bool twoAvailable = stream->available() == 2;
@@ -177,7 +192,7 @@ bool TestUARTchannel(uint8_t channel) {
   const bool readCorrect = firstByte == 0x55 && secondByte == 0xAA;
   ToonResultaat(F("read = verstuurde bytes"), readCorrect);
 
-  return written && twoAvailable && peekCorrect && readCorrect;
+  return written && receivedAfterFlush && twoAvailable && peekCorrect && readCorrect;
 }
 
 void TestUART() {

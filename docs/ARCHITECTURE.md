@@ -404,6 +404,7 @@ GroeiAcademie/
 │   │   │   │   ├── Extender_PCF8574/
 │   │   │   │   ├── Extender_PCF8574_Test_ExtenderPins_Geweigerd/
 │   │   │   │   ├── Extender_PCF8574_Test_ExtenderPins_Toegelaten/
+│   │   │   │   ├── Extender_PCF8574_TweeModules/
 │   │   │   │   ├── Extender_PCF8575/
 │   │   │   │   ├── Extender_PCF8575_Test_ExtenderPins_Geweigerd/
 │   │   │   │   ├── Extender_PCF8575_Test_ExtenderPins_Toegelaten/
@@ -477,6 +478,13 @@ GroeiAcademie/
 │   │   │   │   ├── Sensor_VL6180X/
 │   │   │   │   └── Sensor_XYSTICK/
 │   │   │   └── Sturingen/
+│   │   │       ├── Hardwaretest_HerhaaldePowerCycle/
+│   │   │       ├── Hardwaretest_InputRelais/
+│   │   │       ├── Hardwaretest_LangdurigeTest/
+│   │   │       ├── Hardwaretest_ScreenInputSensorSturing/
+│   │   │       ├── Hardwaretest_SensorStuurtServo/
+│   │   │       ├── Hardwaretest_SensorSturing/
+│   │   │       ├── Hardwaretest_StopSturing_NietActief/
 │   │   │       ├── Sturing_A4988/
 │   │   │       ├── Sturing_A4988_MCP23017_HardwareTest/
 │   │   │       ├── Sturing_A4988_MCP23S17_HardwareTest/
@@ -747,7 +755,7 @@ De actuele componentdocumentatie is onderverdeeld volgens de broncode:
 De Sturingen zijn nog ongetest; hun documentatie beschrijft uitsluitend de bestaande codevoorstellen.
 
 
-De actuele map `examples/Systeem/GedeeldeBus/Sturingen/` bevat 62 sketches, waaronder testvarianten voor A4988, L293D, L298N, MAX7219 en ULN2003. De bestaande pinclaim- en foutafhandelingslogica wordt hergebruikt; gemengde L293D/L298N-aansturing gebruikt digitale richting via PCF/MCP en EN via PCA9685. MAX7219 kan 16 bits bitbangen via een GPIO-Extender; MCP23S17 wordt niet als LOAD/CS op dezelfde hardware-SPI-bus ondersteund. De Sturingen-testsketches zijn opgenomen in `extras/TestLibrarySturingen-v2.0.0.cmd`. Hardwarevalidatie blijft afzonderlijk vereist.
+De actuele map `examples/Systeem/GedeeldeBus/Sturingen/` bevat 70 sketches, waaronder testvarianten voor A4988, L293D, L298N, MAX7219 en ULN2003. De bestaande pinclaim- en foutafhandelingslogica wordt hergebruikt; gemengde L293D/L298N-aansturing gebruikt digitale richting via PCF/MCP en EN via PCA9685. MAX7219 kan 16 bits bitbangen via een GPIO-Extender; MCP23S17 wordt niet als LOAD/CS op dezelfde hardware-SPI-bus ondersteund. De Sturingen-testsketches zijn opgenomen in `extras/TestLibrarySturingen-v2.0.0.cmd`. Hardwarevalidatie blijft afzonderlijk vereist.
 
 ## Architectuurgrens van GedeeldeBus
 
@@ -780,7 +788,7 @@ Native
 
 Sensoren maken geen media aan. Een sensor krijgt bij creatie een pointer naar `Data` mee en levert alleen ruwe data aan via `WriteQueueOrStack(...)`, die elke sensor van `Sensor` erft: de waarde komt in `lastValue` (en eventueel de QueueOrStack) van het juiste channel. Lezen gebeurt per channel via `ReadQueueOrStackStatus(...)`, `ReadQueueOrStackValue(...)`, `StreamingRead(...)` en `RecordRead(...)`, die elke sensor eveneens van `Sensor` erft. Elk medium staat in één bestand met al zijn aansluitingen (`BLUETOOTH`, `EEPROM`, `FLASH`, `FRAM`, `microSD`, `RADIO`); DIRECT is een kind van Data (`DataDIRECT`). STREAMING, RECORDING, mediumkeuze, QueueOrStack en eventuele metadata blijven verantwoordelijkheid van `Data` en de applicatie.
 
-De publieke Data-interface voor STREAMING en RECORDING gebruikt de vastgelegde namen `StreamingStart(...)`, `StreamingWrite(...)`, `StreamingRead(...)`, `StreamingStop(...)`, `RecordingStart(...)`, `RecordingWrite(...)`, `RecordRead(...)` en `RecordingStop(...)`. Deze functies horen bij `Data`; ze horen niet bij de sensor. Concrete media behouden daarnaast de volledige API die zij van hun gebruikte library erven.
+De publieke Data-interface voor STREAMING en RECORDING gebruikt de vastgelegde namen `StreamingStart(...)`, `StreamingWrite(...)`, `StreamingRead(...)`, `StreamingStop(...)`, `StreamingReceiveStart(...)`, `StreamingReceive(...)`, `StreamingReceiveStop(...)`, `RecordingStart(...)`, `RecordingWrite(...)`, `RecordRead(...)` en `RecordingStop(...)`. Deze functies horen bij `Data`; ze horen niet bij de sensor. Concrete media behouden daarnaast de volledige API die zij van hun gebruikte library erven.
 
 Voor continue sensordata gebruikt STREAMING in deze fase microSD of FLASH. RECORDING gebruikt microSD. EEPROM blijft als Data-medium beschikbaar, maar niet voor continue sensorstromen.
 

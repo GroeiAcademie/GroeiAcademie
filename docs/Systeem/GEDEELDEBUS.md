@@ -381,6 +381,7 @@ De tweepins L293D/L298N-varianten gebruiken bestaande twee exclusieve IN-claims 
 ## Herstel, afmelden en pinclaims
 
 - **Eerste herstelpoging pas na de pauze:** bij het uitschakelen van een Extender wordt het tijdstip van de herstelpoging nu vóór het uitschakelen van de kinderen gezet. Een schrijfactie van een kind tijdens `StopSturing()` start dus geen herstelpoging meer midden in het uitschakelen.
+- **Een geweigerde node stopt niets:** `afmelden()` roept `StopSturing()` alleen op als de node ingeplugd was. Een sturing die geweigerd wordt (bv. GB101 of GB102), laat de pinnen van de andere sturing met rust.
 - **Afmelden van een hulp-Extender:** met `GEDEELDE_BUS_MIXED_PINS` weigert `afmelden()` zolang een andere node deze Extender nog als hulp-Extender gebruikt (`ownerClaim`). Meld eerst die node af.
 - **Uitval van een hulp-Extender:** `AlleOnderliggendeNodesUitschakelen()` roept ook `StopSturing()` aan bij elke node in een andere tak die deze Extender als hulp-Extender gebruikt. Die node blijft actief; een L298N zet bijvoorbeeld IN1 en IN2 laag via zijn eigen parent.
 - **Pinclaims achter een TCA9548A:** een TCA9548A heeft geen pinnen, alleen kanalen. Een native pin (bv. RESET of INT) van een component achter een TCA9548A wordt nu vergeleken met de native pinnen van het board, via `firstPinExtenderNode()`. Adressen blijven per TCA-kanaal gescheiden. De kanaalclaim zelf (`I2C_TCA_CHANNEL`) is nooit een pinconflict.

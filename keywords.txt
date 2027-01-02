@@ -68,6 +68,9 @@ StreamingStart	KEYWORD2
 StreamingWrite	KEYWORD2
 StreamingRead	KEYWORD2
 StreamingStop	KEYWORD2
+StreamingReceiveStart	KEYWORD2
+StreamingReceive	KEYWORD2
+StreamingReceiveStop	KEYWORD2
 RecordingStart	KEYWORD2
 RecordingWrite	KEYWORD2
 RecordRead	KEYWORD2

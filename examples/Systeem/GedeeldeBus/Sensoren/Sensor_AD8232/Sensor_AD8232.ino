@@ -111,11 +111,33 @@ void ShowHelp() {
 
 // Keuze 3: alle meetfuncties.
 void TestMeasurement() {
+  GA_SERIAL.println(F("JIJ: doe deze keuze ook met een losse elektrode. Zonder elektroden: zet D2 op 3,3V en D3 op GND, en daarna D2 op GND en D3 op 3,3V."));
   bool electrodesOff = false;
   bool gelukt = sensorAD8232->ReadElectrodesOff(electrodesOff);
   ToonResultaat(F("ReadElectrodesOff"), gelukt);
 
   if (electrodesOff) {
+    int32_t refusedValue = 0;
+    const bool rawRefused = !sensorAD8232->RawAnalogRead(refusedValue);
+    ToonResultaat(F("RawAnalogRead weigert"), rawRefused);
+
+    const bool startRefused = !sensorAD8232->StartAnalogRead();
+    ToonResultaat(F("StartAnalogRead weigert"), startRefused);
+
+    if (!startRefused) {
+      // Een gestarte meting altijd afwachten en ophalen: dat geeft de ADC weer vrij.
+      const unsigned long readStartMS = millis();
+
+      while (!sensorAD8232->IsAnalogReadKlaar() && millis() - readStartMS < 100UL) {
+        yield();
+      }
+
+      ToonResultaat(F("Toch gestarte meting klaar binnen 100 ms"), sensorAD8232->IsAnalogReadKlaar());
+      (void)sensorAD8232->GetAnalogRead();
+    }
+
+    ToonResultaat(F("RESULTAAT Elektrode los"), gelukt && rawRefused && startRefused);
+
     GA_SERIAL.println(F("Elektrode los: er wordt niet gemeten. Verbind de elektroden en druk opnieuw op 3."));
     return;
   }

@@ -31,4 +31,34 @@ bool DataBLUETOOTHviaUART::Activeren() {
   return true;
 }
 
+bool DataBLUETOOTHviaUART::ReceiveStart() {
+  if (!actief) return false;
+  // Hoogstens 256 oude bytes: een zender die blijft sturen, mag hier niet blokkeren.
+  for (uint16_t teller = 0; teller < 256 && poort->available() > 0; teller++) (void)poort->read();
+  receiveCount = 0;
+  receiveActief = true;
+  return true;
+}
+
+bool DataBLUETOOTHviaUART::Receive(uint8_t (&record)[15]) {
+  if (!actief) return false;
+  // Hoogstens de bytes die er bij het begin al waren: nooit wachten.
+  for (int teller = poort->available(); teller > 0; teller--) {
+    receiveBuffer[receiveCount++] = static_cast<uint8_t>(poort->read());
+    if (receiveCount == 1 && receiveBuffer[0] != 0x47) receiveCount = 0;
+    else if (receiveCount == 2 && receiveBuffer[1] != 0x42) receiveCount = receiveBuffer[1] == 0x47 ? 1 : 0;
+    if (receiveCount < sizeof(receiveBuffer)) continue;
+    receiveCount = 0;
+    memcpy(record, receiveBuffer, sizeof(receiveBuffer));
+    return true;
+  }
+  return false;
+}
+
+bool DataBLUETOOTHviaUART::ReceiveStop() {
+  receiveActief = false;
+  receiveCount = 0;
+  return actief;
+}
+
 #endif

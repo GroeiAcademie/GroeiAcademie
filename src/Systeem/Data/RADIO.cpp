@@ -28,4 +28,26 @@ bool DataRADIOviaSPI::Activeren() {
   return FoutDiagnoseSPI(gelukt, gelukt ? 0 : 1, gelukt);
 }
 
+bool DataRADIOviaSPI::ReceiveStart() {
+  if (!actief) return false;
+  RF24::openReadingPipe(1, reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
+  RF24::startListening();
+  receiveActief = true;
+  return true;
+}
+
+bool DataRADIOviaSPI::Receive(uint8_t (&record)[15]) {
+  if (!actief || !RF24::available()) return false;
+  RF24::read(record, sizeof(record));
+  return true;
+}
+
+bool DataRADIOviaSPI::ReceiveStop() {
+  receiveActief = false;
+  if (!actief) return false;
+  RF24::stopListening();
+  RF24::openWritingPipe(reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
+  return true;
+}
+
 #endif

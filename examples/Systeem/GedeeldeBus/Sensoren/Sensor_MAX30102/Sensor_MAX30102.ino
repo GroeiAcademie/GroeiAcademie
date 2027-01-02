@@ -102,6 +102,26 @@ void ShowMeasurements() {
   GA_SERIAL.println(sensor->aantalVerlorenSamples);
 }
 
+// Een register van de MAX30102 lezen. false = de chip antwoordde niet, dan is de waarde niet bruikbaar.
+bool ReadRegister(uint8_t registerAddress, uint8_t& registerValue) {
+  Wire.beginTransmission(apparaat.adres);
+  Wire.write(registerAddress);
+
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom(apparaat.adres, static_cast<uint8_t>(1)) != 1) {
+    return false;
+  }
+
+  registerValue = static_cast<uint8_t>(Wire.read());
+  return true;
+}
+
+// Is de FIFO leeg? FIFO_WR_PTR (0x04) en FIFO_RD_PTR (0x06) zijn dan gelijk.
+bool IsFifoEmpty() {
+  uint8_t writePointer = 0;
+  uint8_t readPointer = 0;
+  return ReadRegister(0x04, writePointer) && ReadRegister(0x06, readPointer) && writePointer == readPointer;
+}
+
 // Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
 bool ReadOneMeasurement() {
   float waarde = NAN;
@@ -127,6 +147,23 @@ void TestMeasurement() {
 
   bool gelukt = ReadOneMeasurement();
   ToonResultaat(F("LeesHoofdwaarde"), gelukt);
+
+  // Lege FIFO: geen meetwaarde, maar ook geen storing. Voor en na de oproep nagaan of hij leeg is.
+  float waarde = NAN;
+  const bool emptyBefore = gelukt && IsFifoEmpty();
+  const bool readWhileEmpty = sensor->LeesHoofdwaarde(waarde);
+  const bool emptyAfter = IsFifoEmpty();
+
+  if (!emptyBefore || !emptyAfter || readWhileEmpty) {
+    GA_SERIAL.println(F("RESULTAAT Lege FIFO: NIET GETEST (nieuwe meting of geen antwoord van de chip, druk opnieuw op 3)"));
+  } else {
+    const bool noFault = sensor->actief && apparaat.toestandTijdensRuntime.aantalOpeenvolgendeFouten == 0;
+    const bool nextRead = ReadOneMeasurement();
+    ToonResultaat(F("Lege FIFO, geen storing"), noFault);
+    ToonResultaat(F("Lege FIFO, volgende meting"), nextRead);
+    ToonResultaat(F("RESULTAAT Lege FIFO"), noFault && nextRead);
+    gelukt = gelukt && noFault && nextRead;
+  }
 
   // ReadHeartRateBeatsPerMinute().
   float heartRateBeatsPerMinute = NAN;

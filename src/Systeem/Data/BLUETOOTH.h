@@ -17,6 +17,14 @@ struct DataBLUETOOTHviaUART : GedeeldeBusNode {
   ~DataBLUETOOTHviaUART() override;   // wist de eigen plaats in de lijst van Data
 
   bool Activeren() override;
+
+  bool ReceiveStart();                  // oude bytes weggooien en op "GB" wachten
+  bool Receive(uint8_t (&record)[15]);  // true = een ontvangen record staat in record
+  bool ReceiveStop();                   // een onvolledig record weggooien
+
+  uint8_t receiveBuffer[15] = {};       // het record dat nog binnenkomt
+  uint8_t receiveCount = 0;             // aantal bytes in receiveBuffer
+  bool receiveActief = false;           // true tussen ReceiveStart() en ReceiveStop()
 };
 
 #endif

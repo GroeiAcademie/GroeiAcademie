@@ -11,6 +11,55 @@ exit /b %errorlevel%
 
 :TESTLIJST
 
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_HerhaaldePowerCycle\Hardwaretest_HerhaaldePowerCycle.ino"
+set TEST_NAAM="Hardwaretest_HerhaaldePowerCycle"
+set TEST_FLAGS="-DEXTENDER_ADS1115_AANTAL=1 -DEXTENDER_PCA9685_AANTAL=1 -DSTURING_SG90_AANTAL=1 -DDATA_LAYER_CONFIG=DATA_TYPE_EEPROM_NATIVE -DDATA_LAYER_EEPROM_NATIVE_SIZE=16"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_InputRelais\Hardwaretest_InputRelais.ino"
+set TEST_NAAM="Hardwaretest_InputRelais"
+set TEST_FLAGS="-DINPUT_KANAAL_CONFIG=INPUT_TYPE_PCF8574 -DSCREEN_OUTPUT_CONFIG=SCREEN_TYPE_SERIAL -DSTURING_RELAIS_AANTAL=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_LangdurigeTest\Hardwaretest_LangdurigeTest.ino"
+set TEST_NAAM="Hardwaretest_LangdurigeTest"
+set TEST_FLAGS="-DSCREEN_OUTPUT_CONFIG=SCREEN_TYPE_CHARACTER -DEXTENDER_ADS1115_AANTAL=1 -DEXTENDER_PCA9685_AANTAL=1 -DSTURING_SG90_AANTAL=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_ScreenInputSensorSturing\Hardwaretest_ScreenInputSensorSturing.ino"
+set TEST_NAAM="Hardwaretest_ScreenInputSensorSturing"
+set TEST_FLAGS="-DINPUT_KANAAL_CONFIG=INPUT_TYPE_PCF8574 -DSCREEN_OUTPUT_CONFIG=SCREEN_TYPE_CHARACTER -DEXTENDER_ADS1115_AANTAL=1 -DEXTENDER_PCA9685_AANTAL=1 -DSTURING_SG90_AANTAL=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_SensorSturing\Hardwaretest_SensorSturing.ino"
+set TEST_NAAM="Hardwaretest_SensorSturing"
+set TEST_FLAGS="-DEXTENDER_ADS1115_AANTAL=1 -DEXTENDER_PCA9685_AANTAL=1 -DSTURING_SG90_AANTAL=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_SensorStuurtServo\Hardwaretest_SensorStuurtServo.ino"
+set TEST_NAAM="Hardwaretest_SensorStuurtServo"
+set TEST_FLAGS="-DEXTENDER_ADS1115_AANTAL=1 -DEXTENDER_PCA9685_AANTAL=1 -DSTURING_SG90_AANTAL=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
+set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Hardwaretest_StopSturing_NietActief\Hardwaretest_StopSturing_NietActief.ino"
+set TEST_NAAM="Hardwaretest_StopSturing_NietActief"
+set TEST_FLAGS="-DSTURING_RELAIS_AANTAL=1 -DSTURING_A4988_AANTAL=1 -DSTURING_WS2812_AANTAL=1 -DGEDEELDE_BUS_FOUTINJECTIE=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
 set TEST_INO="examples\Systeem\GedeeldeBus\Sturingen\Sturing_SG90\Sturing_SG90.ino"
 set TEST_NAAM="Sturing SG90 | PCA9685"
 set TEST_FLAGS="-DEXTENDER_PCA9685_AANTAL=1 -DDATA_LAYER_CONFIG=DATA_TYPE_NONE" -DSTURING_SG90_AANTAL=1

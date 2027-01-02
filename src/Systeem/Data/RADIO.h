@@ -26,6 +26,11 @@ struct DataRADIOviaSPI : HardwareResourceTypeSPI, RF24 {
   ~DataRADIOviaSPI() override;   // wist de eigen plaats in de lijst van Data
 
   bool Activeren() override;
+
+  bool ReceiveStart();                  // de module op ontvangen zetten
+  bool Receive(uint8_t (&record)[15]);  // true = een ontvangen record staat in record
+  bool ReceiveStop();                   // terug naar verzenden, zoals na Activeren()
+  bool receiveActief = false;           // true tussen ReceiveStart() en ReceiveStop()
 };
 
 #endif

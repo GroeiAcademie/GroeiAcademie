@@ -1150,6 +1150,14 @@ bool Input::inpluggen() {
       gedeeldeBusInputHX1838 = nullptr;
     }
 #endif
+#if defined(ARDUINO_ARCH_RENESAS)
+    // De core van de UNO R4 kent NOT_AN_INTERRUPT niet, en attachInterrupt() zegt niet dat het mislukt: zoek zelf het interruptkanaal van de pin op.
+    if (gedeeldeBusInputHX1838 != nullptr && getPinCfgs(HX1838_ONTVANGER_PIN, PIN_CFG_REQ_INTERRUPT)[0] == 0) {
+      if (Screen != nullptr) Screen->Print(_CRITICAL_IN304, "", 2000);
+      gedeeldeBusInputHX1838->afmelden();
+      gedeeldeBusInputHX1838 = nullptr;
+    }
+#endif
     // TODO: Alex - IN303 op de 11 boards testen waar TinyIRReceiver gebruikt wordt.
     if (gedeeldeBusInputHX1838 != nullptr && !initPCIInterruptForTinyIRReceiver()) {
       if (Screen != nullptr) Screen->Print(_CRITICAL_IN303, "", 2000);

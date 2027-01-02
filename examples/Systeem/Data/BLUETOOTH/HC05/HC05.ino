@@ -52,6 +52,10 @@
 //      De andere computer toont elke 2 seconden "GroeiAcademie: " met de temperatuur, met vreemde tekens ertussen. Druk een toets om te stoppen.
 //   6. Ontvangen: druk 4 op dit board en verstuur een tekst vanaf de andere computer.
 //      Die tekst verschijnt in Serial Monitor van dit board. Druk een toets om te stoppen.
+//
+// Testen van StreamingReceive() met twee boards:
+//   Board B: druk 6 en laat dat lopen. Board A: druk daarna 5.
+//   Board B toont telkens de temperatuur van board A. De tekst "GroeiAcademie: " wordt overgeslagen.
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -89,7 +93,8 @@ void ShowHelp() {
   GA_SERIAL.println(F("3 = Data opslaan en lezen"));
   GA_SERIAL.println(F("4 = Ontvangen"));
   GA_SERIAL.println(F("5 = Verzenden"));
-  GA_SERIAL.println(F("6 = Afmelden"));
+  GA_SERIAL.println(F("6 = Ontvangen met StreamingReceive"));
+  GA_SERIAL.println(F("7 = Afmelden"));
 }
 
 // Een geslaagde meting. false = geen geldige meting binnen de wachttijd.
@@ -208,6 +213,44 @@ void TestReceive() {
   }
 }
 
+// Keuze 6: elk record ontvangen met de functies van Data, tot de tester een toets indrukt.
+void TestStreamingReceive() {
+  const bool started = Data->StreamingReceiveStart();
+  ToonResultaat(F("StreamingReceiveStart"), started);
+
+  if (!started) {
+    ToonResultaat(F("RESULTAAT StreamingReceive"), false);
+    return;
+  }
+
+  GA_SERIAL.println(F("Ontvangen... Druk een toets om te stoppen."));
+  uint32_t receivedCount = 0;
+  bool gelukt = true;
+  uint8_t record[15];
+
+  while (!StopRequested()) {
+    if (Data->StreamingReceive(record)) {
+      receivedCount++;
+
+      if (!ShowRecord(record)) {
+        gelukt = false;
+      }
+    }
+
+    yield();
+  }
+
+  Data->StreamingReceiveStop();
+  GA_SERIAL.print(F("Ontvangen records: "));
+  GA_SERIAL.println(receivedCount);
+
+  if (gelukt && receivedCount == 0) {
+    GA_SERIAL.println(F("RESULTAAT StreamingReceive: NIET GETEST, geen record ontvangen"));
+  } else {
+    ToonResultaat(F("RESULTAAT StreamingReceive"), gelukt);
+  }
+}
+
 // Keuze 5: elke 2 seconden een meting verzenden, tot de tester een toets indrukt.
 void TestStreaming() {
   if (sensor == nullptr) {
@@ -302,7 +345,7 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 6.
+// Keuze 7.
 void TestAfmelden() {
   bool gelukt = true;
 
@@ -371,7 +414,8 @@ void loop() {
       case '3': GA_SERIAL.println(F("\n3 = Data opslaan en lezen")); TestDataDirect(); break;
       case '4': GA_SERIAL.println(F("\n4 = Ontvangen")); TestReceive(); break;
       case '5': GA_SERIAL.println(F("\n5 = Verzenden")); TestStreaming(); break;
-      case '6': GA_SERIAL.println(F("\n6 = Afmelden")); TestAfmelden(); break;
+      case '6': GA_SERIAL.println(F("\n6 = Ontvangen met StreamingReceive")); TestStreamingReceive(); break;
+      case '7': GA_SERIAL.println(F("\n7 = Afmelden")); TestAfmelden(); break;
       default: break;
     }
   }

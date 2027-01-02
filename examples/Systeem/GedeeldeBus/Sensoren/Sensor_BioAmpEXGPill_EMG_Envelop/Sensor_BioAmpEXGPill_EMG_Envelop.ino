@@ -187,12 +187,31 @@ void TestMeasurement() {
   // Vijf seconden op het vaste ritme meten: zo vult LeesHoofdwaarde() het venster van de verwerking.
   float filteredValue = NAN;
   bool filteredRead = false;
+  uint16_t samplesRead = 0;
+  uint16_t lateSamples = 0;
   const unsigned long loopStartMS = millis();
 
   while (millis() - loopStartMS < 5000UL) {
-    if (sensorBioAmpEXGPill->LeesHoofdwaarde(filteredValue)) filteredRead = true;
+    if (sensorBioAmpEXGPill->LeesHoofdwaarde(filteredValue)) {
+      filteredRead = true;
+      samplesRead++;
+
+      if (sensorBioAmpEXGPill->aantalTeLateSamplesNaElkaar > 0) {
+        lateSamples++;
+      }
+    }
+
     yield();
   }
+
+  // Het eerste sample telt als te laat: voor deze lus lag het vaste ritme stil.
+  GA_SERIAL.print(F("Samples in 5 seconden (verwacht 2500): "));
+  GA_SERIAL.println(samplesRead);
+  GA_SERIAL.print(F("Waarvan te laat (verwacht hoogstens 1): "));
+  GA_SERIAL.println(lateSamples);
+  const bool rhythmOK = samplesRead >= 2499 && samplesRead <= 2501 && lateSamples <= 1;
+  ToonResultaat(F("Vast ritme"), rhythmOK);
+  gelukt = gelukt && rhythmOK;
 
   ToonResultaat(F("LeesHoofdwaarde"), filteredRead);
   GA_SERIAL.print(F("Gefilterd biosignaal: "));

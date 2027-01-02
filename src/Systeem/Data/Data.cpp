@@ -342,6 +342,9 @@ bool Data::afmelden() {
   GA_SERIAL.println("TRACE: Data::afmelden()");
 #endif
   // Stop en ontgrendel alle opnameobjecten voordat hun nodes verdwijnen.
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_RADIO_SPI))
+  StreamingReceiveStop();
+#endif
   StreamingStop();
   RecordingStop();
   GedeeldeBusNode* sameParent = firstChild;
@@ -728,6 +731,9 @@ bool Data::StartFlashStreaming(uint8_t teller) {
 #endif
 
 void Data::StreamingStart() {
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_RADIO_SPI))
+  if (streamingReceiveActief) return;   // eerst StreamingReceiveStop()
+#endif
   if (streamingActief) {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
     // Een ander medium houdt de streaming actief: een FLASH-chip die niet startte, opnieuw proberen.
@@ -968,11 +974,87 @@ bool Data::StreamingRead(const Sensor& sensor, uint8_t numberChannel, SensorQueu
   return false;
 }
 
+#if ((DATA_LAYER_CONFIG) & (DATA_TYPE_BLUETOOTH_UART | DATA_TYPE_RADIO_SPI))
+bool Data::StreamingReceiveStart() {
+  if (streamingActief) return false;   // eerst StreamingStop()
+  // Nog een keer oproepen mag: een medium dat niet startte, wordt opnieuw geprobeerd. Wat al ontvangt, loopt door.
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (this->typesActief & DATA_TYPE_BLUETOOTH_UART) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
+      struct DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+      if (kanaal == nullptr || !kanaal->actief || kanaal->receiveActief || !kanaal->ReserveerRuntime(this)) continue;
+      if (kanaal->ReceiveStart()) streamingReceiveActief = true;
+      else kanaal->VrijgevenRuntime(this);
+    }
+  }
+#endif
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (this->typesActief & DATA_TYPE_RADIO_SPI) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
+      struct DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
+      if (kanaal == nullptr || !kanaal->actief || kanaal->receiveActief || !kanaal->ReserveerRuntime(this)) continue;
+      if (kanaal->ReceiveStart()) streamingReceiveActief = true;
+      else kanaal->VrijgevenRuntime(this);
+    }
+  }
+#endif
+  return streamingReceiveActief;
+}
+
+bool Data::StreamingReceive(uint8_t (&record)[15]) {
+  if (!streamingReceiveActief) return false;
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (this->typesActief & DATA_TYPE_BLUETOOTH_UART) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
+      struct DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+      if (kanaal == nullptr || !kanaal->receiveActief || !kanaal->IsRuntimeEigenaar(this)) continue;
+      if (kanaal->Receive(record)) return true;
+    }
+  }
+#endif
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (this->typesActief & DATA_TYPE_RADIO_SPI) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
+      struct DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
+      if (kanaal == nullptr || !kanaal->receiveActief || !kanaal->IsRuntimeEigenaar(this)) continue;
+      if (kanaal->Receive(record)) return true;
+    }
+  }
+#endif
+  return false;
+}
+
+void Data::StreamingReceiveStop() {
+  if (!streamingReceiveActief) return;
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
+  if (this->typesActief & DATA_TYPE_BLUETOOTH_UART) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
+      struct DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
+      if (kanaal == nullptr || !kanaal->receiveActief || !kanaal->IsRuntimeEigenaar(this)) continue;
+      (void)kanaal->ReceiveStop();
+      kanaal->VrijgevenRuntime(this);
+    }
+  }
+#endif
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
+  if (this->typesActief & DATA_TYPE_RADIO_SPI) {
+    for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
+      struct DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
+      if (kanaal == nullptr || !kanaal->receiveActief || !kanaal->IsRuntimeEigenaar(this)) continue;
+      (void)kanaal->ReceiveStop();
+      kanaal->VrijgevenRuntime(this);
+    }
+  }
+#endif
+  streamingReceiveActief = false;
+}
+#endif
+
 void Data::StreamingStop() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_BLUETOOTH_UART)
   for (uint8_t teller = 0; teller < DATA_LAYER_BLUETOOTH_UART_AANTAL; teller++) {
     DataBLUETOOTHviaUART* kanaal = BLUETOOTHviaUART[teller];
-    if (kanaal != nullptr) kanaal->VrijgevenRuntime(this);
+    if (kanaal != nullptr && !kanaal->receiveActief) kanaal->VrijgevenRuntime(this);   // ontvangen stopt met StreamingReceiveStop()
   }
 #endif
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_FLASH_SPI)
@@ -991,7 +1073,7 @@ void Data::StreamingStop() {
 #if ((DATA_LAYER_CONFIG) & DATA_TYPE_RADIO_SPI)
   for (uint8_t teller = 0; teller < DATA_LAYER_RADIO_SPI_AANTAL; teller++) {
     DataRADIOviaSPI* kanaal = RADIOviaSPI[teller];
-    if (kanaal != nullptr) kanaal->VrijgevenRuntime(this);
+    if (kanaal != nullptr && !kanaal->receiveActief) kanaal->VrijgevenRuntime(this);   // ontvangen stopt met StreamingReceiveStop()
   }
 #endif
   streamingActief = false;

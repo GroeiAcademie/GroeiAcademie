@@ -142,18 +142,22 @@ bool StopRequested() {
 
 // Keuze 4: elk ontvangen record tonen, tot de tester een toets indrukt.
 void TestReceive() {
-  DataRADIOviaSPI* radio = Data->RADIOviaSPI[0];
-  radio->RF24::openReadingPipe(1, reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
-  radio->RF24::startListening();
+  const bool started = Data->StreamingReceiveStart();
+  ToonResultaat(F("StreamingReceiveStart"), started);
+
+  if (!started) {
+    ToonResultaat(F("RESULTAAT ontvangen"), false);
+    return;
+  }
+
   GA_SERIAL.println(F("Ontvangen... Druk een toets om te stoppen."));
 
   uint32_t receivedCount = 0;
   bool gelukt = true;
+  uint8_t record[15];
 
   while (!StopRequested()) {
-    if (radio->RF24::available()) {
-      uint8_t record[15];
-      radio->RF24::read(record, sizeof(record));
+    if (Data->StreamingReceive(record)) {
       receivedCount++;
 
       if (!ShowRecord(record)) gelukt = false;
@@ -163,8 +167,7 @@ void TestReceive() {
   }
 
   // Terug naar verzenden, zoals na Activeren().
-  radio->RF24::stopListening();
-  radio->RF24::openWritingPipe(reinterpret_cast<const uint8_t*>(DATA_LAYER_RADIO_SPI_1_ADRES));
+  Data->StreamingReceiveStop();
 
   GA_SERIAL.print(F("Ontvangen records: "));
   GA_SERIAL.println(receivedCount);

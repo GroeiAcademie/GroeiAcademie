@@ -68,7 +68,10 @@ void setup() {
   pinMode(meetPin, INPUT_PULLUP);
 
   if (startGelukt) {
-    relais->setRelayStatusOnOff(false);
+    const bool relayOffOK = relais->setRelayStatusOnOff(false);
+    delay(80);
+    startGelukt = relayOffOK && digitalRead(meetPin) == HIGH;   // anders is verder testen niet mogelijk, STOP wel
+    GA_SERIAL.println(startGelukt ? F("RUSTSTAND: OK") : F("RUSTSTAND: FOUT (controleer polariteit/bedrading en herstart de Arduino)"));
   }
 
   // Toon de fysieke meetpin en het ruwe digitale rustniveau.
@@ -95,11 +98,15 @@ void loop() {
   invoer.toUpperCase();
 
   if (invoer == "STOP") {
-    if (startGelukt) relais->StopSturing();
+    if (relais != nullptr) {
+      relais->StopSturing();
+      delay(80);
+      GA_SERIAL.println(digitalRead(meetPin) == HIGH ? F("STOP: contact OPEN: PASS") : F("STOP: FAIL (contact niet open of niet te lezen)"));
+    }
 
     testActief = false;
     testGestopt = true;
-    GA_SERIAL.println(F("STOP: relais UIT. Herstart de Arduino om opnieuw te testen."));
+    GA_SERIAL.println(F("STOP: Herstart de Arduino om opnieuw te testen."));
     return;
   }
 

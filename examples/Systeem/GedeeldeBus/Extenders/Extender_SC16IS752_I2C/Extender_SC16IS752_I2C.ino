@@ -185,6 +185,44 @@ void ShowRecovery() {
 }
 
 // Keuze 5: UART. TXA is via de diode van de DS18B20 met RXA verbonden, TXB met een draad met RXB.
+// peek() mag de byte niet wegnemen. In Appnostic SC16IS7XX 1.0.0 gebeurt dat wel. Alleen die bekende afwijking telt niet als fout.
+// Eerst 0x55, daarna altijd 0xAA: zo valt een oude byte op.
+bool TestPeek(uint8_t channel, Stream* stream) {
+  static bool peekTested[2] = {false, false};
+  const uint8_t peekValue = peekTested[channel] ? 0xAA : 0x55;
+
+  if (stream->write(peekValue) != 1) {
+    GA_SERIAL.println(F("peek: FOUT (byte niet verzonden)"));
+    return false;
+  }
+
+  delay(20);
+
+  if (stream->available() != 1) {
+    GA_SERIAL.println(F("peek: FOUT (byte niet ontvangen)"));
+    return false;
+  }
+
+  const int firstPeek = stream->peek();
+  const int secondPeek = stream->peek();
+  const int availableAfterPeek = stream->available();
+  const int readAfterPeek = stream->read();
+  peekTested[channel] = true;
+
+  if (firstPeek == peekValue && secondPeek == peekValue && availableAfterPeek == 1 && readAfterPeek == peekValue) {
+    GA_SERIAL.println(F("peek: OK"));
+  } else if (peekValue == 0x55 && firstPeek == 0x55 && secondPeek == 0x55 && availableAfterPeek == 0 && readAfterPeek == -1) {
+    GA_SERIAL.println(F("peek: BEKENDE AFWIJKING (byte weggenomen)"));
+  } else if (peekValue == 0xAA && firstPeek == 0x55 && secondPeek == 0x55 && availableAfterPeek == 1 && readAfterPeek == 0xAA) {
+    GA_SERIAL.println(F("peek: BEKENDE AFWIJKING (oude byte)"));
+  } else {
+    GA_SERIAL.println(F("peek: FOUT (andere oorzaak)"));
+    return false;
+  }
+
+  return true;
+}
+
 // Eén UART-kanaal: twee bytes versturen en via de draad terug ontvangen.
 bool TestUARTchannel(uint8_t channel) {
   GA_SERIAL.print(F("UART-kanaal "));
@@ -218,7 +256,13 @@ bool TestUARTchannel(uint8_t channel) {
   const bool readCorrect = firstByte == 0x55 && secondByte == 0xAA;
   ToonResultaat(F("read = verstuurde bytes"), readCorrect);
 
-  return written && twoAvailable && readCorrect;
+  const bool peekAccepted = readCorrect && TestPeek(channel, stream);
+
+  if (!readCorrect) {
+    GA_SERIAL.println(F("peek: NIET GETEST (read werkt niet)"));
+  }
+
+  return written && twoAvailable && readCorrect && peekAccepted;
 }
 
 void TestUART() {

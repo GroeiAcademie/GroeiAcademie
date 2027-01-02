@@ -311,6 +311,13 @@ set TEST_TYPE="NIEUW"
 set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
 call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
 
+set TEST_INO="examples\Systeem\GedeeldeBus\Extenders\Extender_PCF8574_TweeModules\Extender_PCF8574_TweeModules.ino"
+set TEST_NAAM="Extender_PCF8574_TweeModules"
+set TEST_FLAGS="-DEXTENDER_PCF8574_AANTAL=2 -DI2C_ADDRESS_EXTENDER_PCF8574_1=0x20 -DI2C_ADDRESS_EXTENDER_PCF8574_2=0x21 -DGEDEELDE_BUS_MIXED_PINS=1"
+set TEST_TYPE="NIEUW"
+set WELKE_FQBN_TESTEN="BIJ_ALLE_FQBN"
+call "%~dp0TestLibraryCommon.cmd" --VOER_DEZE_TEST_UIT
+
 set TEST_INO="examples\Systeem\GedeeldeBus\Extenders\Extender_PCF8575\Extender_PCF8575.ino"
 set TEST_NAAM="examples\Systeem\GedeeldeBus\Extenders\Extender PCF8575\Extender PCF8575 | -DEXTENDER_PCF8575_AANTAL=1"
 set TEST_FLAGS="-DEXTENDER_PCF8575_AANTAL=1"

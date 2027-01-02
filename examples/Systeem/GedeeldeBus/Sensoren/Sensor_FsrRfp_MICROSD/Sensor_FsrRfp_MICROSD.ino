@@ -106,7 +106,8 @@ void ShowHelp() {
   GA_SERIAL.println(F("4 = FLASH: data opslaan en lezen"));
   GA_SERIAL.println(F("5 = Geheugen: data opslaan en lezen"));
   GA_SERIAL.println(F("6 = MicroSD: data opslaan en lezen"));
-  GA_SERIAL.println(F("7 = Afmelden"));
+  GA_SERIAL.println(F("7 = MicroSD: opnemen tot de voeding wegvalt"));
+  GA_SERIAL.println(F("8 = Afmelden"));
 }
 
 // De metingen van deze sketch: keuze 3 herhaalt dit 10 seconden.
@@ -298,6 +299,112 @@ void TestDataMicroSD() {
 #endif
 }
 
+// Een toets afwachten: '1' of '2'.
+char WaitForChoice() {
+  while (true) {
+    const char choice = static_cast<char>(GA_SERIAL.read());
+
+    if (choice == '1' || choice == '2') {
+      return choice;
+    }
+
+    yield();
+  }
+}
+
+// Alle records van SENSOR.DAT tellen en nakijken.
+void ShowRecordsInFile() {
+  File32 file = Data->MICROSDviaSPI[0]->open("SENSOR.DAT", O_RDONLY);
+
+  if (!file) {
+    GA_SERIAL.println(F("SENSOR.DAT: bestaat niet"));
+    return;
+  }
+
+  uint32_t validRecords = 0;
+  uint32_t invalidRecords = 0;
+  uint8_t record[15];
+  int bytesRead = file.read(record, sizeof(record));
+
+  while (bytesRead == static_cast<int>(sizeof(record))) {
+    uint8_t checksum = 0;
+
+    for (uint8_t index = 0; index < 14; index++) {
+      checksum ^= record[index];
+    }
+
+    if (record[0] == 0x47 && record[1] == 0x42 && checksum == record[14]) {
+      validRecords++;
+    } else {
+      invalidRecords++;
+    }
+
+    bytesRead = file.read(record, sizeof(record));
+  }
+
+  file.close();
+  GA_SERIAL.print(F("SENSOR.DAT, juiste records: "));
+  GA_SERIAL.println(validRecords);
+  GA_SERIAL.print(F("SENSOR.DAT, onleesbare records: "));
+  GA_SERIAL.println(invalidRecords);
+  ToonResultaat(F("SENSOR.DAT, geen half record op het einde"), bytesRead == 0);
+}
+
+// Keuze 7: opnemen zonder te stoppen. Na een herstart toont dezelfde keuze hoeveel records bewaard zijn.
+void TestPowerLoss() {
+#if ((DATA_LAYER_CONFIG) & DATA_TYPE_MICROSD_SPI)
+  if (Data == nullptr || Data->MICROSDviaSPI[0] == nullptr) {
+    GA_SERIAL.println(F("microSD: niet aangesloten"));
+    return;
+  }
+
+  ShowRecordsInFile();
+  GA_SERIAL.println(F("Viel de voeding net weg? Vergelijk dan met de laatste regel \"Geschreven records\" van daarvoor."));
+  GA_SERIAL.print(F("Verwacht: ongeveer "));
+  GA_SERIAL.print(DATA_LAYER_MICROSD_SPI_FLUSH_NA_AANTAL_REGEL);
+  GA_SERIAL.println(F(" records minder of beter, en geen onleesbare. De laatste records voor de voeding wegviel, kunnen hier ontbreken."));
+  GA_SERIAL.println(F("1 = Nieuwe opname starten, SENSOR.DAT wordt gewist"));
+  GA_SERIAL.println(F("2 = Terug naar het menu"));
+
+  if (WaitForChoice() == '2') {
+    ShowHelp();
+    return;
+  }
+
+  if (Data->MICROSDviaSPI[0]->exists("SENSOR.DAT")) {
+    const bool removed = Data->MICROSDviaSPI[0]->remove("SENSOR.DAT") && !Data->MICROSDviaSPI[0]->exists("SENSOR.DAT");
+    ToonResultaat(F("SENSOR.DAT wissen"), removed);
+
+    if (!removed) {
+      GA_SERIAL.println(F("RESULTAAT Opnemen: NIET GETEST, de oude records staan er nog"));
+      return;
+    }
+  }
+
+  Data->RecordingStart();
+  ToonResultaat(F("RecordingStart"), Data->recordingActief);
+  GA_SERIAL.println(F("JIJ: trek na ongeveer 10 seconden de voeding uit. Steek ze weer in en kies opnieuw 7."));
+
+  uint32_t writtenRecords = 0;
+
+  while (Data->recordingActief && !Data->recordingWriteFailed) {
+    // Elk record tonen: zo ligt de laatste regel zo dicht mogelijk bij het echte aantal.
+    if (ReadOneMeasurement() && !Data->recordingWriteFailed) {
+      writtenRecords++;
+      GA_SERIAL.print(F("Geschreven records: "));
+      GA_SERIAL.println(writtenRecords);
+    }
+
+    delay(20);
+  }
+
+  (void)Data->RecordingStop();
+  ToonResultaat(F("RESULTAAT Opnemen, schrijven of bewaren mislukt"), false);
+#else
+  GA_SERIAL.println(F("microSD: niet ingesteld in DATA_LAYER_CONFIG"));
+#endif
+}
+
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.
 void TestDiagnose() {
 #ifdef DEBUG
@@ -308,7 +415,7 @@ void TestDiagnose() {
 #endif
 }
 
-// Keuze 7: eerst de sensor, daarna Data, als laatste de Extender.
+// Keuze 8: eerst de sensor, daarna Data, als laatste de Extender.
 void TestAfmelden() {
   bool gelukt = true;
 
@@ -403,7 +510,8 @@ void loop() {
       case '4': TestDataFLASH(); break;
       case '5': TestDataDirect(); break;
       case '6': TestDataMicroSD(); break;
-      case '7': TestAfmelden(); break;
+      case '7': TestPowerLoss(); break;
+      case '8': TestAfmelden(); break;
       default: break;
     }
   }

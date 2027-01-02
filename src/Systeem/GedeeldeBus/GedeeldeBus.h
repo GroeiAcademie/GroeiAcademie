@@ -615,7 +615,8 @@ struct GedeeldeBusNode {
       }
     }
 #endif
-    StopSturing();
+    // Alleen stoppen wat werkelijk ingeplugd is: een geweigerde node bezit zijn pinnen niet.
+    if (ingeplugd) StopSturing();
 #if DATA_LAYER_EXCLUSIEVE_OPSLAG_ACTIEF
     // Ook claims op andere nodes die door dit object werden gereserveerd vrijgeven.
     GedeeldeBusNode* wortel = this;

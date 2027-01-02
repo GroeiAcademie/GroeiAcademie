@@ -19,6 +19,7 @@ Naast GedeeldeBus-resourcebeheer biedt de klasse de UART-parentfuncties `GetExte
 
 - Twee UART-kanalen (channel 0 = A, channel 1 = B). Een Sensor op een channel haalt zijn Stream met `GetExtenderStream(channel)`.
 - De Sensor zet zijn eigen baud met `StartExtenderUART(channel, baud)` in zijn `Activeren()`; de Extender roept daarvoor `setBaudrate()` van de library aan.
+- `peek()` op `channelA` en `channelB` is niet betrouwbaar met versie 1.0.0 van de library van Appnostic: de library neemt de byte dan weg, en elke volgende `peek()` geeft diezelfde oude byte. Gebruik `available()` en `read()`.
 
 Niet op hardware getest: de baud per channel.
 

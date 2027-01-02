@@ -2,16 +2,17 @@
 // Foutinjectie: IN304
 // ============================================================================
 // HX1838-pin niet bruikbaar voor het interruptmechanisme.
-// Nog te bevestigen: alleen op boards waar USE_ATTACH_INTERRUPT en NOT_AN_INTERRUPT bestaan.
+// Op de UNO R4 Minima hebben D4, D5, D6, D7, D9, D10, D11 en A0 geen interrupt.
 //
 // Aansluiten (HX1838-module, UNO R4):
 //   VCC -> 5V,
 //   GND -> GND,
-//   OUT -> de pin die je test (HX1838_ONTVANGER_PIN).
+//   OUT -> D9.
 //
 // Configuratie:
 //   src/Configuratie/UserConfig.h:  #define INPUT_KANAAL_CONFIG INPUT_TYPE_HX1838
 //                                   #define HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1
+//                                   #define HX1838_ONTVANGER_PIN ARDUINO_UNO_SHIELD_PIN_D9
 // ============================================================================
 
 #include <GroeiAcademie.h>
@@ -75,9 +76,9 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: normaal of DEBUG, met HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE 1"));
   GA_SERIAL.println(F("Opstelling: HX1838 op een pin zonder attachInterrupt-ondersteuning"));
-  GA_SERIAL.println(F("1. Configuratietest, geen fysieke fasen: zet HX1838_USE_TINYIRRECEIVER_INSTEAD_OF_IRREMOTE op 1 en kies een HX1838_ONTVANGER_PIN zonder interrupt."));
+  GA_SERIAL.println(F("1. Zet in UserConfig.h HX1838_ONTVANGER_PIN op ARDUINO_UNO_SHIELD_PIN_D9 (geen interrupt op de UNO R4 Minima), sluit OUT aan op D9 en compileer opnieuw."));
   GA_SERIAL.println(F("2. Druk 2: Input wordt aangemaakt."));
-  GA_SERIAL.println(F("Aanname: alleen op boards waar USE_ATTACH_INTERRUPT en NOT_AN_INTERRUPT bestaan (TODO in Input.cpp)."));
+  GA_SERIAL.println(F("3. Zet HX1838_ONTVANGER_PIN daarna terug op ARDUINO_UNO_SHIELD_PIN_D8."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = test uitvoeren."));
 }

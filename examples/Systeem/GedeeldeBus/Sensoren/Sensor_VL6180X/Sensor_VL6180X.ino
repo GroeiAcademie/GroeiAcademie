@@ -131,6 +131,24 @@ void TestMeasurement() {
   bool gelukt = ReadOneMeasurement();
   ToonResultaat(F("LeesHoofdwaarde"), gelukt);
 
+  // Meting in twee stappen: de eerste oproep start alleen, een volgende geeft de afstand.
+  float waarde = NAN;
+  const bool firstCallRead = sensor->LeesHoofdwaarde(waarde);
+  const bool firstCallOK = !firstCallRead && sensor->metingGestart;
+  ToonResultaat(F("Stap 1, meting gestart en nog geen afstand"), firstCallOK);
+
+  // Alleen de meting van stap 1 ophalen. Is die klaar of mislukt, dan staat metingGestart weer op false.
+  bool secondCallOK = false;
+  const unsigned long stepStartMS = millis();
+
+  while (firstCallOK && sensor->metingGestart && millis() - stepStartMS < 1000UL) {
+    secondCallOK = sensor->LeesHoofdwaarde(waarde);
+    yield();
+  }
+
+  ToonResultaat(F("Stap 2, afstand van dezelfde meting ontvangen"), secondCallOK);
+  gelukt = gelukt && firstCallOK && secondCallOK;
+
   ToonResultaat(F("RESULTAAT Meting"), gelukt);
 }
 

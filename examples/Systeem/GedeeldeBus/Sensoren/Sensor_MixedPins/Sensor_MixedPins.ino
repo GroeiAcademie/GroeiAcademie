@@ -2,6 +2,7 @@
 // Sensor Mixed Pins
 // ============================================================================
 // Voorbeeld van een sensor met pinnen op het board en op een Extender: D2 en D3 op het board, P0 en P1 op een PCF8574.
+// Een tweede sensor gebruikt P2 en P3 van dezelfde PCF8574. De twee mogen elkaar niet storen.
 //
 // Aansluiten (PCF8574-module, UNO R4):
 //   VCC          -> 5V,
@@ -10,7 +11,8 @@
 //   SCL          -> SCL,
 //   A0, A1 en A2 -> GND (adres 0x20),
 //   INT          blijft los,
-//   P0           -> P1 (met een draad).
+//   P0           -> P1 (met een draad),
+//   P2           -> P3 (met een draad).
 //
 // Aansluiten (draad op het board, UNO R4):
 //   D2 -> D3.
@@ -55,10 +57,14 @@ struct MixedSensor : Sensor {
     ownerClaim = ownerClaims;   // vanaf hier controleert GedeeldeBus elke pin in zijn eigen gebied
   }
 
-  // Eén pin schrijven, waar die ook zit. index = plaats in exclusief_[].
-  void WriteSensorPin(uint8_t index, uint8_t niveau) {
-    if (ownerClaims[index] != nullptr) ownerClaims[index]->WriteExtenderPin(exclusief_[index], niveau);
-    else digitalWrite(NativeArduinoPinVan(static_cast<HardwareResourcePin>(exclusief_[index])), niveau);
+  // Eén pin schrijven, waar die ook zit. index = plaats in exclusief_[]. false = de Extender nam het niveau niet aan.
+  bool WriteSensorPin(uint8_t index, uint8_t niveau) {
+    if (ownerClaims[index] != nullptr) {
+      return ownerClaims[index]->WriteExtenderPin(exclusief_[index], niveau);
+    }
+
+    digitalWrite(NativeArduinoPinVan(static_cast<HardwareResourcePin>(exclusief_[index])), niveau);
+    return true;
   }
 
   // Eén pin lezen, waar die ook zit.
@@ -80,13 +86,52 @@ struct MixedSensor : Sensor {
     // D2 en EP_P0 als uitgang, D3 en EP_P1 als ingang.
     pinMode(NativeArduinoPinVan(HardwareResourcePin::NP_D2), OUTPUT);
     pinMode(NativeArduinoPinVan(HardwareResourcePin::NP_D3), INPUT);
-    ownerClaims[2]->SetExtenderPinMode(exclusief_[2], OUTPUT);
-    ownerClaims[3]->SetExtenderPinMode(exclusief_[3], INPUT);
-    return true;
+    // Mislukt een pinrichting, dan is de sensor niet ingeplugd: een volgende poging begint opnieuw.
+    ingeplugd = ownerClaims[2]->SetExtenderPinMode(exclusief_[2], OUTPUT) && ownerClaims[3]->SetExtenderPinMode(exclusief_[3], INPUT);
+    return ingeplugd;
   }
 };
 
 MixedSensor mixedSensorPins(&Native, &extenderA);
+
+// Een tweede sensor op dezelfde PCF8574: P2 als uitgang, P3 als ingang.
+struct ExtenderSensor : Sensor {
+  uint8_t exclusief_[2];
+
+  ExtenderSensor(GedeeldeBusNode* parent) : Sensor(parent, { nullptr, 0, exclusief_, 2 }, GedeeldeBusComponent::GC_SENSOR) {
+    exclusief_[0] = static_cast<uint8_t>(ExtenderPCF8574::ExtenderPins::EP_P2);
+    exclusief_[1] = static_cast<uint8_t>(ExtenderPCF8574::ExtenderPins::EP_P3);
+  }
+
+  bool Activeren() override {
+    return parent->SetExtenderPinMode(exclusief_[0], OUTPUT) && parent->SetExtenderPinMode(exclusief_[1], INPUT);
+  }
+};
+
+ExtenderSensor extenderSensorPins(&extenderA);
+
+// Alle uitgangen zetten en alle ingangen nalezen. Elke sensor krijgt een eigen niveau.
+bool TestBothSensors(uint8_t mixedLevel, uint8_t extenderLevel) {
+  const bool mixedWritten = mixedSensorPins.WriteSensorPin(0, mixedLevel) && mixedSensorPins.WriteSensorPin(2, mixedLevel);
+  const bool extenderWritten = extenderA.WriteExtenderPin(extenderSensorPins.exclusief_[0], extenderLevel);
+
+  const uint8_t readD3 = mixedSensorPins.ReadSensorPin(1);
+  const uint8_t readP1 = mixedSensorPins.ReadSensorPin(3);
+  const uint8_t readP3 = extenderA.ReadExtenderPin(extenderSensorPins.exclusief_[1]);
+
+  GA_SERIAL.print(F("Sensor 1 op "));
+  GA_SERIAL.print(mixedLevel);
+  GA_SERIAL.print(F(": D3 = "));
+  GA_SERIAL.print(readD3);
+  GA_SERIAL.print(F("   EP_P1 = "));
+  GA_SERIAL.print(readP1);
+  GA_SERIAL.print(F("   Sensor 2 op "));
+  GA_SERIAL.print(extenderLevel);
+  GA_SERIAL.print(F(": EP_P3 = "));
+  GA_SERIAL.println(readP3);
+
+  return mixedWritten && extenderWritten && readD3 == mixedLevel && readP1 == mixedLevel && readP3 == extenderLevel;
+}
 
 void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
   GA_SERIAL.print(stap);
@@ -107,13 +152,26 @@ void setup() {
   // Eerst de Extender, dan de sensor: de sensor gebruikt pinnen van die Extender.
   ToonResultaat(F("Extender A"), extenderA.aanmelden() && extenderA.controleren() && extenderA.inpluggen() && extenderA.activeren());
   ToonResultaat(F("Sensor Mixed Pins"), mixedSensorPins.aanmelden() && mixedSensorPins.controleren() && mixedSensorPins.inpluggen() && mixedSensorPins.activeren());
+  ToonResultaat(F("Sensor op de Extender"), extenderSensorPins.aanmelden() && extenderSensorPins.controleren() && extenderSensorPins.inpluggen() && extenderSensorPins.activeren());
+
+  if (!mixedSensorPins.actief || !extenderSensorPins.actief) {
+    ToonResultaat(F("RESULTAAT Twee sensoren"), false);
+    return;
+  }
+
+  // Elke combinatie van hoog en laag: alleen zo zie je dat de ene sensor de andere niet stoort.
+  bool gelukt = TestBothSensors(HIGH, LOW);
+  gelukt = TestBothSensors(LOW, HIGH) && gelukt;
+  gelukt = TestBothSensors(HIGH, HIGH) && gelukt;
+  gelukt = TestBothSensors(LOW, LOW) && gelukt;
+  ToonResultaat(F("RESULTAAT Twee sensoren"), gelukt);
 }
 
 void loop() {
   if (!mixedSensorPins.actief) return;
 
-  mixedSensorPins.WriteSensorPin(0, HIGH);   // D2 op het board
-  mixedSensorPins.WriteSensorPin(2, HIGH);   // EP_P0 op de PCF8574
+  const bool highWritten = mixedSensorPins.WriteSensorPin(0, HIGH) &&   // D2 op het board
+                           mixedSensorPins.WriteSensorPin(2, HIGH);     // EP_P0 op de PCF8574
 
   GA_SERIAL.print(F("D3 = "));
   GA_SERIAL.print(mixedSensorPins.ReadSensorPin(1));
@@ -121,7 +179,10 @@ void loop() {
   GA_SERIAL.println(mixedSensorPins.ReadSensorPin(3));
 
   delay(500);
-  mixedSensorPins.WriteSensorPin(0, LOW);
-  mixedSensorPins.WriteSensorPin(2, LOW);
+  const bool lowWritten = mixedSensorPins.WriteSensorPin(0, LOW) && mixedSensorPins.WriteSensorPin(2, LOW);
+
+  if (!highWritten || !lowWritten) {
+    GA_SERIAL.println(F("Schrijven: FOUT"));
+  }
   delay(500);
 }
