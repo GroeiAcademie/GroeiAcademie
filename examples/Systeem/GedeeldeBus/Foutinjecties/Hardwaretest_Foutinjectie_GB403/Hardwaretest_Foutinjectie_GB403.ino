@@ -93,10 +93,10 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG, GEDEELDE_BUS_FOUTINJECTIE 1"));
   GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, los te koppelen via een schakelaar of jumper in VCC"));
-  GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen."));
-  GA_SERIAL.println(F("2. FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken, druk dan 3 en sluit hem meteen weer aan. De sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
-  GA_SERIAL.println(F("3. Bij het begin van fase 2 zet de sketch de testingang ACTIVEREN aan; bij fase 3 weer uit."));
-  GA_SERIAL.println(F("4. FASE 3: Laat de PCF8574 aangesloten; de testingang gaat uit. Druk dan 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen. Druk 2."));
+  GA_SERIAL.println(F("FASE 2 STORING: Koppel VCC van de PCF8574 los. Druk 3. Wacht op CRITICAL: GB400 en sluit VCC dan weer aan. De testingang laat elke herstelpoging mislukken: wacht op FATAL: GB403 (samen maximaal 30 s)."));
+  GA_SERIAL.println(F("Bij het begin van fase 2 zet de sketch de testingang ACTIVEREN aan; bij fase 3 weer uit."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Pas na FATAL: GB403, met de PCF8574 aangesloten. Druk 4: de testingang gaat uit en de sketch wacht tot het component weer werkt (maximaal 30 s)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -148,7 +148,7 @@ void Referentie() {
     return;
   }
   GA_SERIAL.println(F("Referentie OK: 10 toegangen zonder fout."));
-  GA_SERIAL.println(F("FASE 2: Laat de PCF8574 aangesloten: de testingang laat elke herstelpoging mislukken terwijl de chip antwoordt. Koppel hem kort los om de eerste fout uit te lokken, druk dan 3 en sluit hem meteen weer aan."));
+  GA_SERIAL.println(F("FASE 2 STORING: Koppel VCC van de PCF8574 los. Druk 3. Wacht op CRITICAL: GB400 en sluit VCC dan weer aan. De testingang laat elke herstelpoging mislukken: wacht op FATAL: GB403 (samen maximaal 30 s)."));
   fase = 1;
 }
 
@@ -176,7 +176,7 @@ void VolgFase() {
     if (extender->toestandTijdensRuntime.oorzaakHerstelGemeld) {
       GA_SERIAL.println(F("Storing vastgesteld door de FrameWork."));
       MeldHandmatig(VERWACHTE_CODE);
-      GA_SERIAL.println(F("FASE 3: Laat de PCF8574 aangesloten; de testingang gaat uit. Druk dan 4."));
+      GA_SERIAL.println(F("FASE 3 HERSTEL: Pas na FATAL: GB403, met de PCF8574 aangesloten. Druk 4: de testingang gaat uit en de sketch wacht tot het component weer werkt (maximaal 30 s)."));
       fase = 3;
     } else if (millis() - faseStart > MAXIMALE_WACHTTIJD_FASE_MS) {
       MeldNietAangetoond(F("geen storing vastgesteld binnen 30 s."));

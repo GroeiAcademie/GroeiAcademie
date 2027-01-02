@@ -36,6 +36,12 @@ void ShowHelp() {
 void TestEEPROM() {
   const uint8_t geschrevenWaarde = 123;
 
+  // Eerst een andere waarde, zodat de 123 van een vorige test niet als bewijs telt.
+  const uint8_t otherValue = 45;
+  Data->WriteNativeEEPROM(0, otherValue);
+  const bool otherValueOK = Data->ReadNativeEEPROM(0) == otherValue;
+  ToonResultaat(F("Eerst 45 schrijven en lezen"), otherValueOK);
+
   Data->WriteNativeEEPROM(0, geschrevenWaarde);
   const uint8_t readNative = Data->ReadNativeEEPROM(0);   // gelezen waarde uit de native EEPROM
 
@@ -43,7 +49,7 @@ void TestEEPROM() {
   GA_SERIAL.println(geschrevenWaarde);
   GA_SERIAL.print(F("EEPROM NATIVE gelezen: "));
   GA_SERIAL.println(readNative);
-  GA_SERIAL.println(readNative == geschrevenWaarde ? F("RESULTAAT EEPROM NATIVE: OK") : F("RESULTAAT EEPROM NATIVE: FOUT"));
+  GA_SERIAL.println(otherValueOK && readNative == geschrevenWaarde ? F("RESULTAAT EEPROM NATIVE: OK") : F("RESULTAAT EEPROM NATIVE: FOUT"));
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.

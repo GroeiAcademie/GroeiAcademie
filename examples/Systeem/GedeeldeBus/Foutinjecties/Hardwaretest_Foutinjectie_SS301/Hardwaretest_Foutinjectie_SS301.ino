@@ -59,9 +59,6 @@ void setup() {
   Screen = GedeeldeBusNewComponent<struct Screen>();
   if (Screen == nullptr) return;
   delay(5000);   // de melding van het FrameWork op het LCD laten staan voor Input het LCD gebruikt
-  Screen->Character.display.clear();                                                          // tijdelijke testregel
-  Screen->Character.display.print(Screen->Serial.actief ? F("SERIAL AAN") : F("SERIAL UIT"));  // tijdelijke testregel
-  delay(5000);                                                                                // tijdelijke testregel
   Input = GedeeldeBusNewComponent<struct Input>(INPUT_TYPE_HX1838);
 }
 

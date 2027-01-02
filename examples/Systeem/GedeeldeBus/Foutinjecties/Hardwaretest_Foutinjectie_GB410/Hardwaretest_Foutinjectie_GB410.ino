@@ -100,10 +100,10 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Build: DEBUG uit."));
 #endif
   GA_SERIAL.println(F("Verwachte build: normaal of DEBUG"));
-  GA_SERIAL.println(F("Opstelling: FsrRfp op een ADS1115, los te koppelen via een schakelaar of jumper in VCC"));
-  GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen."));
-  GA_SERIAL.println(F("2. FASE 2: Koppel de ADS1115 los. Druk dan 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
-  GA_SERIAL.println(F("3. FASE 3: Sluit binnen de seconde de ADS1115 weer aan; en bij herstel meldt de FrameWork GB410. Druk dan 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
+  GA_SERIAL.println(F("Opstelling: FsrRfp op een ADS1115, los te koppelen via een schakelaar of jumper in VDD"));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen. Druk 2."));
+  GA_SERIAL.println(F("FASE 2 STORING: Koppel VDD van de ADS1115 los. Druk 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Sluit VDD van de ADS1115 binnen 1 seconde na \"Storing vastgesteld\" weer aan. Wacht op GB410 en druk dan pas 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -156,7 +156,7 @@ void Referentie() {
     return;
   }
   GA_SERIAL.println(F("Referentie OK: 10 toegangen zonder fout."));
-  GA_SERIAL.println(F("FASE 2: Koppel de ADS1115 los. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2 STORING: Koppel VDD van de ADS1115 los. Druk 3; de sketch wacht tot de FrameWork de storing vaststelt (maximaal 30 s)."));
   fase = 1;
 }
 
@@ -180,7 +180,7 @@ void VolgFase() {
   if (fase == 2) {
     if (sensorFsrRfpSet1->toestandTijdensRuntime.huidigFoutniveau != 0) {
       GA_SERIAL.println(F("Storing vastgesteld door de FrameWork (voorwaarde voor het herstel)."));
-      GA_SERIAL.println(F("FASE 3: Sluit binnen de seconde de ADS1115 weer aan; en bij herstel meldt de FrameWork GB410. Druk dan 4."));
+      GA_SERIAL.println(F("FASE 3 HERSTEL: Sluit VDD van de ADS1115 binnen 1 seconde na \"Storing vastgesteld\" weer aan. Wacht op GB410 en druk dan pas 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
       fase = 3;
     } else if (millis() - faseStart > MAXIMALE_WACHTTIJD_FASE_MS) {
       MeldNietAangetoond(F("geen storing vastgesteld binnen 30 s."));

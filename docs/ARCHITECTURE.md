@@ -529,6 +529,7 @@ GroeiAcademie/
 │   │   │       ├── Sturing_Relais_Native_HardwareTest/
 │   │   │       ├── Sturing_Relais_PCF8574_HardwareTest/
 │   │   │       ├── Sturing_Relais_PCF8575_HardwareTest/
+│   │   │       ├── Sturing_Relais_SC16IS752I2C_HardwareTest/
 │   │   │       ├── Sturing_SG90/
 │   │   │       ├── Sturing_SG90_HardwareTest/
 │   │   │       ├── Sturing_ULN2003/

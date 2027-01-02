@@ -96,9 +96,9 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: DEBUG"));
   GA_SERIAL.println(F("Opstelling: een PCF8574 op TEST_ADRES_PCF8574, met A0 om te zetten van GND naar 5V"));
-  GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Zet A0 van de PCF8574 van GND naar 5V. Druk dan 3."));
-  GA_SERIAL.println(F("3. FASE 3: Zet A0 van de PCF8574 terug op GND. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: de juiste opstelling. Druk 2."));
+  GA_SERIAL.println(F("FASE 2 STORING: Zet A0 van de PCF8574 van GND naar 5V. Druk 3."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Zet A0 van de PCF8574 terug op GND. Druk 4."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -131,7 +131,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Zet A0 van de PCF8574 van GND naar 5V. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2 STORING: Zet A0 van de PCF8574 van GND naar 5V. Druk 3."));
   fase = 1;
 }
 
@@ -145,7 +145,7 @@ void Storing() {
     MeldHandmatig(VERWACHTE_CODE);
   }
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Zet A0 van de PCF8574 terug op GND. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Zet A0 van de PCF8574 terug op GND. Druk 4."));
   fase = 2;
 }
 

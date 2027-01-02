@@ -89,9 +89,9 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: normaal of DEBUG"));
   GA_SERIAL.println(F("Opstelling: de PCF8574 van het keypad op I2C_ADDRESS_PCF8574, los te koppelen via een schakelaar of jumper in VCC"));
-  GA_SERIAL.println(F("1. FASE 1: Druk 2, en druk binnen 10 s een toets op het keypad."));
-  GA_SERIAL.println(F("2. FASE 2: Trek de hele PCF8574 van het keypad los (VCC, GND, SDA en SCL) en druk daarna 3; laat hem los tot \"FASE 3: ...\" verschijnt."));
-  GA_SERIAL.println(F("3. FASE 3: Sluit de hele PCF8574 weer aan, druk 4, en druk binnen 10 s een toets op het keypad."));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: Druk 2, en druk binnen 10 s een toets op het keypad."));
+  GA_SERIAL.println(F("FASE 2 STORING: Trek de hele PCF8574 van het keypad los (VCC, GND, SDA en SCL) en druk daarna 3; laat hem los tot \"FASE 3 HERSTEL\" verschijnt."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Sluit de hele PCF8574 weer aan, druk 4, en druk binnen 10 s een toets op het keypad."));
   GA_SERIAL.println(F("Ook CRITICAL: IN301 verschijnt (activeren mislukt)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
@@ -135,7 +135,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Trek de hele PCF8574 van het keypad los (VCC, GND, SDA en SCL) en druk daarna 3; laat hem los tot \"FASE 3: ...\" verschijnt."));
+  GA_SERIAL.println(F("FASE 2 STORING: Trek de hele PCF8574 van het keypad los (VCC, GND, SDA en SCL) en druk daarna 3; laat hem los tot \"FASE 3 HERSTEL\" verschijnt."));
   fase = 1;
 }
 
@@ -149,7 +149,7 @@ void Storing() {
     MeldHandmatig(VERWACHTE_CODE);
   }
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Sluit de hele PCF8574 weer aan, druk 4, en druk binnen 10 s een toets op het keypad."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Sluit de hele PCF8574 weer aan, druk 4, en druk binnen 10 s een toets op het keypad."));
   fase = 2;
 }
 

@@ -73,6 +73,8 @@ ExtenderSC16IS752I2C extender(&Native, GedeeldeBusComponent::UART_SC16IS752, Har
 #endif
 
 bool wasActive = true;   // vorige toestand van extender.actief; alleen bij een wissel komt er een regel
+bool recoveryTestActive = false;      // keuze 6 loopt
+uint16_t divisorBeforeRecovery = 0;   // baudrate-deler van channel A voor de storing
 
 void ToonResultaat(const __FlashStringHelper* stap, bool gelukt) {
   GA_SERIAL.print(stap);
@@ -143,6 +145,43 @@ void TestPins() {
 #else
   GA_SERIAL.println(F("Pinnen: niet ingesteld, zet GEDEELDE_BUS_MIXED_PINS op 1 in src/Configuratie/UserConfig.h"));
 #endif
+}
+
+// Leest de baudrate-deler van channel A uit de chip: LCR bit 7 opent DLL en DLH.
+uint16_t ReadDivisor() {
+  const uint8_t lineControl = extender.channelA.readRegister(0, SC16IS7XX_REG_LCR);
+  extender.channelA.writeRegister(0, SC16IS7XX_REG_LCR, lineControl | 0x80);
+  const uint8_t low = extender.channelA.readRegister(0, SC16IS7XX_REG_DLL);
+  const uint8_t high = extender.channelA.readRegister(0, SC16IS7XX_REG_DLH);
+  extender.channelA.writeRegister(0, SC16IS7XX_REG_LCR, lineControl);
+  return (static_cast<uint16_t>(high) << 8) | low;
+}
+
+// Keuze 6: start van de hersteltest.
+void TestRecovery() {
+  if (!extender.actief) {
+    GA_SERIAL.println(F("Herstel testen: de SC16IS752 is niet actief."));
+    return;
+  }
+
+  divisorBeforeRecovery = ReadDivisor();
+  recoveryTestActive = true;
+  GA_SERIAL.print(F("Baudrate-deler voor de storing: "));
+  GA_SERIAL.println(divisorBeforeRecovery);
+  GA_SERIAL.println(F("Maak alle 5V-draden van de module los: VCC, A0/CS, A1/SI en I2C/SPI."));
+}
+
+// Na het herstel: eerst de deler zoals de chip hem nu heeft, dan opnieuw 9600 zetten zoals een sensor dat doet.
+void ShowRecovery() {
+  recoveryTestActive = false;
+  GA_SERIAL.print(F("Baudrate-deler net na het herstel: "));
+  GA_SERIAL.println(ReadDivisor());
+  const bool started = extender.StartExtenderUART(0, 9600);
+  ToonResultaat(F("StartExtenderUART(0, 9600)"), started);
+  const uint16_t divisorAfterStart = ReadDivisor();
+  GA_SERIAL.print(F("Baudrate-deler na StartExtenderUART: "));
+  GA_SERIAL.println(divisorAfterStart);
+  ToonResultaat(F("RESULTAAT herstel baudrate"), started && divisorAfterStart == divisorBeforeRecovery);
 }
 
 // Keuze 5: UART. TXA is via de diode van de DS18B20 met RXA verbonden, TXB met een draad met RXB.
@@ -310,7 +349,7 @@ void loop() {
       case '3': TestOneWire(); break;
       case '4': TestPins(); break;
       case '5': TestUART(); break;
-      case '6': GA_SERIAL.println(F("Herstel testen: Verbreek de SDA aansluiting.")); break;
+      case '6': TestRecovery(); break;
       case '7': TestAfmelden(); break;
       default: break;
     }
@@ -321,11 +360,13 @@ void loop() {
 
   if (extender.actief != wasActive) {
     wasActive = extender.actief;
-    GA_SERIAL.println(wasActive ? F("HERSTEL BEVESTIGD.") : F("SC16IS752 uitgeschakeld. Verbind de SDA aansluiting."));
+    GA_SERIAL.println(wasActive ? F("HERSTEL BEVESTIGD.") : F("SC16IS752 uitgeschakeld. Sluit alle 5V-draden van de module weer aan."));
+    if (wasActive && recoveryTestActive) ShowRecovery();
   }
 
   if (extender.ComponentBeschikbaarTijdensRuntime()) {
-    const bool gelukt = extender.StartExtenderUART(0, 9600);
+    // Tijdens de hersteltest de baudrate niet zelf opnieuw zetten: alleen nagaan of de chip antwoordt.
+    const bool gelukt = recoveryTestActive ? extender.channelA.ping() : extender.StartExtenderUART(0, 9600);
     extender.ResultaatComponentToegangTijdensRuntimeVerwerken(gelukt);
     delay(1000);
   }

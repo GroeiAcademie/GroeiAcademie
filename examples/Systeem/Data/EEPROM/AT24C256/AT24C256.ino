@@ -51,6 +51,11 @@ void TestEEPROM() {
   const bool available = Data->EEPROMviaI2C[0]->ComponentBeschikbaarTijdensRuntime();
   ToonResultaat(F("ComponentBeschikbaarTijdensRuntime"), available);
 
+  // Eerst een andere waarde, zodat de 123 van een vorige test niet als bewijs telt.
+  const uint8_t otherValue = 45;
+  const bool otherValueOK = Data->EEPROMviaI2C[0]->writeByte(0, otherValue) == 0 && Data->EEPROMviaI2C[0]->readByte(0) == otherValue;
+  ToonResultaat(F("Eerst 45 schrijven en lezen"), otherValueOK);
+
   const int schrijfStatus = Data->EEPROMviaI2C[0]->writeByte(0, geschrevenWaarde);
 
   if (schrijfStatus != 0) {
@@ -67,7 +72,7 @@ void TestEEPROM() {
   GA_SERIAL.println(gelezenWaarde);
   const bool accessSucceeded = Data->EEPROMviaI2C[0]->ResultaatComponentToegangTijdensRuntimeVerwerken(gelezenWaarde == geschrevenWaarde);
   ToonResultaat(F("ResultaatComponentToegangTijdensRuntimeVerwerken"), accessSucceeded);
-  GA_SERIAL.println(available && accessSucceeded && gelezenWaarde == geschrevenWaarde ? F("RESULTAAT EEPROM I2C: OK") : F("RESULTAAT EEPROM I2C: FOUT"));
+  GA_SERIAL.println(available && otherValueOK && accessSucceeded && gelezenWaarde == geschrevenWaarde ? F("RESULTAAT EEPROM I2C: OK") : F("RESULTAAT EEPROM I2C: FOUT"));
 }
 
 // Keuze 2: Diagnose() van het component oproepen. Die functie bestaat alleen met DEBUG.

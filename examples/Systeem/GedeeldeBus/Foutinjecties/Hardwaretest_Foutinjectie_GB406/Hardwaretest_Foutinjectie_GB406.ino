@@ -93,7 +93,7 @@ void ToonUitleg() {
   GA_SERIAL.println(F("Opstelling: een MCP23017 op TEST_ADRES_MCP23017, en een PCF8574 met hetzelfde adres om te wisselen"));
   GA_SERIAL.println(F("FASE 1 REFERENTIE: het component start en wordt 10 keer gelezen. Druk 2."));
   GA_SERIAL.println(F("FASE 2 STORING: Druk 3 en haal daarna de MCP23017 weg. Wacht tot de sketch om de PCF8574 vraagt, plaats de PCF8574 met hetzelfde adres en druk opnieuw 3 (maximaal 30 s per stap)."));
-  GA_SERIAL.println(F("FASE 3 HERSTEL: Plaats de MCP23017 terug. Druk dan 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Plaats de MCP23017 terug. Druk 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
 }
@@ -150,7 +150,7 @@ void Referentie() {
     return;
   }
   GA_SERIAL.println(F("Referentie OK: 10 toegangen zonder fout."));
-  GA_SERIAL.println(F("FASE 2: Druk 3 met de MCP23017 nog aangesloten, en haal hem daarna weg."));
+  GA_SERIAL.println(F("FASE 2 STORING: Druk 3 en haal daarna de MCP23017 weg. Wacht tot de sketch om de PCF8574 vraagt, plaats de PCF8574 met hetzelfde adres en druk opnieuw 3 (maximaal 30 s per stap)."));
   fase = 1;
 }
 
@@ -194,7 +194,7 @@ void VolgFase() {
     if (extender->toestandTijdensRuntime.oorzaakHerstelGemeld) {
       GA_SERIAL.println(F("Storing vastgesteld door de FrameWork."));
       MeldHandmatig(VERWACHTE_CODE);
-      GA_SERIAL.println(F("FASE 3: Plaats de MCP23017 terug. Druk dan 4."));
+      GA_SERIAL.println(F("FASE 3 HERSTEL: Plaats de MCP23017 terug. Druk 4; de sketch wacht tot het component weer werkt (maximaal 30 s)."));
       fase = 3;
     } else if (millis() - faseStart > MAXIMALE_WACHTTIJD_FASE_MS) {
       MeldNietAangetoond(F("geen storing vastgesteld binnen 30 s."));

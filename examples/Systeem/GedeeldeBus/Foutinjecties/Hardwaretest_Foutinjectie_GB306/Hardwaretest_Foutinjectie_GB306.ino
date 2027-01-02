@@ -126,7 +126,7 @@ void Referentie() {
   }
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Vervang de MCP23017 door de PCF8574 met hetzelfde adres. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2 STORING: Vervang de MCP23017 door de PCF8574 met hetzelfde adres. Druk 3."));
   fase = 1;
 }
 
@@ -140,7 +140,7 @@ void Storing() {
     MeldHandmatig(VERWACHTE_CODE);
   }
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Plaats de MCP23017 terug. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Plaats de MCP23017 terug. Druk 4."));
   fase = 2;
 }
 

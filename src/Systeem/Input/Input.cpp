@@ -1151,7 +1151,7 @@ bool Input::inpluggen() {
     }
 #endif
     // TODO: Alex - IN303 op de 11 boards testen waar TinyIRReceiver gebruikt wordt.
-    if (gedeeldeBusInputHX1838 != nullptr && !initPCIInterruptForTinyReceiver()) {
+    if (gedeeldeBusInputHX1838 != nullptr && !initPCIInterruptForTinyIRReceiver()) {
       if (Screen != nullptr) Screen->Print(_CRITICAL_IN303, "", 2000);
       gedeeldeBusInputHX1838->afmelden();
       gedeeldeBusInputHX1838 = nullptr;

@@ -83,9 +83,9 @@ void ToonUitleg() {
 #endif
   GA_SERIAL.println(F("Verwachte build: normaal of DEBUG"));
   GA_SERIAL.println(F("Opstelling: de HX1838 aangesloten; een draad om D8 met GND te verbinden"));
-  GA_SERIAL.println(F("1. Druk 2: FASE 1 REFERENTIE in de juiste opstelling."));
-  GA_SERIAL.println(F("2. FASE 2: Trek OUT uit D8. Verbind D8 met GND. Druk dan 3."));
-  GA_SERIAL.println(F("3. FASE 3: Haal de draad tussen D8 en GND weg. Steek OUT terug in D8. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 1 REFERENTIE: de juiste opstelling. Druk 2."));
+  GA_SERIAL.println(F("FASE 2 STORING: Trek OUT uit D8. Verbind D8 met GND. Druk 3."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Haal de draad tussen D8 en GND weg. Steek OUT terug in D8. Druk 4."));
   GA_SERIAL.println(F("OPEN: de LOW-controle (twee metingen, 5 ms ertussen) moet nog op de 11 boards gevalideerd worden (TODO in Input.cpp)."));
   GA_SERIAL.print(F("Verwacht: ")); GA_SERIAL.println(VERWACHTE_CODE);
   GA_SERIAL.println(F("Toets 1 = uitleg, Toets 2 = fase 1 referentie, Toets 3 = fase 2 storing, Toets 4 = fase 3 herstel."));
@@ -135,7 +135,7 @@ void Referentie() {
 
   GA_SERIAL.println(F("Referentie OK."));
   Verwijder();
-  GA_SERIAL.println(F("FASE 2: Trek OUT uit D8. Verbind D8 met GND. Druk dan 3."));
+  GA_SERIAL.println(F("FASE 2 STORING: Trek OUT uit D8. Verbind D8 met GND. Druk 3."));
   fase = 1;
 }
 
@@ -151,7 +151,7 @@ void Storing() {
   }
 
   Verwijder();
-  GA_SERIAL.println(F("FASE 3: Haal de draad tussen D8 en GND weg. Steek OUT terug in D8. Druk dan 4."));
+  GA_SERIAL.println(F("FASE 3 HERSTEL: Haal de draad tussen D8 en GND weg. Steek OUT terug in D8. Druk 4."));
   fase = 2;
 }
 

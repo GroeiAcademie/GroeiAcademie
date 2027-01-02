@@ -78,6 +78,7 @@ Relais sturing(&extender,0,LOW);
 - `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais_PCF8575_HardwareTest/Sturing_Relais_PCF8575_HardwareTest.ino`
 - `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais_MCP23017_HardwareTest/Sturing_Relais_MCP23017_HardwareTest.ino`
 - `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais_MCP23S17_HardwareTest/Sturing_Relais_MCP23S17_HardwareTest.ino`
+- `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais_SC16IS752I2C_HardwareTest/Sturing_Relais_SC16IS752I2C_HardwareTest.ino`
 - `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais/Sturing_Relais.ino`
 
 
@@ -231,6 +232,21 @@ Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 **Uitvoering:** gebruik de in de sketch beschreven START-/STOP-/Serial-commando's.
 Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
 
+#### `Sturing_Relais_SC16IS752I2C_HardwareTest.ino`
+
+**Exact pad:** `examples/Systeem/GedeeldeBus/Sturingen/Sturing_Relais_SC16IS752I2C_HardwareTest/Sturing_Relais_SC16IS752I2C_HardwareTest.ino`.
+
+- Gebruik een relaismodule die schakelt bij HIGH, met geschikte stuurspanning en voeding.
+- WCMCU-752-module GP0 -> relais IN, GP1 -> NO en via een weerstand van 10 kOhm naar 5V; COM -> GND. De SC16IS752 heeft geen eigen pull-up.
+- Alleen een SPANNINGSVRIJ laagspanningscontact testen. Geen netspanning op een Arduino- of Extender-meetpin aansluiten.
+- Na START: 1 + Enter = relais AAN; 0 + Enter = UIT; STOP schakelt UIT.
+- Verwacht een relaisklik EN overgang van het terugmeldsignaal (NO open/gesloten).
+- Actieve configuratie: src/Configuratie/Sturingen/ConfigRelais.h, STURING_RELAIS_AANTAL >= 1.
+- I2C-extender: ConfigSC16IS752I2C.h (EXTENDER_SC16IS752_I2C_AANTAL = 1, I2C_ADDRESS_EXTENDER_SC16IS752_I2C_1 = 0x48).
+
+**Uitvoering:** gebruik de in de sketch beschreven START-/STOP-/Serial-commando's.
+Beoordeel het werkelijk aangesloten apparaat, niet uitsluitend `RESULTAAT: OK`.
+
 ### ISD1820 via de bestaande Relais-klasse
 
 Er is geen afzonderlijke `ISD1820.md`; daarom worden de twee reeds bestaande
@@ -285,7 +301,7 @@ Bij de Extender-route retourneren `WriteExtenderPin()` en `SetExtenderPinMode()`
 
 ## Hardwaretestbediening
 
-De vijf `Sturing_Relais_*_HardwareTest.ino`-voorbeelden gebruiken dezelfde bediening.
+De zes `Sturing_Relais_*_HardwareTest.ino`-voorbeelden gebruiken dezelfde bediening.
 
 - `START` + Enter bevestigt dat voeding en bedrading gecontroleerd zijn.
 - `1` + Enter: relais AAN, NO-contact hoort te sluiten.
@@ -296,8 +312,8 @@ De vijf `Sturing_Relais_*_HardwareTest.ino`-voorbeelden gebruiken dezelfde bedie
   fysieke contactwerking.
 - Terugmelding: NO naar Native D2, COM naar GND. Alleen spanningsvrije
   testcontacten; geen externe spanning op D2.
-- Het enige verschil tussen de vijf tests is de relaisaansturing: Native D6,
-  PCF8574 P0, PCF8575 P0, MCP23017 GPA0 of MCP23S17 GPA0.
+- Het enige verschil tussen de zes tests is de relaisaansturing: Native D6,
+  PCF8574 P0, PCF8575 P0, MCP23017 GPA0, MCP23S17 GPA0 of SC16IS752 GP0.
 
 ### Contactterugmelding en herstel
 

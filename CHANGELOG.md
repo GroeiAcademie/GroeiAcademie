@@ -1,273 +1,212 @@
 # Changelog
 
-## 2.0.0-beta.2 (2027-01-01)
-
-### Data: BLUETOOTH en RADIO
-
-- Nieuw medium BLUETOOTH voor de HC-05: `DATA_TYPE_BLUETOOTH_UART`, met hetzelfde GB-record van 15 bytes als RADIO. Het gebruikt dezelfde UART-pinnen als een sensor op die poort: niet samen gebruiken.
-- NRF24L01 heet als medium nu RADIO. Pas je eigen `UserConfig.h` aan:
-  - `DATA_TYPE_NRF24L01_SPI` wordt `DATA_TYPE_RADIO_SPI`
-  - `DATA_LAYER_NRF24L01_SPI_...` wordt `DATA_LAYER_RADIO_SPI_...`
-- In de code: `DataNRF24L01viaSPI` wordt `DataRADIOviaSPI`, `NRF24L01viaSPI` wordt `RADIOviaSPI`, `DATA_NRF24L01` wordt `DATA_RADIO`, `NRF24L01.h/.cpp` wordt `RADIO.h/.cpp`.
-- De waarden van `DATA_TYPE_...` en de componentcodes van Data zijn gewijzigd: `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). Gebruik de namen, geen vaste getallen.
-
-### Opgelost in de library
-
-- `DATA_LAYER_CONFIG`: meerdere datatypes met `|` werken nu ook zonder haakjes.
-- SC16IS752 (I2C en SPI): `StartExtenderUART()` zet nu ook FIFO en 8 databits, geen pariteit, 1 stopbit.
-
-### Voorbeelden van Data: een map per medium en chip
-
-- `EEPROM.ino` wordt `EEPROM/AT24C256/AT24C256.ino`. De native EEPROM heeft een eigen sketch: `EEPROM/NATIVE/NATIVE.ino`.
-- `FLASH.ino` wordt `FLASH/W25QXX/W25QXX.ino`, `FLASH_StartStopRead.ino` wordt `FLASH/W25QXX_StartStopRead/W25QXX_StartStopRead.ino`.
-- `FRAM.ino` wordt `FRAM/MB85RC256V/MB85RC256V.ino`.
-- `HC05.ino` staat in `BLUETOOTH/HC05/`, `NRF24L01.ino` in `RADIO/NRF24L01/`. Beide verzenden en ontvangen. `NRF24L01_Ontvanger.ino` vervalt.
-- `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont OK of FOUT.
-
-### Voorbeelden van Sensoren, Extenders en Data
-
-- 238 sketches uitgebreid met de volledige cyclus: aanmelden, meten, afmelden en de functies die nog ontbraken, via een menu in de Serial Monitor.
-- 205 sensorsketches: keuze 3 = `Meting (10 seconden)`, 4 = `FLASH`, 5 = `Geheugen`. Keuze G roept `Diagnose()` op, daarvoor moet `DEBUG` aan staan.
-- 93 sensorsketches lezen FLASH en microSD ook terug per type (int, float, uint32_t), en tonen `NIET GETEST` als een waarde niet gemeten werd.
-- Sensorsketches weigeren `DATA_LAYER_CONFIG` niet meer als die niet op `DATA_TYPE_NONE` staat.
-- 11 sketches met FsrRfp vermelden welke grootte van QueueOrStack nodig is.
-- De 16 sketches `Extender_<naam>.ino` testen elk kanaal, elke pin en elke PWM-uitgang.
-- Nieuw getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()` en het kommagetal van de MCU6701 uit FLASH en microSD.
-- Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven vrij.
-- `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook na een fout.
-- `Extender_SC16IS752_I2C.ino`: nieuwe keuze 6 = `Herstel testen`, afmelden is nu keuze 7.
-- `Extender_SC16IS752_I2C.ino` en `Extender_SC16IS752_SPI.ino`: de UART-test werkt met een DS18B20 op kanaal A en TXB met RXB verbonden op kanaal B.
-- De L293D-hardwaretesten met PCF8574 melden nu ook een fout wanneer `StopMotor()` mislukt.
-- Foutinjecties GB302, GB305 en IN302: de opdrachten op het scherm zijn verbeterd.
-
-### Uitleg bovenaan elke sketch
-
-- Elke sketch vermeldt wat ze test, de aansluitingen pin per pin en alle nodige instellingen, met het bestand waarin die staan.
-- INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
-- `Test_EEPROM.ino`: het adres van de eerste module is verbeterd naar 0x51.
-
-### Testen
-
-- Testregister: `NATIVE.ino` toegevoegd. Aansluitingen, configuratie en bediening staan alleen nog in de sketch.
-- `TestLibraryGenereerTESTRESULTATEN.cmd`: toont altijd het resultaat en welke testen opnieuw moeten.
-- Automatische testen geslaagd: 3373 BASIC en EXTENDED, 898 EXPERIMENTAL, 293 Ongeldig, 0 fouten.
-
-## 2026-11-09: Sturingen × Extenders, herstel en testregister
-
-- A4988 Native `StopSturing()`: geen onjuiste GPIO-13-grens; `NONE`/dubbele pinnen blijven afgeschermd.
-- L293D/L298N Native tweepins PWM: op ESP32 terug naar GPIO-uitgangen vóór digitale richtingswissel en STOP.
-- Vier PWM-via-IN-testmappen en `.ino`-bestanden hernoemd naar `Native_PWM_IN`/`PWM_IN`; CMD-testregister en Sturing-documentatie volgen de nieuwe namen.
-- Geen fysieke hardwarevalidatie of Arduino-CLI-compilatie uitgevoerd.
-
-- Aanvulling: L293D/L298N ondersteunen ook modules met uitsluitend IN1/IN2: PWM op twee Native- of PCA9685-kanalen, of volledige digitale aansturing via Native/PCF8574/PCF8575/MCP23017/MCP23S17. Afzonderlijke EN- en MIXED-varianten zijn behouden. De drie oude hardwaretestmappen zijn hernoemd; de lifecycle-sketches van L293D/L298N gebruiken nu PCF8574 en de nieuwe digitale en PWM-via-IN-tests zijn in de CMD-testlijst opgenomen.
-
-- L298N controleert nu vóór de activatie of de parent bestaat en actief is; L293D/L298N roepen bij een mislukte PCA9685-schrijfactie ook in het bestaande driekanalenpad `StopSturing()` aan.
-- Eerder uitgewerkte aansluitingen behouden: A4988 via Native en vier GPIO-Extenders met optionele `enablePin`; L293D/L298N Native, PCA9685 en gemengde GPIO/PCA9685; MAX7219 Native, volledige GPIO-bitbanging en de ondersteunde gemengde SPI/CS-varianten; ULN2003 Native en vier GPIO-Extenders.
-- A4988 heeft de optionele `enablePin` en een aangepaste stopafhandeling; MAX7219 heeft een controle op de Native-parent in het hardware-SPI-pad. De bestaande namen, inclusief de goedgekeurde `extenderPWM_`, blijven behouden.
-- Vergeleken met de oorspronkelijke Sturingen-testbasis zijn er 32 extra testsketches en zijn drie bestaande hardwaretests hernoemd. Alle 62 Sturing-sketches staan in `extras/TestLibrarySturingen-v2.0.0.cmd`. De vijf Sturing-documenten en de relevante architectuur-, GedeeldeBus- en configuratiedocumenten zijn bijgewerkt. Arduino-CLI- en fysieke hardwarevalidatie staan nog open.
-
-## 2026-10-31: microSD-uitlijning
-
-- `SENSOR.DAT` wordt geopend met `O_APPEND` in plaats van `O_AT_END` (in `RecordingStart()` en bij het heropenen in `StreamingWrite()`). Na een mislukte `write()` blijven de volgende records uitgelijnd; een half record wordt geen deel van het bestand. Geen bescherming tegen een defecte sector; foutmelding van `write()` en `sync()` blijft open (V109).
-- Testregister: handmatige test "microSD schrijffout en uitlijning".
-
-## 2026-10-31: DS3231-afwerking
-
-- DS3231: de bestandsdatum controleert na het lezen of de chip nog antwoordt (zoals `LeesDatumTijd()`); zo niet, dan blijft de standaarddatum van SdFat staan. `ZetDatumTijd()` controleert eerst de beschikbaarheid tijdens het draaien (geen `adjust()` als de DS3231 niet beschikbaar is) en meldt het resultaat van de adrescontrole aan de foutafhandeling van GedeeldeBus, zoals `LeesDatumTijd()`.
-- Testregister: de vaste starttekst van de teller vermeldt 266 testen (de teller wordt bij het openen nog altijd opnieuw berekend).
-
-## 2026-10-31: correcties en testen
-
-- **Componentcodes alfabetisch binnen hun groep (nieuwe nummers):** Huidtemperatuur en omgevingsmetingen: `AHT10` 0xC8, `DHT11` 0xCA, `DHT22` 0xCB, `DS18B20` 0xCC, `LM35DZ` 0xCD, `LM75A` 0xCE, `MF52A` 0xCF, `MF52D` 0xD0. Tijd: `DS3231` 0xD8. Ademgeluid en stem: `INMP441` 0x98, `MAX4466` 0x99, `MAX9814` 0x9A, `MS3625` 0x9B. Aanraking, druk en kracht: `PIEZO` 0x83. De code werkt met de namen; het nummer staat in nieuwe records van `SENSOR.DAT`/FLASH en in debugmeldingen. De docs per sensor zijn aangepast.
-- DS3231: na `now()` en `adjust()` wordt gecontroleerd of de chip nog antwoordt (patroon van de MPU6500); alleen dat gaat naar de foutafhandeling van GedeeldeBus. Batterijverlies of een ongeldige tijd geeft `false` in `LeesDatumTijd()` zonder busfout. `ZetDatumTijd()` geeft het resultaat van die controle terug. De bestandsdatum vult eerst de standaardwaarden van SdFat in (SdFat initialiseert ze niet) en gebruikt de klok alleen met dezelfde geldigheid als `LeesDatumTijd()`, inclusief batterijverlies. Beperking gedocumenteerd.
-- Screen: `Screen::Pixel::Print()` rekent de nieuwe cursorpositie met een breder tussentype; cursorpositie plus tekstlengte boven 255 loopt niet meer over.
-- NRF24L01: DATA.md vermeldt expliciet best-effort zonder ontvangstgarantie en de meting van de duur van `write()` (gemiddeld en maximaal).
-- Nieuwe voorbeelden BioAmp EXG Pill: `Sensor_BioAmpEXGPill_ECG_Hartslag`, `_EMG_Envelop`, `_EOG_Knipperen`.
-- README: overzichtsafbeelding "Sensoren (43)" (`docs/Systeem/Screenshots/`).
-- Documentatie teruggezet: `ADS1115.md` (data rate), `AD8232.md` (LO+ en LO-), `VEILIGHEID.md`.
-- Testscripts: nieuwe tests voor DS3231, XY-STICK, MS3625 (alleen ESP32-S3), de drie BioAmp-voorbeelden, ISD1820, NRF24L01 (zender en ontvanger), HC-05 (alleen UNO R4), microSD met DS3231 en ST7735S; ongeldige configuraties voor DS3231 (aantal, adres), NRF24L01 (aantal, type, radiokanaal) en de pixelschermcontroller.
-- `docs/ARCHITECTURE.md`: nieuwe bestanden opgenomen.
-
-## 2026-10-31: nieuwe hardware uit de Hardware-TODO
-
-- **Hernoemd (geen alias):** `KY015` wordt de familie `DHTxx` (`src/Systeem/Sensor/DHTxx.h/.cpp`). Componentcodes `DHT11` (was `KY015`) en `DHT22` (nieuw); `SENSOR_KY015_AANTAL` wordt `SENSOR_DHT11_AANTAL`, met daarnaast `SENSOR_DHT22_AANTAL`; `ConfigKY015` wordt `ConfigDHTxx`; het voorbeeld `Sensor_KY015` wordt `Sensor_DHTxx`; de doc `KY015.md` wordt `DHTxx.md`. De testscripts Sensoren en SensorenOngeldig testen DHT11 en DHT22.
-- Pixelscherm: nieuwe instelling `ACTIEF_PIXEL_SCREEN_CONTROLLER` met `SCREEN_ST7789` (standaard, ongewijzigd) of `SCREEN_ST7735S` (1,8″, alleen met `SCREEN_128X160`, `initR(INITR_BLACKTAB)`).
-- Nieuwe sensor `DS3231`: klok met batterijback-up via I2C (`SENSOR_DS3231_AANTAL`, `I2C_ADDRESS_SENSOR_DS3231_1` = 0x68), `LeesDatumTijd()` en `ZetDatumTijd()`, Data-kanalen Unix-tijd en temperatuur. Met microSD krijgen bestanden automatisch de echte bestandsdatum; het recordformaat van `SENSOR.DAT` blijft gelijk. Nieuwe afhankelijkheid: RTClib.
-- Nieuw Data-medium `DATA_TYPE_NRF24L01_SPI` (0x2000): `DataNRF24L01viaSPI` (componentcode `DATA_NRF24L01`, 0x1A) stuurt elk GB-record na `StreamingStart()` ook draadloos door (15 bytes, geen auto-ack). Instellingen `DATA_LAYER_NRF24L01_SPI_AANTAL`, `_1_CS_PIN`, `_1_CE_PIN`, `_1_RF_CHANNEL`, `_1_ADRES`. Voorbeelden `NRF24L01` (zender) en `NRF24L01_Ontvanger`. Nieuwe afhankelijkheid: RF24.
-- Nieuwe componentcode `MS3625`: MEMS-microfoon via I2S, compatibel met de INMP441 (klasse `INMP441`, alleen ESP32-S3). Voorbeeld `Sensor_MS3625`.
-- Nieuwe voorbeelden zonder nieuwe klasse: `Sensor_XYSTICK` (joystick via het ADC-contract van de ADS1115 en een native knop), `Sturing_ISD1820` (opnemen en afspelen met twee keer `Relais`), `Data/HC05` (Bluetooth via `Serial1`).
-- Docs: `DHTxx.md`, `DS3231.md`, `DATA.md` (NRF24L01, HC-05, bestandsdatum), `INMP441.md` (MS3625), `Relais.md` (ISD1820), `SCREEN.md` en `Configuratie/SystemConfig.md` (controller), `ARCHITECTURE.md`.
-
-## 2026-10-25: Testscripts
-
-- UNO Q (`arduino:zephyr:unoq`) staat in de testmatrix bij EXPERIMENTAL in plaats van EXTENDED (`TestLibraryCommon.cmd`); de UNO Q wordt nog altijd gecompileerd, maar telt niet mee voor de eindstatus. `docs/HARDWARE_SUPPORT.md` vermeldt de UNO Q als experimenteel.
-- `COMPILE_ISSUES.md`: de lokale correctie in Adafruit ST7735 and ST7789 Library voor de STM32 Nucleo F401RE (`wiring_private.h`), met de upstream-meldingen issue #225 en PR #226. `README.md` en `docs/HARDWARE_SUPPORT.md` verwijzen ernaar.
-- `TestLibraryCommonOngeldig.cmd`: `cls` vóór het wissen van het logbestand, en per run eigen tijdelijke bestanden (`GA_RUN_ID`), zodat scripts die tegelijk lopen elkaar niet overschrijven.
-- Nieuwe tests: GedeeldeBus `Tik_Enkele_Samen_Instortend_Cocktail`; Sensoren `Sensor_RFP602_DIRECT`, `_FLASH` en `_MICROSD`; Tools `I2C_MetenHerstelEnBlokkeertijd`; SensorenOngeldig de oude RFP602-namen; SturingenOngeldig "Relais vereist mixed pins" en "ULN2003 vereist mixed pins"; InputOngeldig en GedeeldeBusOngeldig onbekend invoertype en ongeldige invoertype-combinatie.
-- `TestLibraryInputOngeldig-v2.0.0.cmd`: de test "ongeldige invoertype-combinatie" verwacht nu de foutmelding "Geldige INPUT_KANAAL_CONFIG: ...", zodat ook de tweede controle in `Input.h` getest wordt.
-- `TestLibrarySturingenOngeldig-v2.0.0.cmd`: de test "PCA9685 ondersteunt maximaal 2 instanties" staat er weer.
-- `extras/TestLibraryAllCmdParallel.cmd`: opent de acht testdomeinen als tabs in één Windows Terminal-venster, zonder BOM.
-- `.gitattributes`: `*.cmd` en `*.bat` krijgen altijd Windows-regeleinden (CRLF); de zes `.cmd`-bestanden die nog LF hadden, zijn omgezet.
-
-## 2026-10-23: ADS1115 als gewone Extender; ADC_NATIVE en INPUT_TYPE_DIGITAL vervallen
-
-Doel: v2.0.0 wordt de nieuwe basis zonder overbodige v1.1.2-sporen. Het Stimulus Shield v2.0.0 leest het keypad via de PCF8574, zodat acht native pinnen vrij blijven.
-
-- `ADC_NATIVE` (structuur en componentcode `0x25`) en de native analoge leesroute zijn vervallen; `ADC_BITS` is standaard `15` en `DELAY_US` standaard `0`.
-- Het begrip ADC-backend is vervallen: `ADC_BACKEND`, `ADC_BACKEND_NATIVE`, `ADC_BACKEND_ADS1115` en `I2C_ADDRESS_ADS1115` bestaan niet meer. Het adres staat bij de Extender: `I2C_ADDRESS_EXTENDER_ADS1115_1` (standaard `0x48`); `EXTENDER_ADS1115_AANTAL` is standaard `1`.
-- Het globale object `ADC_ADS1115` en `struct ADC_ADS1115` zijn vervallen. ADS1115 is een gewone Extender: de `.ino` maakt een `ExtenderADS1115` aan en geeft die als parent aan RFP602 door.
-- **API-wijziging RFP602:** `RFP602()` en `RFP602(Data*)` zijn vervallen. Nieuw: `RFP602(parent, component[, sensorPin1..4][, Extender])` en dezelfde varianten met `Data*`. Zonder kanalen gelden `RFP602_ADC_PIN_SENSOR_1..4`.
-- RFP602 kiest zijn ADC via zijn parent (`ADS1115viaParent()`); is de parent geen ondersteunde ADC-Extender, dan meet RFP602 niets en faalt `Activeren()`. Een andere ADC-Extender ondersteunen vraagt alleen een extra meettak in RFP602, onder `#if EXTENDER_<NAAM>_AANTAL > 0`.
-- Hernoemd: `AANTAL_SENSOREN_AANWEZIG` wordt `RFP602_AANTAL_SENSOREN_BESCHIKBAAR`; `ADC_PIN_SENSOR_1..4` wordt `RFP602_ADC_PIN_SENSOR_1..4`, standaard `static_cast<uint8_t>(ExtenderADS1115::ExtenderPins::EP_AIN0)` tot `EP_AIN3`.
-- `INPUT_TYPE_DIGITAL`, `InputDigital`, `InputKanaal::DIGITAL` en de `INPUT_KEYPAD_PIN_...`-mapping zijn vervallen; `INPUT_KANAAL_CONFIG` is standaard `INPUT_TYPE_PCF8574`.
-- Vervallen voorbeelden: `ADC_Backend_Native`, `InputkanalenDIGITAL`, `InputkanalenDIGITALmetArgumenten`.
-- `ADC_Backend_ADS1115` is verplaatst en hernoemd naar `examples/Systeem/GedeeldeBus/Extenders/Extender_ADS1115_Meetkwaliteit/`; de map `examples/Systeem/ADC_Backend/` vervalt. Het testdomein ADC (`TestLibraryADC-v2.0.0.cmd`, `TestLibraryADCOngeldig-v2.0.0.cmd`) vervalt; de gevallen zitten nu in het domein Extenders. De releasevalidatie telt daardoor zeven domeinen (veertien domeincycli).
-- Stimulus Shield v2.0.0 is de enige geldige hardwarebron (D044, vervangt D031): de documentatie en tekeningset staan onder `docs/Uitbreidingskaarten/Stimulus Shield v2.0.0/`; de map `Stimulus Shield v1.1.2` vervalt. De SW1-adrestabel volgt nu het schema (1 = VCC `0x49`, 2 = GND `0x48`, 3 = SCL `0x4B`, 4 = SDA `0x4A`).
-- Tekeningset Stimulus Shield v2.0.0 vervangen door de gecorrigeerde export van 2026-10-22: U8 HV3 en HV4 zijn nu verbonden met H10 pin 2 (D11 MOSI) en pin 1 (D13 SCK). De PDF heet `Schematic_Stimulus-Shield-GroeiAcademie-FrameWork-v2.0.0_2026-10-22.pdf`.
-- DECISION_LOG: D043 en D044 toegevoegd.
-- Opkuis voor de RC: ongebruikte `_LCD_ADS1115_FOUT` en `_LCD_ADS1115_NIET_GEVONDEN` verwijderd uit alle taalbestanden; `library.properties` vermeldt GedeeldeBus, Extenders en Sensoren; README noemt 16 Extenders; TODO-notities in de configuratie en bij IN302 herschreven als "MOGELIJKE UITBREIDING NA v2.0.0", "MOGELIJKE ALTERNATIEVE NAMEN" en "Na v2.0.0"; D042 punten (22) en (23) beslist (geen aparte busmelding in v2.0.0, pauze blijft 100 ms).
-- `GedeeldeBusComponent` hernummerd: groepen alfabetisch, elke groep begint op een waarde die eindigt op 0 of 5. Bereiken: 0x00-0x0F Input, 0x10-0x1F Output en Data, 0x20-0x7F Extender, 0x80-0xDF Sensor, 0xE0-0xFE Sturing (gereserveerd), 0xFF ROOT. Nieuwe waarden: DigitalPins 0x40-0x43, TCA9548A 0x45, DS2482v800 0x50, PCA9685 0x55, MAX14830 0x65, SC16IS752 0x66, `GC_SENSOR` 0x80, `RFP602` 0xA4 (groep Druk en kracht). Componentcodes worden overal bij naam gebruikt; alleen de hexadecimale DEBUG-uitvoer verandert.
-- `INPUT_DIGITAL` (0x01) verwijderd uit `GedeeldeBusComponent`: rest van `INPUT_TYPE_DIGITAL`.
-- `docs/HARDWARE_SUPPORT.md`: de tabel met interne ADC-resoluties blijft ter informatie; het FrameWork meet analoog via een ADC-Extender.
-- Sensoren en Sturingen transparant inpluggen (V5 en V7 tot V11):
-  - V8: `GedeeldeBusNode` kreeg `StartExtenderReadAnalog()`, `IsExtenderReadAnalogReady()` en `GetExtenderReadAnalogValue()`: een child meet via zijn parent-ADC zonder het type te kennen. Het meetbereik gaat mee per meting; de waarde is geschaald naar `ADC_BITS`. Ingevuld in `ExtenderADS1115`.
-  - R1 tot R3: `StartExtenderReadAnalog()` geeft een `int8_t` (1 gestart, 0 bezet, -1 hardwarefout, -2 niet ondersteund); bereik 0 controleert alleen. `ExtenderADS1115` weigert een tweede meting zolang de vorige niet opgehaald is (`metingBezig`); `Get` geeft altijd vrij. Alleen -1 telt voor D042. RFP602 start in `Activeren()` geen meting meer.
-  - `GetExtenderReadAnalogValue()` geeft nooit een oude registerwaarde als nieuwe meting (eerst `isReady()`); RFP602 onthoudt `laatstePin` alleen na een gestarte meting; de time-out van 150 ms geldt voor de volledige aanvraag.
-  - Configuratie per component (F1 tot F7): de instellingen per Extender en per Sensor staan in `src/Configuratie/Extenders/ConfigExtender<NAAM>_template.h` (16) en `src/Configuratie/Sensoren/ConfigRFP602_template.h`, letterlijk verhuisd uit `UserConfig_template.h`. Een persoonlijke kopie zonder `_template` wordt na `UserConfig.h` en vóór de standaardwaarden van `SystemConfig.h` ingelezen, alleen als ze bestaat, en niet bij `GROEIACADEMIE_IGNORE_USER_CONFIG`. `SystemConfig.h` behoudt alle standaardwaarden. De persoonlijke bestanden staan in `.gitignore`. `WACHT_LOSLATEN_DELAY_MS` en `DELAY_US` blijven in `UserConfig.h` onder "STIMULUS". Map `src/Configuratie/Sturingen/` voor later.
-  - R5: beperkingen gedocumenteerd in `docs/Systeem/GEDEELDEBUS.md` (herstel alleen I2C, genormaliseerde waarde, digitale functies via `GEDEELDE_BUS_MIXED_PINS`).
-  - V5: RFP602 gebruikt die functies; `ADS1115viaParent()` vervalt, en de gain wordt niet meer in `Activeren()` gezet maar per meting. Daarmee kan een tweede Sensortype op dezelfde ADS1115 de gain van RFP602 niet meer wijzigen.
-  - V9: `WriteExtenderPWM()` op `GedeeldeBusNode`, ingevuld in `ExtenderPCA9685`; optioneel `EXTENDER_PCA9685_1_PWM_FREQUENTIE` en `EXTENDER_PCA9685_2_PWM_FREQUENTIE`.
-  - V7: `ExtenderPCA9685` zet ALLCALL uit (mogelijk conflict met een TCA9548A op 0x70).
-  - V10: `ExtenderMCP23S17` vult de drie digitale pinfuncties in, zoals `ExtenderMCP23017`.
-  - V11: `StopSturing()` op `GedeeldeBusNode` (standaard leeg), aangeroepen bij uitschakelen tijdens runtime-herstel, bij afmelden en bij een mislukte activatie.
-  - G3: `StopSturing()` wordt bij uitval tijdens runtime-herstel ook bij het uitgevallen component zelf aangeroepen, na zijn kinderen.
-- RFP602 per set (1a en 1b):
-  - **Hernoemd:** de 16 instellingen van RFP602 krijgen `_SET_1`: `RFP602_AANTAL_SENSOREN_BESCHIKBAAR_SET_1`, `RFP602_ADC_PIN_SENSOR_1_SET_1` tot `_4_SET_1`, `RFP602_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1`, `RFP602_CHANNEL_1_DATA_LAYER_QUEUE_OR_STACK_SIZE_SET_1` tot `CHANNEL_4`, `RFP602_DATA_RECORD_FILE_SET_1`, `RFP602_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1` en `RFP602_CHANNEL_1_RUNTIME_DREMPELS_FOUTNIVEAU_SET_1` tot `CHANNEL_4`. Een oude naam geeft een `#error` met de nieuwe naam.
-  - **Hernoemd:** het globale object `sensorRFP602` wordt `sensorRFP602set1`. Een sketch met de oude naam compileert niet meer ("sensorRFP602 was not declared").
-  - **Nieuw:** een optionele tweede set. Ze bestaat alleen als `RFP602_AANTAL_SENSOREN_BESCHIKBAAR_SET_2` gedefinieerd is (2 of 4), met dezelfde instellingen op `_SET_2` en het globale object `sensorRFP602set2`. Elke set heeft een eigen ADS1115: set 2 vraagt `EXTENDER_ADS1115_AANTAL` 2. Alle constructors van RFP602 kregen als laatste parameter `uint8_t set = 1`.
-  - Elk RFP602-object heeft zijn eigen buffers van de QueueOrStack, nooit gedeeld: `ruweDataQueueOrStackChannel1..4` (was `ruweDataQueueOrStackchannel1..4`). Met set 2 is de grootte per channel de grootste van set 1 en set 2; zonder set 2 is het geheugen ongewijzigd.
-  - Een eigen opnamebestand per set kan de Data-laag nog niet: `RFP602_DATA_RECORD_FILE_SET_2` geeft een `#error`.
-  - Nieuw voorbeeld `examples/Systeem/GedeeldeBus/Sensoren/Sensor_RFP602_TweeSetsOpTweeADS1115/` en een testgeval in `TestLibrarySensoren-v2.0.0.cmd`.
-- `ExtenderPCA9685`: optionele OE-pin `EXTENDER_PCA9685_1_OE_PIN` en `EXTENDER_PCA9685_2_OE_PIN` (noodstop in hardware). De uitgangen gaan pas aan als de chip goed opstartte; `StopSturing()` zet ze uit. De OE-pin wordt niet gereserveerd in de GedeeldeBus.
-- `ConfigRFP602_template.h`: het dubbele blok "RFP602 DATA" verwijderd.
-- `InputTypes.h`: de twee keypadtypes die nog niet bestaan, staan nu als "MOGELIJKE UITBREIDING NA v2.0.0".
-- Testplan ADC-contract (T2): zeven test-sketches onder `examples/Systeem/GedeeldeBus/Sensoren/` (`Sensor_RFP602_Test_OngeldigePin`, `_ADC_Bezet`, `_Hardwarefout`, `_Timeout_Conversie`, `_ZonderGet`, `_VerkeerdeParent`, `_EigenBuffers`) en `examples/Systeem/GedeeldeBus/Extenders/Extender_PCA9685_Test_OE_Pin`, opgenomen in `TestLibrarySensoren-v2.0.0.cmd` en `TestLibraryExtenders-v2.0.0.cmd`.
-- `TestLibraryInput-v2.0.0.cmd`: de drie EEPROM-tests van HX1838 slaan de UNO Q over (`arduino:zephyr:unoq`).
-
-
-## 2026-10-08: Extenders: vaste libraries en documentatie
-
-- `ExtenderADS1115` gebruikt voortaan uitsluitend **Rob Tillaart ADS1X15 0.6.2**; de keuze voor Adafruit ADS1X15 is uit de actuele configuratie en code verwijderd.
-- `ExtenderPCF8574` gebruikt voortaan uitsluitend **Rob Tillaart PCF8574 0.4.5**; de keuze tussen eigen driver en Rob Tillaart is uit de actuele configuratie en code verwijderd.
-- ADS1115 en PCF8574 erven de publieke API van de gekozen Rob-library rechtstreeks.
-- `ExtenderPCF8574::pinMode(ExtenderPins, uint8_t)` blijft als FrameWork-extra behouden.
-- De bestaande Rob-Extenders `ExtenderPCF8575`, `ExtenderMCP23017` en `ExtenderTCA9548A` erven eveneens rechtstreeks hun Rob-library.
-- Voor alle 14 bestaande Extenders staat de Extenderdocumentatie rechtstreeks onder `docs/Systeem/`.
-- Bij library-gebaseerde Extenders verwijst de eigen `.md` expliciet naar de officiële librarydocumentatie voor de volledige publieke API; de FrameWork-documentatie beperkt zich tot integratie en eigen aanvullingen.
-- Historische documentatie van eerdere releases, waaronder v1.1.2, blijft historisch ongewijzigd.
-- Hardware-/acceptatietests van de nieuwe vaste ADS1115- en PCF8574-keuze blijven nog uit te voeren.
-
-Alle betekenisvolle wijzigingen aan GroeiAcademie FrameWork worden in dit bestand bijgehouden.
-
-Historische secties beschrijven de toestand van die release en kunnen daarom bestandsnamen, paden en API’s noemen die in de huidige beta v2.0.0 niet meer bestaan. De sectie `2.0.0` beschrijft de huidige ontwikkellijn.
-
-De versienummers volgen de versie in `library.properties`.
-
-## [Unreleased]
-
-
-
-### GedeeldeBus: compile-time Extenders
-
-- alleen Extenders die via `EXTENDER_<NAAM>_AANTAL` of `INPUT_KANAAL_CONFIG` effectief nodig zijn, worden mee gecompileerd; niet gebruikte Extenderheaders en Extendercode blijven buiten de build;
-- `ExtenderPCF8574` blijft beschikbaar voor `INPUT_TYPE_PCF8574`.
-
-### GedeeldeBus: naamgeving
-
-- `GedeeldeBusInitialiseren()` werd eerder hernoemd naar `InitialiserenGedeeldeBus()`; in beta v2.0.0 is GedeeldeBus niet langer een aparte prototype-route maar onderdeel van de normale architectuur.
+Alle wijzigingen die je als gebruiker van het GroeiAcademie FrameWork merkt.
 
 ## 2.0.0
 
-- documentatie opnieuw uit de actuele v2.0.0-code afgeleid: filestructuur, GedeeldeBus-lifecycle, Extenders, `EP_`-resources, RFP602 en de huidige dummy `Diagnose()` zijn met de broncode gelijkgetrokken;
+Nieuwe basis. Sketches voor 1.1.2 werken niet zonder aanpassing: zie "Overstappen van 1.1.2" en "Vervallen". Gebruikte je al een beta van 2.0.0, zie dan "Hernoemd tijdens de beta's".
 
-### Data-media: medium en aansluiting (2026-10-17)
+### Nieuw
 
-- één bit per medium en aansluiting: `DATA_TYPE_EEPROM_NATIVE`, `DATA_TYPE_EEPROM_I2C`, `DATA_TYPE_FLASH_SPI`, `DATA_TYPE_FRAM_I2C`, `DATA_TYPE_MICROSD_SPI`; `DATA_TYPE_EEPROM_SPI` en `DATA_TYPE_FRAM_SPI` gereserveerd (nog `#error`); de oude namen `DATA_TYPE_EEPROM`, `DATA_TYPE_FLASH`, `DATA_TYPE_FRAM` en `DATA_TYPE_MICROSD` verdwijnen; `typesActief` wordt 16 bits;
-- alle instellingen krijgen de aansluiting in hun naam, bv. `DATA_LAYER_EEPROM_I2C_1_I2C_ADDRESS`, `DATA_LAYER_FLASH_SPI_1_CS_PIN`; `RFP602_..._DIRECT_QUEUE_OR_STACK_SIZE` wordt `RFP602_..._QUEUE_OR_STACK_SIZE`;
-- één bestand per medium met alle aansluitingen; `FRAM_I2C.h/.cpp` wordt `FRAM.h/.cpp`;
-- structs `DataEEPROMviaNative`, `DataEEPROMviaI2C`, `DataFLASHviaSPI`, `DataFRAMviaI2C`, `DataMICROSDviaSPI`, `DataDIRECT`; nieuwe component `DATA_DIRECT` (0x19);
-- nieuw medium EEPROM NATIVE met `ReadNativeEEPROM()`/`WriteNativeEEPROM()`, `DATA_LAYER_EEPROM_NATIVE_SIZE` en het vaste blok `HX1838_EEPROM_NATIVE_SIZE` (24 bytes);
-- Data houdt per medium een lijst van zijn chips bij (`Data->FLASHviaSPI[]` enz.); elke chip wist zijn plaats in zijn destructor;
-- DIRECT is een kind van Data; de QueueOrStack werkt los van DIRECT;
-- `SensorWrite()`/`SensorRead()` verdwijnen; `StreamingRead()` en `RecordRead()` krijgen het channel mee en vallen terug op `lastValue` van dat channel;
-- FLASH: `SPIMemory` vervangen door `Adafruit SPIFlash` (zonder cache, eigen transport `TransportFLASHviaSPI`); compileert nu ook op de UNO R4;
-- microSD: `SD` vervangen door `SdFat` (via de "SdFat - Adafruit Fork", zodat FLASH en microSD samen compileren);
-- `library.properties`: `SD` en `SPIMemory` weg, `Adafruit SPIFlash` en `SdFat - Adafruit Fork` erbij;
-- Data-componentcodes in de volgorde van de bits: `DATA_DIRECT` 0x15, `DATA_EEPROM` 0x16, `DATA_FLASH` 0x17, `DATA_FRAM` 0x18, `DATA_MICROSD` 0x19;
-- de nooit gebruikte `DATA_LAYER_<MEDIUM>_<NR>_QUEUE_OR_STACK_SIZE` zijn verwijderd; nieuw: FLASH-schrijfbuffer `DATA_LAYER_FLASH_SPI_<NR>_BUFFER_SIZE` (standaard 0);
-- GedeeldeBus: gemengde pinnen (`GEDEELDE_BUS_MIXED_PINS`): per exclusieve pin het board of een Extender; FLASH en microSD kunnen CS op een PCF8574, PCF8575 of MCP23017 hebben (O8).
+- **GedeeldeBus**: elk component meldt zich aan en het FrameWork controleert pinnen, adressen en conflicten voor het start: `GedeeldeBusNewComponent<...>()`.
+- **Herstel tijdens het draaien**: valt een I2C-component weg, dan meldt het FrameWork dat (WARNING tot FATAL), schakelt het uit en start het weer zodra het antwoordt.
+- **Foutcodes**: elke melding heeft een code, bv. `CRITICAL: GB302`. Zie `docs/Systeem/SCREEN_FOUTCODES.md`.
+- **16 Extenders**: ADS1115, ADS1158, ADS7828, ADS7953, CD74HC4067, DS2482-800, MAX14830 (I2C en SPI), MCP23017, MCP23S17, PCA9685, PCF8574, PCF8575, SC16IS752 (I2C en SPI) en TCA9548A.
+- **Sensoren**: 43 sensoren, voor onder andere beweging, hartslag, huidtemperatuur, geluid, druk, afstand en licht.
+- **Sturingen**: A4988, ISD1820, L293D, L298N, MAX7219, MG996R, Relais, RGB-led, SG90, ULN2003 en WS2812.
+- **Data**: metingen bewaren op EEPROM, FLASH, FRAM en microSD, of draadloos versturen via BLUETOOTH (HC-05) en RADIO (NRF24L01).
+- **Klok**: met een DS3231 krijgen bestanden op microSD de juiste datum.
+- **Pixelscherm** ST7735S (1,8 inch) naast ST7789.
+- **Instellingen per component** in een eigen bestand onder `src/Configuratie/Extenders`, `Sensoren` en `Sturingen`.
+- **I2C-tools** om modules te zoeken, te testen en te diagnosticeren, onder `examples/Systeem/Tools/I2C`.
+- **Voorbeelden** met een menu in de Serial Monitor. Elke sketch vermeldt bovenaan de aansluitingen en de configuratie.
+- **UNO Q** is experimenteel.
+
+### Overstappen van 1.1.2
+
+- Functies horen nu bij een object:
+  - `PrintToScreen(...)` wordt `Screen->Print(...)`
+  - `UitVoerenFunctieVolgensMappingMetToetsAanslag(...)` wordt `Input->UitVoerenFunctieVolgensMappingMetToetsAanslag(...)`
+  - `ResetAlleTellers()` wordt `Stimulus.ResetAlleTellers()`, zo ook de andere functies van Stimulus
+- `AANTAL_SENSOREN_AANWEZIG` wordt `FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1`.
+- `PIN_SENSOR_1` tot `PIN_SENSOR_4` worden `FSR_RFP_ADC_PIN_SENSOR_1_SET_1` tot `FSR_RFP_ADC_PIN_SENSOR_4_SET_1`.
+- `I2C_ADDRESS_ADS1115` wordt `I2C_ADDRESS_EXTENDER_ADS1115_1`.
+- De druksensoren RFP602, FSR400 en FSR402 heten samen `FsrRfp` en meten via een ADC-Extender, standaard de ADS1115.
+- `INPUT_KANAAL_CONFIG` is standaard `INPUT_TYPE_PCF8574` (was `INPUT_TYPE_DIGITAL`).
+- `ADC_BITS` is standaard `15` en `DELAY_US` standaard `0`.
+- Het Stimulus Shield v2.0.0 vervangt v1.1.2.
+- Library `ADS1X15` van Rob Tillaart vervangt `Adafruit ADS1X15`.
+
+### GedeeldeBus
+
+- Elk component doorloopt altijd dezelfde stappen: `aanmelden()`, `controleren()`, `inpluggen()` en `activeren()`.
+- Alleen de Extenders die je instelt met `EXTENDER_<NAAM>_AANTAL` of `INPUT_KANAAL_CONFIG` worden mee gecompileerd.
+- Gemengde pinnen met `GEDEELDE_BUS_MIXED_PINS`: per exclusieve pin kies je het board of een Extender. FLASH en microSD kunnen CS zo op een PCF8574, PCF8575 of MCP23017 hebben.
+- `StopSturing()` wordt aangeroepen bij uitval tijdens het draaien, bij afmelden en bij een mislukte activatie, ook bij het uitgevallen component zelf.
+- Beperking: het herstel tijdens het draaien werkt alleen voor I2C.
+- `Diagnose()` bestaat bij elk component als `DEBUG` aan staat, maar doet nog niets.
+- Componentcodes zijn hernummerd per groep: 0x00-0x0F Input, 0x10-0x1F Output en Data, 0x20-0x7F Extender, 0x80-0xDF Sensor, 0xE0-0xFE Sturing, 0xFF ROOT. Gebruik de namen, geen vaste getallen.
+- `GedeeldeBusInitialiseren()` heet `InitialiserenGedeeldeBus()`.
+
+### Extenders
+
+- ADS1115, PCF8574, PCF8575, MCP23017 en TCA9548A erven rechtstreeks van de library van Rob Tillaart: alle functies van die library blijven bruikbaar. De keuze tussen twee libraries of een eigen driver is vervallen.
+- `ExtenderPCF8574::pinMode(ExtenderPins, uint8_t)` is een aanvulling van het FrameWork.
+- Alle pinnamen van Extenders beginnen met `EP_`, bv. `EP_AIN0`. Het FrameWork controleert of een pin bij die Extender bestaat.
+- Analoog meten via elke ADC-Extender met dezelfde functies: `StartExtenderReadAnalog()`, `IsExtenderReadAnalogReady()` en `GetExtenderReadAnalogValue()`.
+  - `StartExtenderReadAnalog()` geeft 1 (gestart), 0 (bezet), -1 (hardwarefout) of -2 (niet ondersteund).
+  - Elke meting geeft haar eigen meetbereik mee: twee sensoren op dezelfde ADS1115 wijzigen elkaars bereik niet.
+  - Een tweede meting wordt geweigerd zolang de vorige niet opgehaald is, en een oude waarde telt nooit als nieuwe meting.
+- PWM via `WriteExtenderPWM()` op de PCA9685.
+- PCA9685:
+  - optionele frequentie met `EXTENDER_PCA9685_1_PWM_FREQUENTIE` en `EXTENDER_PCA9685_2_PWM_FREQUENTIE`
+  - optionele OE-pin als noodstop met `EXTENDER_PCA9685_1_OE_PIN` en `EXTENDER_PCA9685_2_OE_PIN`: de uitgangen gaan pas aan als de chip goed opstartte, en `StopSturing()` zet ze uit. De OE-pin wordt exclusief gereserveerd.
+  - ALLCALL staat uit, zodat de chip niet botst met een TCA9548A op 0x70
+- MCP23S17: lezen, schrijven en instellen van pinnen zoals bij de MCP23017.
+- SC16IS752 (I2C en SPI): `StartExtenderUART()` stelt naast de baudrate ook FIFO en 8 databits, geen pariteit, 1 stopbit in.
+
+### Sensoren
+
+- FsrRfp (RFP602, FSR400 en FSR402):
+  - de parent is een ADC-Extender. Zonder geldige ADC-Extender meet de sensor niets en mislukt het activeren.
+  - optionele tweede set met `FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_2` en `sensorFsrRfpSet2`, op een tweede ADS1115
+  - elk object heeft eigen buffers, `ruweDataQueueOrStackChannel1` tot `ruweDataQueueOrStackChannel4`
+  - een meting wacht hoogstens 150 ms op de ADC
+- DHTxx: DHT11 en DHT22, met `SENSOR_DHT11_AANTAL` en `SENSOR_DHT22_AANTAL`.
+- DS3231: klok met batterij via I2C (0x68), met `LeesDatumTijd()` en `ZetDatumTijd()`.
+  - batterijverlies of een ongeldige tijd geeft `false`, zonder busfout. Alleen een chip die niet antwoordt, telt als busfout.
+  - `ZetDatumTijd()` meldt of de chip na het instellen nog antwoordt
+  - antwoordt de klok niet of is de tijd ongeldig, dan krijgen bestanden op microSD de standaarddatum van SdFat
+- MS3625: MEMS-microfoon via I2S, compatibel met de INMP441, alleen op de ESP32-S3.
+- BioAmp EXG Pill: voorbeelden voor hartslag (ECG), spieractiviteit (EMG) en knipperen (EOG).
+- XY-STICK: voorbeeld van een joystick via de ADS1115.
+- Componentcodes van de sensoren zijn alfabetisch per groep hernummerd. Het nummer staat in nieuwe records van `SENSOR.DAT` en FLASH.
+
+### Sturingen
+
+- A4988: Native of via PCF8574, PCF8575, MCP23017 en MCP23S17, met een optionele `enablePin`. Mislukt de STEP-puls via een Extender, dan stopt de sturing.
+- L293D en L298N:
+  - Native, via de PCA9685, of gemengd: IN1 en IN2 via een GPIO-Extender en EN via de PCA9685
+  - modules met alleen IN1 en IN2: PWM op twee pinnen (Native of PCA9685), of digitaal aan en uit via Native, PCF8574, PCF8575, MCP23017 en MCP23S17
+  - op ESP32 worden de PWM-pinnen weer gewone uitgangen voor een richtingswissel en voor STOP
+  - mislukt het schrijven naar de PCA9685, dan volgt `StopSturing()`
+  - het activeren mislukt als de parent niet bestaat of niet actief is
+- MAX7219: Native, volledig via een GPIO-Extender, of gemengd met alleen CS op een PCF8574, PCF8575 of MCP23017.
+- ULN2003: Native of via PCF8574, PCF8575, MCP23017 en MCP23S17.
+- ISD1820: opnemen en afspelen met twee keer `Relais`.
 
 ### Data
 
-- `DATA_TYPE_FRAM` toegevoegd als extra Data-type naast DIRECT, EEPROM, FLASH en microSD;
-- `FRAM_I2C` toegevoegd als I2C-child van `Data`, volgens dezelfde bestaande GedeeldeBus-lifecycle als de andere concrete Data-media;
-- de implementatie gebruikt Rob Tillaart `FRAM_I2C` en erft rechtstreeks van class `FRAM`; de huidige referentie is MB85RC256V 32 KB;
-- `GedeeldeBusComponent::DATA_FRAM` gebruikt componentcode `0x17`;
-- `TestLibraryData-v2.0.0.cmd` compileert `examples/Systeem/Data/FRAM/FRAM.ino` met I2C-adres `0x50`; de hardware-stresstest staat in `extras/stress/Test_FRAM/Test_FRAM.ino`;
-- `library.properties` bevat `FRAM_I2C` als dependency.
+- Elk medium heeft een eigen datatype per aansluiting: `DATA_TYPE_EEPROM_NATIVE`, `DATA_TYPE_EEPROM_I2C`, `DATA_TYPE_FLASH_SPI`, `DATA_TYPE_FRAM_I2C`, `DATA_TYPE_MICROSD_SPI`, `DATA_TYPE_RADIO_SPI` en `DATA_TYPE_BLUETOOTH_UART`. `DATA_TYPE_EEPROM_SPI` en `DATA_TYPE_FRAM_SPI` werken nog niet en geven een `#error`.
+- Meerdere datatypes combineer je met `|` in `DATA_LAYER_CONFIG`, met of zonder haakjes.
+- Ook de instellingen hebben de aansluiting in hun naam, bv. `DATA_LAYER_EEPROM_I2C_1_I2C_ADDRESS` en `DATA_LAYER_FLASH_SPI_1_CS_PIN`.
+- EEPROM NATIVE: de EEPROM van het board zelf, met `ReadNativeEEPROM()`, `WriteNativeEEPROM()` en `DATA_LAYER_EEPROM_NATIVE_SIZE`. De eerste 24 bytes zijn voor de codes van de HX1838, als die ze gebruikt.
+- FRAM: MB85RC256V (32 KB) via I2C.
+- FLASH: library `Adafruit SPIFlash` in plaats van `SPIMemory`, daardoor ook op de UNO R4. Optionele schrijfbuffer met `DATA_LAYER_FLASH_SPI_1_BUFFER_SIZE` (standaard 0).
+- microSD: library `SdFat - Adafruit Fork` in plaats van `SD`, zodat FLASH en microSD samen compileren.
+- microSD: na een mislukte schrijfactie blijven de volgende records in `SENSOR.DAT` uitgelijnd.
+- RADIO (NRF24L01): stuurt elk record van 15 bytes draadloos door, zonder ontvangstbevestiging. Een ontvangen record is dus niet gegarandeerd. Instellingen: `DATA_LAYER_RADIO_SPI_1_CS_PIN`, `DATA_LAYER_RADIO_SPI_1_CE_PIN`, `DATA_LAYER_RADIO_SPI_1_RF_CHANNEL` en `DATA_LAYER_RADIO_SPI_1_ADRES`.
+- BLUETOOTH (HC-05): stuurt hetzelfde record van 15 bytes door, met `DATA_LAYER_BLUETOOTH_UART_1_BAUDRATE` (standaard 9600). De module gebruikt de UART van de sensoren: een sensor op dezelfde pinnen wordt geweigerd.
+- `StreamingRead()` en `RecordRead()` krijgen het channel mee. Is er niets te lezen, dan krijg je de laatste waarde van dat channel.
+- De QueueOrStack werkt los van `DATA_TYPE_DIRECT`.
+- De waarden van `DATA_TYPE_...` en de componentcodes van Data zijn gewijzigd: `DATA_DIRECT` (0x15), daarna alfabetisch van `DATA_BLUETOOTH` (0x16) tot `DATA_RADIO` (0x1B). Gebruik de namen, geen vaste getallen.
 
-### Screen
+### Screen, Input en Stimulus
 
-- `Screen` is de enige v2.0.0-Screen-architectuur en werkt via de normale v2.0.0-GedeeldeBus-lifecycle; de oude niet-GedeeldeBus-Screen-route is verwijderd;
-- alle blijvende Screen-hardware en Screen-status zitten in het `Screen`-object, waaronder `Screen.Character.display`, `Screen.Pixel.display`, `Screen.Pixel.PixelScreen`, callbacks, status en de GedeeldeBus-kinderen;
-- `Screen.Character.display` is het concrete `LiquidCrystal_I2C`-object; `Screen.Pixel.display` is het concrete `Adafruit_ST7789`-object; `Screen.Pixel.PixelScreen` blijft voorlopig de `Adafruit_GFX*`-pointer naar dat object tot de definitieve pointernaam is gekozen;
-- `Screen` doorloopt de normale GedeeldeBus-lifecycle (`aanmelden()` → `controleren()` → `inpluggen()` → `activeren()`); de geselecteerde Character-, Pixel- en Serial-kinderen worden daarin afzonderlijk verwerkt; fysieke initialisatie gebeurt in de lifecycle van het betreffende kind;
-- de afzonderlijke `Adafruit_ST7789 pixelScreen(...)`-constructie, `pixelScreen.init(...)`, `pixelScreen.setRotation(...)` en `PixelScreen = &pixelScreen` verdwijnen uit de Screen-voorbeelden;
-- de vijf dubbele Screen-voorbeelden onder `examples/Systeem/GedeeldeBus/` zijn verwijderd; de vijf voorbeelden onder `examples/Systeem/Screen/` gebruiken de v2.0.0-object-API;
-- `extras/TestLibraryScreen-v2.0.0.cmd` toegevoegd als tijdelijke, gerichte Screen-test op Arduino UNO R4 Minima.
+- Screen, Input en Stimulus werken via GedeeldeBus. Hun schermen, kanalen, status en tellers zitten in het object.
+- Het scherm wordt in de sketch niet meer zelf aangemaakt of gestart: `Adafruit_ST7789 pixelScreen(...)`, `pixelScreen.init(...)` en `pixelScreen.setRotation(...)` vallen weg.
+- Kies de schermchip met `ACTIEF_PIXEL_SCREEN_CONTROLLER`: `SCREEN_ST7789` (standaard) of `SCREEN_ST7735S` (alleen met `SCREEN_128X160`).
+- Pixelscherm: een lange tekst laat de cursorpositie niet meer overlopen boven 255.
+- Input en de Extender PCF8574 gebruiken dezelfde code. De PCF8574 van Input telt als een eigen component.
+- De metingen en vergelijkingen van Stimulus zijn gebleven. Stimulus leest de druksensoren via `sensorFsrRfpSet1`.
 
-### Input
+### Stimulus Shield v2.0.0
 
-- `Input` is de enige v2.0.0-Input-architectuur en werkt via de normale v2.0.0-GedeeldeBus-lifecycle; de oude backward/non-PROTOTYPE-Input-routes zijn verwijderd.
-- DIGITAL, PCF8574 en HX1838 worden als GedeeldeBus-kinderen van `Input` ingeplugd; de blijvende Input-status en kanaalstatus zitten in het `Input`-object.
-- de publieke Input-aanroepen lopen via het object; de vroegere publieke `InputConfigureren()`-stap is verwijderd en initialisatie gebeurt volledig via de GedeeldeBus-lifecycle; minimale PCF8574/HX1838-hardwarecontrole gebeurt in `Input::inpluggen()` en de overgebleven kanalen worden daarna via `Input::Activeren()` operationeel gemaakt.
-- `INPUT_PCF8574` en `EXTENDER_PCF8574` gebruiken dezelfde interne `ExtenderPCF8574`-codebasis; Input gebruikt de PCF8574-functionaliteit via `ExtenderPCF8574`, die rechtstreeks van Rob Tillaart `PCF8574` erft. `library.properties` declareert `PCF8574 (>=0.4.0)` momenteel nog als dependency.
-- `GedeeldeBusComponent::INPUT_PCF8574` blijft de exclusieve Input-rol en de shield-pinindeling aanduiden; fysiek telt deze PCF8574 als de eerste gebruikte PCF8574 in de I2C-adresreeks.
-- wanneer `INPUT_PCF8574` het standaardadres `0x20` gebruikt, krijgt `EXTENDER_PCF8574_1` standaard `0x21` en `EXTENDER_PCF8574_2` standaard `0x22`.
-- de negen dubbele Input-voorbeelden onder `examples/Systeem/GedeeldeBus/` zijn verwijderd; de negen voorbeelden onder `examples/Systeem/Input/` gebruiken de v2.0.0-object-API.
-- `extras/TestLibraryInput-v2.0.0.cmd` toegevoegd als tijdelijke, gerichte Input-test op Arduino UNO R4 Minima; deze bevat het relevante Input-deel van `TestLibraryGereleased.cmd` en drie HX1838-tests.
+- Het keypad gaat via de PCF8574, zodat acht pinnen van het board vrij blijven.
+- Adres van de ADS1115 kiezen met SW1: 1 = VCC `0x49`, 2 = GND `0x48` (standaard), 3 = SCL `0x4B`, 4 = SDA `0x4A`.
+- Schema van 2026-10-22: U8 HV3 en HV4 zijn verbonden met H10 pin 2 (D11 MOSI) en pin 1 (D13 SCK).
 
-### Stimulus
+### Configuratie
 
-- `Stimulus` is de enige v2.0.0-Stimulus-objectstructuur; de bestaande meet- en vergelijkingsalgoritmes blijven inhoudelijk behouden.
-- de publieke Stimulus-aanroepen en blijvende Stimulus-status lopen via `Stimulus`, waaronder `Stimulus.MeetStimulus(...)`, `Stimulus.MeetStimulusSimultaan(...)`, offsets, marges en tellers.
-- `ADC_NATIVE` en `ADC_ADS1115` zijn configureerbare GedeeldeBus-objecten; `sensorRFP602` wordt op de geselecteerde ADC-route ingeplugd en Stimulus leest via `sensorRFP602`.
-- bij `ADC_ADS1115` gebruikt `sensorRFP602` hetzelfde `ADC_ADS1115`-object dat van `ExtenderADS1115` erft; een afzonderlijk `Adafruit_ADS1115`-object binnen Stimulus is verwijderd.
-- de vijf Stimulus-voorbeelden gebruiken de v2.0.0-object-API van `Screen`, `Input` en `Stimulus`; het dubbele gecombineerde Stimulus-voorbeeld onder `examples/Systeem/GedeeldeBus/` is verwijderd.
-- de vijf Stimulus-voorbeelden blijven de actuele v2.0.0-testbasis voor de Stimulus-objectroute; in `extras/` bestaat momenteel geen afzonderlijk `TestLibraryStimulus-v2.0.0.cmd`.
-- de eerste RFP602-sensorlaag is toegevoegd als directe, één-op-één omzetting van de bestaande Stimulus-uitlezing;
-- `sensorRFP602` wordt als Sensor-kind op de gekozen ADC-extender ingeplugd;
-- `sensorRFP602.RawAnalogRead(...)` neemt de directe sample-uitlezing over van `Stimulus.RawAnalogRead(...)`;
-- `sensorRFP602.sensorPin[4]` neemt de vier bestaande Stimulus-kanalen over;
-- SensorKernel, buffering en andere collectiemodi zijn in deze stap bewust nog niet toegevoegd.
+- Je eigen kopie van een configuratiebestand, zonder `_template` in de naam, wordt automatisch gelezen als ze bestaat. Ze komt na `UserConfig.h` en voor de standaardwaarden van `SystemConfig.h`.
+- Je eigen kopieën staan in `.gitignore` en komen dus niet op GitHub.
 
-### ADC-laag
+### Libraries
 
-- `ADC_NATIVE` en `ADC_ADS1115` zijn de twee exclusieve ADC-routes binnen de v2.0.0-GedeeldeBus-architectuur.
-- `ADC_ADS1115` gebruikt rechtstreeks dezelfde `ExtenderADS1115`-codebasis als een gewone ADS1115-extender.
-- `ADC_ADS1115` gebruikt standaard `I2C_ADDRESS_ADS1115`; wanneer deze route actief is, schuift `EXTENDER_ADS1115_1` standaard naar het volgende ADS1115-adres en `EXTENDER_ADS1115_2` naar het daaropvolgende adres.
-- de twee bestaande voorbeelden onder `examples/Systeem/ADC_Backend/` valideren voortaan het aanmelden, controleren en inpluggen via GedeeldeBus; de sensorlaag wordt in deze stap nog niet gebruikt.
-- `extras/TestLibraryADC-v2.0.0.cmd` toegevoegd als tijdelijke, gerichte ADC-test op Arduino UNO R4 Minima.
+- Erbij: `Adafruit SPIFlash`, `SdFat - Adafruit Fork`, `FRAM_I2C`, `RF24`, `RTClib` en de libraries van de Extenders en de sensoren. De volledige lijst staat in `library.properties`.
+- `SD` en `SPIMemory` zijn niet meer nodig.
+- STM32 Nucleo F401RE: de library Adafruit ST7735 and ST7789 heeft een lokale correctie nodig. Zie `COMPILE_ISSUES.md`.
 
-### GedeeldeBus / Extenders / diagnose
+### Voorbeelden
 
-- `GedeeldeBusNewComponent<T>(...)` voert de vaste lifecycle `aanmelden()` → `controleren()` → `inpluggen()` → `activeren()` uit;
-- `inpluggen()` is de lifecycle-stap voor het inpluggen en de noodzakelijke basisinitialisatie van resources; in de huidige code zitten sommige concrete hardwarecontroles nog in `Activeren()`;
-- `GedeeldeBusNode` bevat onder `DEBUG` een virtuele dummy `Diagnose()` als voorbereide interface voor latere uitgebreide elektronische functietesten;
-- de 14 concrete Extenders staan elk in een eigen `.h/.cpp` onder `Systeem/GedeeldeBus`;
-- alle waarden van alle `ExtenderPins`-enums gebruiken voortaan consequent `EP_<pinnaam>`; hierdoor botsen fabrikantnamen zoals `GPIO0` niet met bestaande `SystemConfig.h`-macro's;
-- de geldige ExtenderPins-bereiken worden door GedeeldeBus gecontroleerd;
-- `RFP602` is de eerste concrete Sensor onder `src/Systeem/Sensor/`.
+- 238 sketches voor Sensoren, Extenders en Data doorlopen de volledige cyclus: aanmelden, meten, afmelden en alle functies, via een menu in de Serial Monitor.
+- Sensoren: keuze 3 = `Meting (10 seconden)`, 4 = `FLASH`, 5 = `Geheugen`. Bij MR60BHA2 en SCD41 duurt de meting 30 seconden. Keuze G roept `Diagnose()` op, daarvoor moet `DEBUG` aan staan.
+- 93 sensorsketches lezen FLASH en microSD ook terug per type (int, float, uint32_t), en tonen `NIET GETEST` als een waarde niet gemeten werd.
+- Sensorsketches weigeren `DATA_LAYER_CONFIG` niet meer als die niet op `DATA_TYPE_NONE` staat.
+- De sketches met FsrRfp vermelden welke grootte van QueueOrStack nodig is.
+- De 16 sketches `Extender_<naam>.ino` testen elk kanaal, elke pin en elke PWM-uitgang.
+- `Extender_PCA9685.ino`: elke PWM-uitgang gaat na de test uit, ook na een fout.
+- `Extender_SC16IS752_I2C.ino`: keuze 6 = `Herstel testen`, keuze 7 = afmelden. Na het herstel controleert de sketch of de baudrate opnieuw gezet is.
+- `Extender_SC16IS752_I2C.ino` en `Extender_SC16IS752_SPI.ino`: de UART-test werkt met een DS18B20 op kanaal A en TXB met RXB verbonden op kanaal B.
+- Voorgestelde CS-pinnen: ADS1158 en ADS7953 op D7, de andere SPI-Extenders op D9. D8 (microSD) en D10 (FLASH) blijven vrij.
+- Data heeft een map per medium en chip: `EEPROM/AT24C256/`, `EEPROM/NATIVE/`, `FLASH/W25QXX/`, `FLASH/W25QXX_StartStopRead/`, `FRAM/MB85RC256V/`, `BLUETOOTH/HC05/`, `RADIO/NRF24L01/` en `microSD/`.
+- `HC05.ino` en `NRF24L01.ino` verzenden en ontvangen: dezelfde sketch op beide boards.
+- `microSD.ino`: keuze 3 vergelijkt de gelezen tekst met de geschreven tekst en toont OK of FOUT.
+- `AT24C256.ino` en `NATIVE.ino` schrijven eerst een andere waarde, zodat het resultaat van een vorige test niet meetelt.
+- FsrRfp: testen voor een ongeldige pin, een bezette ADC, een hardwarefout, een time-out, een verkeerde parent en eigen buffers.
+- Ook getest: `ReadLastBeatIntervalMS()`, `ResettenGedeeldeBus()`, `LeesOntvangenByte()`, `StreamChannelA()`, `StreamChannelB()`, `RedirectSerial::write()` en het kommagetal van de MCU6701 uit FLASH en microSD.
+- INMP441 en MS3625: de sketches vermelden op welke boards ze werken.
+- Sturingen: 63 sketches, met een hardwaretest per aansluiting. Nieuw is `Sturing_Relais_SC16IS752I2C_HardwareTest.ino`.
+- De L293D-hardwaretesten met PCF8574 melden ook een fout wanneer `StopMotor()` mislukt.
+- Foutinjecties met een fase REFERENTIE, STORING en HERSTEL (19 sketches): de opdrachten op het scherm zeggen per fase wat je doet en wanneer je drukt.
+- `Extender_ADS1115_Meetkwaliteit` vervangt het voorbeeld `ADC_Backend_ADS1115`.
+
+### Testen
+
+- Testscripts per domein: Data, Extenders, Foutinjecties, GedeeldeBus, Input, Screen, Sensoren, Sturingen en Tools. Elk domein heeft ook een script met ongeldige configuraties, die een fout moeten geven.
+- `TestLibraryAllCmdParallel.cmd` opent alle testdomeinen als tabs in één venster van Windows Terminal. Scripts die tegelijk lopen, overschrijven elkaar niet.
+- `TestLibraryGenereerTESTRESULTATEN.cmd` toont altijd het resultaat en welke testen opnieuw moeten.
+- De UNO Q wordt mee gecompileerd, maar telt niet mee voor de eindstatus.
+- Testregister voor de testen op hardware, in `extras`. Aansluitingen, configuratie en bediening staan in de sketch.
+- Hardware-stresstesten voor EEPROM, FLASH, FRAM en microSD onder `extras/stress`. Het adres van de eerste module in `Test_EEPROM.ino` is verbeterd naar 0x51.
+
+### Opgelost in beta.3
+
+- HX1838 met TinyIRReceiver: de ontvanger start met `initPCIInterruptForTinyIRReceiver()`, de huidige naam in de library IRremote.
+- `DATA.md` vermeldt bij EEPROM, FLASH en microSD met welke chip of module ze werken.
+
+### Hernoemd tijdens de beta's
+
+Oude namen werken niet meer.
+
+- RADIO (NRF24L01):
+  - `DATA_TYPE_NRF24L01_SPI` wordt `DATA_TYPE_RADIO_SPI`
+  - `DATA_LAYER_NRF24L01_SPI_...` wordt `DATA_LAYER_RADIO_SPI_...`
+  - `DataNRF24L01viaSPI` wordt `DataRADIOviaSPI`, `NRF24L01viaSPI` wordt `RADIOviaSPI` en `DATA_NRF24L01` wordt `DATA_RADIO`
+  - `NRF24L01.h/.cpp` wordt `RADIO.h/.cpp`
+- Data:
+  - `DATA_TYPE_EEPROM`, `DATA_TYPE_FLASH`, `DATA_TYPE_FRAM` en `DATA_TYPE_MICROSD` krijgen de aansluiting in hun naam, bv. `DATA_TYPE_FLASH_SPI`
+  - `FRAM_I2C.h/.cpp` wordt `FRAM.h/.cpp`
+- FsrRfp:
+  - `RFP602_...` wordt `FSR_RFP_...` met `_SET_1` achteraan, bv. `RFP602_AANTAL_SENSOREN_BESCHIKBAAR` wordt `FSR_RFP_AANTAL_SENSOREN_BESCHIKBAAR_SET_1`
+  - `RFP602` wordt `FsrRfp` en `sensorRFP602` of `sensorRFP602set1` wordt `sensorFsrRfpSet1`
+  - `ConfigRFP602_template.h` wordt `ConfigFsrRfp_template.h`
+  - de voorbeelden `Sensor_RFP602...` worden `Sensor_FsrRfp...`
+- DHTxx: `KY015` wordt `DHT11`, `SENSOR_KY015_AANTAL` wordt `SENSOR_DHT11_AANTAL` en `Sensor_KY015` wordt `Sensor_DHTxx`.
+- Voorbeelden van Data:
+  - `EEPROM.ino` wordt `AT24C256.ino`
+  - `FLASH.ino` wordt `W25QXX.ino` en `FLASH_StartStopRead.ino` wordt `W25QXX_StartStopRead.ino`
+  - `FRAM.ino` wordt `MB85RC256V.ino`
+
+### Vervallen
+
+- Arduino UNO R3 (`BOARD_UNO_R3`): te weinig geheugen.
+- `INPUT_TYPE_DIGITAL`: toetsen rechtstreeks op de pinnen van het board, met `PIN_TOETS_1` tot `PIN_TOETS_4` en `KEYPAD_PIN_...`.
+- Druksensoren rechtstreeks op de analoge pinnen: `ADC_BACKEND`, `ADC_BACKEND_NATIVE` en `ADC_BACKEND_ADS1115`.
+- `ScreensConfigureren()`, `InputConfigureren()` en `InitialiseerADS1115()`: het component start zichzelf.
+- `GEDEELDE_BUS_PROTOTYPE`: GedeeldeBus is nu altijd actief.
+- De voorbeelden `ADC_Backend_Native`, `InputkanalenDIGITAL` en `InputkanalenDIGITALmetArgumenten`.
+- Alleen in de beta's: `ADC_NATIVE`, `ADC_ADS1115` als los object, `SensorWrite()`, `SensorRead()` en het voorbeeld `NRF24L01_Ontvanger.ino`.
 
 ## 1.1.2
 

@@ -143,7 +143,7 @@ Buiten `DATA_LAYER_EEPROM_NATIVE_SIZE` geeft lezen 0 en doet schrijven niets.
 
 ### EEPROM I2C
 
-EEPROM I2C gebruikt de library `I2C_EEPROM` van Rob Tillaart (struct `DataEEPROMviaI2C`).
+Compatibel met modules met de chip AT24C256 (Atmel, 32 KB), gewoonlijk op I2C-adres `0x50`. EEPROM I2C gebruikt de library `I2C_EEPROM` van Rob Tillaart (struct `DataEEPROMviaI2C`).
 
 ```cpp
 DATA_LAYER_EEPROM_I2C_AANTAL
@@ -155,7 +155,7 @@ SDA en SCL komen uit de boardconfiguratie. De chips staan in `Data->EEPROMviaI2C
 
 ## FLASH
 
-FLASH gebruikt SPI en de library `Adafruit SPIFlash`, zonder cache en zonder bestandssysteem: de struct `DataFLASHviaSPI` erft van `Adafruit_SPIFlashBase`. Het transport is eigen code (`TransportFLASHviaSPI`): het schakelt CS en gebruikt de gedeelde SPI-bus met `beginTransaction()`/`endTransaction()`. CS via PCF8574, PCF8575 of MCP23017 is al geïmplementeerd. Bij activeren wordt de JEDEC-ID teruggelezen als controle.
+Compatibel met de W25QXX-module (labels VCC, CS, DO, GND, CLK, DI). De chip werkt op 3,3 V en verdraagt geen 5 V. FLASH gebruikt SPI en de library `Adafruit SPIFlash`, zonder cache en zonder bestandssysteem: de struct `DataFLASHviaSPI` erft van `Adafruit_SPIFlashBase`. Het transport is eigen code (`TransportFLASHviaSPI`): het schakelt CS en gebruikt de gedeelde SPI-bus met `beginTransaction()`/`endTransaction()`. CS via PCF8574, PCF8575 of MCP23017 is al geïmplementeerd. Bij activeren wordt de JEDEC-ID teruggelezen als controle.
 
 ```cpp
 DATA_LAYER_FLASH_SPI_AANTAL
@@ -210,7 +210,7 @@ FRAM I2C is in deze stap alleen als Data-medium geïntegreerd. De bestaande STRE
 
 ## microSD
 
-microSD gebruikt SPI en `SdFat` (struct `DataMICROSDviaSPI`, erft van `SdFat32`: FAT16 en FAT32). De library is de "SdFat - Adafruit Fork" (`SdFat_Adafruit_Fork.h`): Adafruit SPIFlash brengt die mee, en twee SdFat-versies in één programma botsen. Bestanden zijn `File32`. SdFat geeft een foutcode terug (`sdErrorCode()`), die mee naar de foutdiagnose gaat.
+Compatibel met de HW-125 (MicroSD Card Adapter) en het Adafruit Micro-SD Breakout board+. microSD gebruikt SPI en `SdFat` (struct `DataMICROSDviaSPI`, erft van `SdFat32`: FAT16 en FAT32). De library is de "SdFat - Adafruit Fork" (`SdFat_Adafruit_Fork.h`): Adafruit SPIFlash brengt die mee, en twee SdFat-versies in één programma botsen. Bestanden zijn `File32`. SdFat geeft een foutcode terug (`sdErrorCode()`), die mee naar de foutdiagnose gaat.
 
 Bij CS via een Extender kan de `void`-callback `sdCsWrite()` een mislukte CS-schakeling niet rechtstreeks aan SdFat terugmelden; de bestaande beperkingen worden verderop beschreven.
 
